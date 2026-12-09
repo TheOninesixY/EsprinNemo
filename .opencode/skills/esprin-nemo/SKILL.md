@@ -39,3 +39,18 @@ description: "EsprinNemo 中，Agent 的记忆文件：这是一个供 Agent 修
 - 系统设置新增 `backgroundRunning`（默认开，仅 macOS）：关闭后 `window-all-closed` 与三个 `handle*Closed` 不再在 macOS 提前 return，关闭主窗口即退出。
 - 预览模式下工具栏只置灰会改正文的按钮与下拉，文件管理器仍可用。
 - 新日志格式为 `[类别:级别] 动作：消息`，类别只用 `Desktop` / `Mobile` / `Sync`；构建脚本的自定义 `log()` 也要按此输出。
+
+## Flatpak
+
+- 运行态判断：`src/desktop/main/flatpak.js` 导出 `FLATPAK_ARG` 与 `isFlatpakRun()`（Linux 下检查 `FLATPAK_ID` 或 `/.flatpak-info`）；主进程把 `--esprin-nemo-flatpak` 传给渲染进程，`boot.js` 据此定义全局 `IS_FLATPAK_RUN`。不要只用 `process.platform` 判断 Flatpak。
+- Flathub 优先：Flatpak 只通过 Flathub 分发，GitHub Releases 不再附带 `.flatpak`，也没有自建打包脚本。`build/flatpak/` 根目录直接放 Flathub 清单、`.desktop` 与 `.metainfo.xml`，提交时把这三份文件同步到 Flathub 应用仓库，不要恢复嵌套的 `flathub/` 子目录。
+- App ID 是 `io.github.theoninesixy.EsprinNemo`，`package.json` 的 `build.appId` 也用它。Flathub 会用 app ID 反推 `github.com/<owner>/<repo>`，最后一段必须与 GitHub 仓库名一致；旧的 `esprin_nemo` 反推地址是 404，会被 `appid-url-not-reachable` 拒绝。
+- 清单：`org.freedesktop.Platform` / `org.freedesktop.Sdk` / `org.electronjs.Electron2.BaseApp` 26.08；Electron 官方 zip、lucide npm 包与源码 tag tarball 都带固定 sha256。启动走 `type: script` 生成的 `electron-wrapper`（`zypak-wrapper /app/main/esprinnemo`），应用文件放在 `/app/main/resources/app`。
+- 桌面 socket 用 `--socket=wayland` + `--socket=fallback-x11` + `--share=ipc`，不要用裸 `--socket=x11`。
+- 沙箱权限：只直接开放 `xdg-documents`；其他目录靠 Electron 在沙箱内自动使用 XDG 文件选择器门户，门户路径重启后可能需要重新选择。不要给 `xdg-config/autostart` 权限。
+- 自启：Flatpak 下 `auto_launch.js` 的 `supportInfo()` 返回 `supported: false`，渲染层禁用开关并提示到系统设置里配置；其他平台不受影响。
+- 更新：Flatpak 下 `updater.js` 关闭自动检查与下载（`startDownload` 也有兜底），保留手动检查；渲染进程隐藏自动更新行与下载 / 安装按钮，提示通过 Flathub 更新。
+- 字体：Flatpak 沙箱里的宿主字体在 `/run/host/fonts` 与 `/run/host/user-fonts`，已加入 `font_list.js`。
+- 发版：清单的源码包必须指向包含当次改动的 tag，并同步 `sha256` 与 metainfo 的 `<releases>`；否则 Flathub 构建出来的版本会缺少运行适配。
+- 旧 ID 升级兼容：app ID 从 `io.github.theoninesixy.esprin_nemo` 改为 `io.github.theoninesixy.EsprinNemo` 后，`package.json` 的 `build.nsis.guid` 固定为旧 ID 算出的 `217344c0-9180-5833-ac0e-9deb340ac19e`。NSIS 的 `APP_GUID` 默认是 `UUID.v5(appId, 50e065bc-3134-11e6-9bab-38c9862bdaf3)`，不固定就会让新安装包读不到旧 `Software\<GUID>` 注册表键，`$hasPerMachineInstallation` 判成 0，把原本的「所有用户」安装强制改成「仅当前用户」并装出第二份。固定 GUID 后安装目录、卸载项、升级判定跨 appId 连续；新版安装器会先调旧卸载器清掉旧文件与旧 AUMID 键再覆盖。改动 `guid` 等于放弃对更早版本的升级兼容，不要动它。
+- 数据目录不受 app ID 影响：`data_path.js` 用硬编码的 `esprin_nemo`（Windows / macOS）与 `EsprinNemo`（Linux），`userData` 取 `productName`（未变），密钥也走同一配置目录；改 app ID 不需要迁移数据。

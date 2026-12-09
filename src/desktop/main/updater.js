@@ -4,6 +4,7 @@ const path = require('node:path');
 const https = require('node:https');
 const { spawn } = require('node:child_process');
 const { showDialogWindow } = require('./dialog_window.js');
+const { isFlatpakRun } = require('./flatpak.js');
 
 const UPDATE_REPO = 'TheOninesixY/EsprinNemo';
 
@@ -113,7 +114,7 @@ function isPortableRun() {
 }
 
 function canAutoInstall() {
-  return app.isPackaged && !isPortableRun() && !isLinuxPlatform() && !isMacPlatform();
+  return app.isPackaged && !isPortableRun() && !isLinuxPlatform() && !isMacPlatform() && !isFlatpakRun();
 }
 
 function readConfigAutoUpdate() {
@@ -157,6 +158,7 @@ function snapshot() {
 
     ghProxyEnabled: readConfigGhProxy(),
     canAutoInstall: canAutoInstall(),
+    flatpak: isFlatpakRun(),
     packaged: app.isPackaged,
     checking: state.checking,
     downloading: state.downloading,
@@ -616,6 +618,11 @@ if (auto) {
 }
 
 async function startDownload({ auto = false } = {}) {
+  if (isFlatpakRun()) {
+    state.error = 'Flatpak 版本不支持应用内下载，请通过 Flathub 更新';
+    broadcast();
+    return { ok: false, error: state.error };
+  }
   if (state.downloading) return { ok: true, alreadyRunning: true };
   if (isDownloaded()) return { ok: true, alreadyDownloaded: true };
 
@@ -734,6 +741,7 @@ setTimeout(() => app.quit(), 400);
 }
 
 async function runAutoCheck() {
+  if (isFlatpakRun()) return;
   if (isPortableRun()) return;
   if (!app.isPackaged) return;
   if (!readConfigAutoUpdate()) return;
@@ -803,6 +811,10 @@ function stopAutoChecks() {
 function scheduleAutoChecks() {
   stopAutoChecks();
 
+  if (isFlatpakRun()) {
+    console.log('[Desktop:INFO] 应用更新：Flatpak 版本通过 Flathub 更新，已停用自动检查与下载。');
+    return;
+  }
   if (isPortableRun()) return;
   if (!readConfigAutoUpdate()) return;
 

@@ -39,6 +39,7 @@ web
 
 - 支持 Windows、Linux 与 macOS。
 - 桌面端为 Electron（`src/desktop/`）：Windows 产出 NSIS 安装包与便携版，Linux 产出 AppImage，macOS 产出 Universal dmg。
+- Flatpak 版本只通过 Flathub 分发，运行在 `org.electronjs.Electron2.BaseApp` 上；清单、桌面入口与 AppStream 元数据位于 `build/flatpak/`。
 - 使用 Bun 开发与打包，禁止 npm 等其他包管理器。
 - 文件名、文件夹名一律用 `_` 下划线分隔；代码中不写注释。
 - 日志统一为 `[类别:级别] 动作：消息`，级别只有 `INFO` / `WARN` / `ERROR`，类别只有 `Desktop` / `Mobile` / `Sync`，例如 `[Desktop:INFO] 本地预览已启动。`。
@@ -48,10 +49,11 @@ web
 - `notes/<id>.md`、`todos/<id>.md` 为纯 Markdown + 文件头 `<!--EsprinData ... -->` 元数据；不存在索引文件。
 - `ai_chats/<id>.json` 一份对话一个文件；`config.json`、`scratchpad.json`、`stickies.json` 同在数据目录。
 - 安装版数据默认在 `%APPDATA%\esprin_nemo`（Linux 为 `$XDG_DATA_HOME/EsprinNemo`）；开发运行固定使用项目内 `data/`。
+- Flatpak 版本默认把数据放在沙箱内（宿主机为 `~/.var/app/io.github.theoninesixy.EsprinNemo/data/EsprinNemo/data`），可迁移到「文档」目录；其他位置经 XDG 桌面门户授权。
 
 隐私与网络：
 
-- 无账号体系、无遥测。除用户主动配置的自建同步、AI 助手，以及默认开启的自动更新检查外，不发起网络请求。
+- 无账号体系、无遥测。除用户主动配置的自建同步、AI 助手，以及更新检查（Flatpak 版本不在应用内自动检查）外，不发起网络请求。
 - API Key 与同步令牌存入系统密钥链，不写入数据目录，不经渲染进程回传。
 
 界面：
@@ -70,6 +72,7 @@ web
 - 菜单与下拉：macOS 的右键菜单与所有下拉使用系统原生菜单（`Menu.popup`），菜单项图标使用 macOS 内置的 SF Symbols，工具栏下拉也走这条通道；Windows / Linux 保持与下拉一致的界面内自绘菜单。
 - 后台运行：macOS 默认关闭主窗口后应用继续留在后台，可从 Dock 唤回；可在「设置 → 系统 → 运行」关闭「后台运行」，关闭后关闭主窗口即退出应用。Windows / Linux 由托盘开关决定关闭窗口后是否留在后台。
 - 桌面便利贴：Windows 用 Win32 `SetWindowPos(HWND_BOTTOM)` 置底，并提供桌面空白处右键菜单；macOS 把窗口层级设为 `-1`（`setAlwaysOnTop(true, 'normal', -1)`）压到所有普通窗口之下，按住鼠标时临时回到层级 `0` 并抬到最前、松开或失焦后再次压底，同时固定出现在所有桌面空间、排除在 Mission Control 与「窗口」菜单之外，仍可点击编辑，但没有桌面右键菜单；Linux 不提供桌面便利贴入口。
+- Flatpak：只直接开放「文档」目录，其他目录通过 XDG 桌面门户选择，重启后可能需要重新选择；不提供应用内自动检查、下载与安装，更新通过 Flathub；应用内不支持开机自启，需要在系统设置中配置；托盘、通知与密钥链使用 Flatpak 对应权限。
 
 计划中、尚未实现：
 

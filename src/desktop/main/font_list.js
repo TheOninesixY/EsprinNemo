@@ -30,7 +30,9 @@ function getLinuxFontDirs() {
     path.join(home, '.fonts'),
     path.join(dataHome, 'fonts'),
     '/usr/local/share/fonts',
-    '/usr/share/fonts'
+    '/usr/share/fonts',
+    '/run/host/fonts',
+    '/run/host/user-fonts'
   ].filter(isDirectory);
 }
 

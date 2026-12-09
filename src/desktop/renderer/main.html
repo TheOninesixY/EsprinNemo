@@ -931,7 +931,7 @@
 
                         <div class="settings-section settings-update-block">
                             <div class="settings-section-title">软件更新</div>
-                            <div class="settings-row">
+                            <div class="settings-row" id="setting-auto-update-row">
                                 <div class="settings-row-info">
                                     <span class="settings-row-label">自动检查并下载更新</span>
                                     <span class="settings-row-desc">启动后自动检查新版本，发现新版本时在后台下载安装包；下载完成后弹窗询问是否立即重启安装（弹窗中的「永不提醒」可关闭本项），未经确认不会替换应用</span>
@@ -940,6 +940,13 @@
                                     <input type="checkbox" id="setting-auto-update">
                                     <span class="slider"></span>
                                 </label>
+                            </div>
+
+                            <div class="settings-row hidden" id="flatpak-update-row">
+                                <div class="settings-row-info">
+                                    <span class="settings-row-label">Flatpak 版本更新</span>
+                                    <span class="settings-row-desc">Flatpak 版本由 Flathub 分发，应用内不提供下载与安装。更新请通过 Flathub（flatpak update）完成。</span>
+                                </div>
                             </div>
 
                             <div class="settings-row">

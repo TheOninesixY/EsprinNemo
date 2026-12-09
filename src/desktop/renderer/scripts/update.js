@@ -6,6 +6,7 @@ let updateState = {
 
     ghProxyEnabled: false,
     canAutoInstall: false,
+    flatpak: false,
     packaged: false,
     checking: false,
     downloading: false,
@@ -57,6 +58,7 @@ function formatReleaseDate(value) {
 
 function describeUpdateStatus(state) {
     const version = state.update ? state.update.version : '';
+    const flatpak = IS_FLATPAK_RUN || state.flatpak === true;
     switch (state.status) {
         case 'checking':
             return '正在检查更新…';
@@ -64,6 +66,9 @@ function describeUpdateStatus(state) {
             return `已是最新版本（v${state.currentVersion}）`;
         case 'available':
 
+            if (flatpak) {
+                return `发现新版本 v${version}，请通过 Flathub 更新`;
+            }
             return state.update && state.update.hasAsset === false
                 ? `发现新版本 v${version}，但发布页中没有符合命名规则的安装包（Windows 需为 Setup .exe，Linux 需为 .AppImage，macOS 需为 .dmg），请用「打开发布页」手动下载`
                 : `发现新版本 v${version}，可立即下载`;
@@ -76,7 +81,9 @@ function describeUpdateStatus(state) {
         case 'error':
             return state.error || '检查更新失败：未获取到原因，请重试';
         default:
-            return '尚未检查更新：可开启「自动检查并下载更新」自动检查，也可点「检查更新」立即检查';
+            return flatpak
+                ? '尚未检查更新：Flatpak 版本通过 Flathub 更新，可点「检查更新」查看新版本'
+                : '尚未检查更新：可开启「自动检查并下载更新」自动检查，也可点「检查更新」立即检查';
     }
 }
 
@@ -144,6 +151,12 @@ function renderUpdateUI() {
 
     if (IS_PORTABLE_RUN) return;
 
+    const flatpak = IS_FLATPAK_RUN || updateState.flatpak === true;
+    if (flatpak) {
+        setUpdatesHidden('setting-auto-update-row', true);
+        setUpdatesHidden('flatpak-update-row', false);
+    }
+
     const toggle = updateEl('setting-auto-update');
     if (toggle) toggle.checked = updateState.autoUpdate !== false;
 
@@ -167,9 +180,9 @@ const repoEl = updateEl('update-repo-url');
     const downloaded = !!updateState.downloaded;
     const canInstall = downloaded && updateState.canAutoInstall;
 
-setUpdatesHidden('btn-update-download', !(updateState.status === 'available' && update && update.hasAsset && !updateState.downloading));
-    setUpdatesHidden('btn-update-install', !canInstall);
-    setUpdatesHidden('btn-update-open-file', !(downloaded && !updateState.canAutoInstall));
+setUpdatesHidden('btn-update-download', flatpak || !(updateState.status === 'available' && update && update.hasAsset && !updateState.downloading));
+    setUpdatesHidden('btn-update-install', flatpak || !canInstall);
+    setUpdatesHidden('btn-update-open-file', flatpak || !(downloaded && !updateState.canAutoInstall));
     setUpdatesHidden('btn-update-cancel', !updateState.downloading);
 
     setUpdatesDisabled('btn-update-check', busy);
@@ -367,6 +380,11 @@ function initUpdateSettings() {
     if (IS_PORTABLE_RUN) {
         removeUpdateSettingsUI();
         return;
+    }
+
+    if (IS_FLATPAK_RUN) {
+        setUpdatesHidden('setting-auto-update-row', true);
+        setUpdatesHidden('flatpak-update-row', false);
     }
 
     const toggle = updateEl('setting-auto-update');

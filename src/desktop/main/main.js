@@ -62,6 +62,7 @@ const {
   windowControlsArg
 } = require('./window_controls.js');
 const { configureUpdater, registerUpdateIpc, scheduleAutoChecks, isPortableRun, PORTABLE_ARG } = require('./updater.js');
+const { FLATPAK_ARG, isFlatpakRun } = require('./flatpak.js');
 
 const APP_ROOT = app.getAppPath();
 
@@ -72,6 +73,7 @@ const IS_DEV_RUN = isDevRun(app);
 const IS_PORTABLE_RUN = isPortableRun();
 
 const IS_PORTABLE_DATA_RUN = isPortableDataRun();
+const IS_FLATPAK_RUN = isFlatpakRun();
 const DATA_DIR_LOCKED_MESSAGE = '当前为开发运行（bun start），数据固定存放在项目内的 data/ 目录，无法更改数据存放位置。';
 
 const ISOLATED_USER_DATA_DIR = getIsolatedUserDataDir();
@@ -1035,6 +1037,7 @@ function createWindow() {
 
   const additionalArgs = [...appearance.args];
   if (IS_PORTABLE_RUN) additionalArgs.push(PORTABLE_ARG);
+  if (IS_FLATPAK_RUN) additionalArgs.push(FLATPAK_ARG);
   additionalArgs.push(`${DATA_DIR_ARG}${currentDataDir}`);
   additionalArgs.push(windowControlsArg());
 
@@ -1250,7 +1253,7 @@ runStartupStep('原生主题', () => {
 if (!IS_PORTABLE_RUN) runStartupStep('应用更新', () => registerUpdateIpc());
 
 runStartupStep('启动信息', () => {
-    const flavor = IS_PORTABLE_DATA_RUN ? '便携版' : (IS_DEV_RUN ? '开发运行' : '安装版');
+    const flavor = IS_PORTABLE_DATA_RUN ? '便携版' : (IS_FLATPAK_RUN ? 'Flatpak 版' : (IS_DEV_RUN ? '开发运行' : '安装版'));
     const platform = process.platform === 'linux' ? 'Linux' : (process.platform === 'win32' ? 'Windows' : (process.platform === 'darwin' ? 'macOS' : process.platform));
     console.log(`[Desktop:INFO] 启动：${flavor}·${platform}，数据目录 ${resolveDataDir()}`);
   });

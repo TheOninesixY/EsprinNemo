@@ -29,6 +29,20 @@ const PORTABLE_ARG = '--esprin-nemo-portable';
 const IS_PORTABLE_RUN = (process.argv || []).includes(PORTABLE_ARG)
     || !!(process.env.PORTABLE_EXECUTABLE_FILE || process.env.PORTABLE_EXECUTABLE_DIR);
 
+const FLATPAK_ARG = '--esprin-nemo-flatpak';
+
+function isFlatpakRuntime() {
+    if (process.platform !== 'linux') return false;
+    if (process.env.FLATPAK_ID) return true;
+    try {
+        return fs.existsSync('/.flatpak-info');
+    } catch (e) {
+        return false;
+    }
+}
+
+const IS_FLATPAK_RUN = (process.argv || []).includes(FLATPAK_ARG) || isFlatpakRuntime();
+
 const IS_WEB_RUNTIME = false;
 
 document.documentElement.classList.add('desktop-runtime');

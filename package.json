@@ -26,7 +26,7 @@
     "husky": "^9.1.7"
   },
   "build": {
-    "appId": "io.github.theoninesixy.esprin_nemo",
+    "appId": "io.github.theoninesixy.EsprinNemo",
     "productName": "EsprinNemo",
     "afterPack": "build/macos/after_pack.js",
     "files": [
@@ -48,6 +48,7 @@
     "nsis": {
       "artifactName": "EsprinNemo.Setup.v${version}.${ext}",
       "include": "build/windows/installer.nsh",
+      "guid": "217344c0-9180-5833-ac0e-9deb340ac19e",
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,

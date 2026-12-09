@@ -2,6 +2,7 @@ const { app, ipcMain } = require('electron');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { isFlatpakRun } = require('./flatpak.js');
 
 const AUTOSTART_FILE_NAME = 'esprin_nemo.desktop';
 
@@ -13,8 +14,20 @@ function isLinuxPlatform() {
   return process.platform === 'linux';
 }
 
-function isSupported() {
-  return app.isPackaged;
+function supportInfo() {
+  if (isFlatpakRun()) {
+    const appId = typeof process.env.FLATPAK_ID === 'string' ? process.env.FLATPAK_ID.trim() : '';
+    return {
+      supported: false,
+      error: appId
+        ? `Flatpak 版本不支持在应用内设置开机自启，请在系统设置中添加启动命令 flatpak run ${appId}`
+        : 'Flatpak 版本不支持在应用内设置开机自启，请在系统设置中配置启动项'
+    };
+  }
+  if (!app.isPackaged) {
+    return { supported: false, error: '当前为开发运行（bun start）：开机自启仅对安装版与便携版生效，此处无法设置。' };
+  }
+  return { supported: true, error: '' };
 }
 
 function autostartDir() {
@@ -120,8 +133,9 @@ function describeError(error) {
 }
 
 function applyAutoLaunch(enabled) {
-  if (!isSupported()) {
-    return { supported: false, enabled: false, error: '当前为开发运行，无法设置开机自启' };
+  const info = supportInfo();
+  if (!info.supported) {
+    return { supported: false, enabled: false, error: info.error };
   }
 
   if (isLinuxPlatform()) return applyLinuxAutoStart(!!enabled);
@@ -138,7 +152,7 @@ function applyAutoLaunch(enabled) {
 
 function configureAutoLaunch({ getConfig } = {}) {
   if (typeof getConfig === 'function') readUserConfig = getConfig;
-  if (!isSupported()) return;
+  if (!supportInfo().supported) return;
 
   const wanted = readConfigured();
   if (wanted === readActual()) return;
@@ -149,11 +163,14 @@ function registerAutoLaunchIpc() {
   if (ipcRegistered) return;
   ipcRegistered = true;
 
-ipcMain.handle('app:get-auto-launch', () => ({
-    supported: isSupported(),
-    enabled: readActual(),
-    error: ''
-  }));
+ipcMain.handle('app:get-auto-launch', () => {
+    const info = supportInfo();
+    return {
+      supported: info.supported,
+      enabled: info.supported ? readActual() : false,
+      error: info.error
+    };
+  });
 
 ipcMain.handle('app:set-auto-launch', (event, payload) => {
     return applyAutoLaunch(!!(payload && payload.enabled));

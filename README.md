@@ -14,9 +14,16 @@
 | Windows | `EsprinNemo.Portable.v<版本>.exe` | 便携版，数据放在程序目录 |
 | macOS | `EsprinNemo.v<版本>.dmg` | Universal（Intel + Apple Silicon），拖进「应用程序」安装 |
 | Linux | `EsprinNemo.v<版本>.AppImage` | 免安装，`chmod +x` 后运行 |
+| Linux（Flathub） | `io.github.theoninesixy.EsprinNemo` | 通过 Flathub 安装，沙箱运行 |
 | Sync | `EsprinSync.v<版本>.exe` / `EsprinSync.v<版本>` | 自建同步服务端（Windows / Linux） |
 
-所有安装包发布在 [GitHub Releases](https://github.com/TheOninesixY/EsprinNemo/releases/latest)。macOS 构建为 ad-hoc 签名，首次打开可能需要在「系统设置 → 隐私与安全性」中允许。
+Windows、macOS 与 Linux AppImage 发布在 [GitHub Releases](https://github.com/TheOninesixY/EsprinNemo/releases/latest)。macOS 构建为 ad-hoc 签名，首次打开可能需要在「系统设置 → 隐私与安全性」中允许。Flatpak 版本统一通过 Flathub 分发：
+
+```sh
+flatpak install flathub io.github.theoninesixy.EsprinNemo
+```
+
+Flathub 使用的清单、桌面入口与 AppStream 元数据位于 `build/flatpak/`；首次上架前可在本地按清单构建（见下方打包说明）。
 
 ## 功能特性
 
@@ -70,7 +77,8 @@
 - Windows / Linux：托盘常驻，关窗不退出；可切换托盘图标显隐。
 - macOS：不创建托盘图标，相关入口放在屏幕顶部菜单栏；关窗后停留在 Dock。
 - macOS 右键菜单使用系统原生菜单（`Menu.popup`），Windows / Linux 保持自绘菜单。
-- 三平台均支持开机自启、单实例运行与外部链接用系统浏览器打开。
+- Windows、macOS 与 Linux AppImage 均支持开机自启、单实例运行与外部链接用系统浏览器打开。
+- Flatpak 版本的托盘、通知与系统密钥链通过 Flatpak 权限接入；应用内不提供开机自启，需要在系统设置中配置。
 - 窗口的外观（主题、主题色、圆角、字体）与主窗口保持一致。
 
 ### 秘密本
@@ -97,6 +105,7 @@
 - 更新设置位于「设置 → 关于」。
 - 默认开启自动检查：启动后检查一次，之后定时复查，发现新版本在后台下载。
 - Windows 安装版可静默调用安装包升级；便携版、Linux 与 macOS 打开下载好的文件，由用户自行替换。
+- Flatpak 版本不提供应用内自动检查、下载与安装，更新通过 Flathub（`flatpak update`）完成。
 - 开发运行不参与自动检查，但仍可手动「检查更新」。
 
 ## 快速开始
@@ -105,6 +114,7 @@
 
 - [Bun](https://bun.sh)（安装依赖、运行、打包）
 - 打包 macOS 产物需要 macOS；Windows 安装包在 Windows 上构建；Linux AppImage 在 Linux 上构建。
+- Flatpak 由 Flathub 从源码构建；本地验证清单需要 `flatpak`、`flatpak-builder` 与 26.08 运行时，见下方打包说明。
 
 ### 安装与运行
 
@@ -126,6 +136,14 @@ bun run build:sync     # 同步端 exe / Linux 可执行文件
 bun run build:mobile   # 单文件移动端页面
 ```
 
+Flatpak 只通过 Flathub 分发，不在 GitHub Releases 中提供 `.flatpak`。清单、桌面入口与 AppStream 元数据位于 `build/flatpak/`；提交或更新 Flathub 时，把该目录的内容同步到 Flathub 应用仓库，并按清单里的源码 tag 与校验值发布新版本。本地验证清单：
+
+```sh
+flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --user flathub org.freedesktop.Platform//26.08 org.freedesktop.Sdk//26.08 org.electronjs.Electron2.BaseApp//26.08
+flatpak-builder --force-clean --user --install-deps-from=flathub --install build-dir build/flatpak/io.github.theoninesixy.EsprinNemo.yml
+```
+
 macOS 的 dmg 使用 `build/macos/dmg_background.tiff` 作为安装底图；`bun run build:mac` 会先执行 `build/macos/patch_dmgbuild.js`，修掉 macOS 26 上 dmgbuild 背景 bookmark 损坏的问题。Windows 的 NSIS 自定义页位于 `build/windows/installer.nsh`。最终产物写入 `dist/`；electron-builder 的中间目录与缓存（`builder-debug.yml`、`builder-effective-config.yaml`、`.icon-icns`、`mac-universal` 等）在构建结束后由 `build/move_intermediates.js` 统一移入 `dist/cache/electron_builder/`，自定义构建脚本的缓存写入 `dist/cache/<模块>/`，两者都不会被自动删除。
 
 ### 移动端预览
@@ -143,8 +161,11 @@ bun run start:mobile
 | Windows | `%APPDATA%\esprin_nemo\data` |
 | macOS | `~/Library/Application Support/esprin_nemo/data` |
 | Linux | `~/.local/share/EsprinNemo/data`（跟随 `XDG_DATA_HOME`） |
+| Linux（Flatpak） | `~/.var/app/io.github.theoninesixy.EsprinNemo/data/EsprinNemo/data` |
 
 数据位置记录 `data_path.json` 与同步设备 ID `sync_state.json` 位于配置目录，可在「设置 → 数据与同步」迁移数据目录。便携版把数据、配置与运行时数据都放在程序目录。
+
+Flatpak 版本默认把数据放在沙箱内；可以在设置中迁移到「文档」目录，宿主机上可直接看到。选择其他位置时，文件选择器通过 XDG 桌面门户授权，应用实际使用的是门户提供的路径，系统重启后可能需要重新选择。
 
 ### 目录结构
 
@@ -236,6 +257,7 @@ macOS 上把 `Ctrl` 换成 `⌘`。
 
 ```text
 ├── build/                     # 平台构建资源与脚本
+│   ├── flatpak/               # Flathub 清单、桌面入口与 AppStream 元数据
 │   ├── macos/                 # ad-hoc 签名、DMG 底图与 dmgbuild 兼容补丁
 │   ├── mobile/                # 移动端构建与本地预览
 │   ├── sync/                  # 同步端构建
@@ -260,12 +282,13 @@ macOS 上把 `Ctrl` 换成 `⌘`。
 - Electron 44，主进程 + 渲染进程，无前端构建步骤。
 - 原生 JavaScript / HTML / CSS，界面基于 CSS 变量。
 - Bun 负责依赖、开发运行、打包与同步端编译。
+- Linux 除 AppImage 外提供 Flatpak 版本，通过 Flathub 分发，运行在 `org.electronjs.Electron2.BaseApp` 上，由 Flathub 使用 `flatpak-builder` 从源码构建。
 - 同步服务端为 Bun + Node 标准库，管理后台与移动端为静态页面。
 
 ## 隐私
 
 - 无账号体系、无遥测、无广告。
-- 除用户主动配置的自建同步、AI 助手，以及默认开启的更新检查外，不发起网络请求。
+- 除用户主动配置的自建同步、AI 助手，以及更新检查（Flatpak 版本不在应用内自动检查）外，不发起网络请求。
 - API Key 与同步令牌存放在系统密钥链 / 凭据管理器，不写入数据目录。
 
 ## 已知限制
@@ -274,7 +297,8 @@ macOS 上把 `Ctrl` 换成 `⌘`。
 - **桌面便利贴**：Linux 不提供；macOS 为普通窗口层级方案，没有桌面右键菜单。
 - **界面语言**：目前只有中文。
 - **macOS 签名**：dmg 为 ad-hoc 签名，首次打开可能被 Gatekeeper 拦截。
-- **更新安装**：仅 Windows 安装版可静默升级；其他平台由用户手动替换。
+- **更新安装**：仅 Windows 安装版可静默升级；其他平台由用户手动替换，Flatpak 版本通过 Flathub 更新。
+- **Flatpak 沙箱**：只直接开放「文档」目录；其他目录通过 XDG 桌面门户授权，重启后可能需要重新选择；应用内不支持开机自启。
 
 ## 许可与致谢
 

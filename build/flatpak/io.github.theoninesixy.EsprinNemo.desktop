@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=EsprinNemo
+GenericName=Notes
+Comment=Note, Nothing.
+Exec=electron-wrapper %U
+Icon=io.github.theoninesixy.EsprinNemo
+Terminal=false
+Categories=Utility;
+Keywords=todo;markdown;
+StartupWMClass=EsprinNemo

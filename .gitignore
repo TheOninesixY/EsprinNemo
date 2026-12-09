@@ -5,6 +5,11 @@ node_modules
 # 构建产物
 dist/
 
+# Flatpak 构建
+/.flatpak-builder/
+/build-dir/
+/repo/
+
 # code coverage
 coverage
 *.lcov

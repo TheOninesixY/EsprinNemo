@@ -7,7 +7,7 @@ function syncAutoLaunchStatusText(result) {
         return;
     }
     if (result.supported === false) {
-        status.textContent = '当前为开发运行（bun start）：开机自启仅对安装版与便携版生效，此处无法设置。';
+        status.textContent = result.error || '当前为开发运行（bun start）：开机自启仅对安装版与便携版生效，此处无法设置。';
         return;
     }
     status.textContent = result.enabled
