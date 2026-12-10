@@ -25,7 +25,7 @@ Windows, macOS and the Linux AppImage are published on [GitHub Releases](https:/
 flatpak install flathub io.github.theoninesixy.EsprinNemo
 ```
 
-The Flatpak manifest, desktop entry and AppStream metadata live in `build/flatpak/`; you can build from the manifest locally before the first submission (see the packaging notes below).
+The Flatpak manifest, desktop entry and AppStream metadata are maintained in `build/flatpak/`; `flathub/` is a local copy of the Flathub app repository, with the submission manifest and metadata at its root. You can build from the manifest locally before the first submission (see the packaging notes below).
 
 ## Features
 
@@ -142,7 +142,7 @@ bun run flatpak:start    # build a temporary .src build, uninstalled when the ap
 bun run flatpak:update   # refresh manifest URLs and sha256
 ```
 
-Flatpak is distributed only through Flathub; no `.flatpak` is published on GitHub Releases. The manifest, desktop entry and AppStream metadata live in `build/flatpak/`; when submitting or updating on Flathub, sync that directory into the Flathub app repository and publish a new version matching the source tag and checksum in the manifest.
+Flatpak is distributed only through Flathub; no `.flatpak` is published on GitHub Releases. The manifest, desktop entry and AppStream metadata are maintained in `build/flatpak/`; `flathub/` is a local copy of the Flathub app repository. When submitting or updating on Flathub, sync the contents of `build/flatpak/` into that repository's root — its manifest additionally carries `x-checker-data` for automated updates. The copy also includes a daily update-check workflow that runs at 00:00 UTC and disables Flathub's global check via `flathub.json`. Publish a new version matching the source tag and checksum in the manifest.
 
 `flatpak:install` and `flatpak:start` need `flatpak` and `flatpak-builder`, and add the Flathub user remote automatically if it is missing. Both package the current workspace source into the build: `flatpak:install` installs a permanent user-level development build with app ID `io.github.theoninesixy.EsprinNemo.dev` that shows up in the app menu; `flatpak:start` installs a temporary build with app ID `io.github.theoninesixy.EsprinNemo.src` whose desktop entry has `NoDisplay=true` and stays out of the app menu, and uninstalls it when the app exits. `flatpak:update` refreshes the download URLs in the manifest from the project version in `package.json` and the installed versions of Electron and lucide in `node_modules`, re-downloads them to recompute sha256, and leaves everything else untouched.
 

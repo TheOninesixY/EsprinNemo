@@ -25,7 +25,7 @@ Windows、macOS 与 Linux AppImage 发布在 [GitHub Releases](https://github.co
 flatpak install flathub io.github.theoninesixy.EsprinNemo
 ```
 
-Flathub 使用的清单、桌面入口与 AppStream 元数据位于 `build/flatpak/`；首次上架前可在本地按清单构建（见下方打包说明）。
+Flathub 使用的清单、桌面入口与 AppStream 元数据由 `build/flatpak/` 维护；`flathub/` 是 Flathub 应用仓库的本地副本，根目录存放提交用的清单与元数据。首次上架前可在本地按清单构建（见下方打包说明）。
 
 ## 功能特性
 
@@ -142,7 +142,7 @@ bun run flatpak:start    # 构建 .src 临时版，应用退出后自动卸载
 bun run flatpak:update   # 更新清单下载地址与 sha256
 ```
 
-Flatpak 只通过 Flathub 分发，不在 GitHub Releases 中提供 `.flatpak`。清单、桌面入口与 AppStream 元数据位于 `build/flatpak/`；提交或更新 Flathub 时，把该目录的内容同步到 Flathub 应用仓库，并按清单里的源码 tag 与校验值发布新版本。
+Flatpak 只通过 Flathub 分发，不在 GitHub Releases 中提供 `.flatpak`。清单、桌面入口与 AppStream 元数据由 `build/flatpak/` 维护；`flathub/` 是 Flathub 应用仓库的本地副本，提交或更新时把 `build/flatpak/` 的内容同步到该仓库根目录，其中清单额外带有 `x-checker-data` 自动更新检查。该副本还包含每日 UTC 0 点运行的更新检查工作流，并通过 `flathub.json` 关闭 Flathub 的全局检查。提交前需按清单里的源码 tag 与校验值发布新版本。
 
 `flatpak:install` 与 `flatpak:start` 需要 `flatpak` 与 `flatpak-builder`，缺少 Flathub 用户级远程仓库时会自动添加。两者都把当前工作区源码打包进构建：`flatpak:install` 安装 app ID 为 `io.github.theoninesixy.EsprinNemo.dev` 的用户级常驻开发版，会出现在应用菜单；`flatpak:start` 安装 app ID 为 `io.github.theoninesixy.EsprinNemo.src` 的临时版本，桌面入口带 `NoDisplay=true`、不进入应用菜单，应用退出后自动卸载。`flatpak:update` 按 `package.json` 的项目版本与 `node_modules` 中 Electron、lucide 的已安装版本更新清单里的下载地址，并重新下载计算 sha256，其他内容保持不变。
 

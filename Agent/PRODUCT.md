@@ -39,7 +39,7 @@ web
 
 - 支持 Windows、Linux 与 macOS。
 - 桌面端为 Electron（`src/desktop/`）：Windows 产出 NSIS 安装包与便携版，Linux 产出 AppImage，macOS 产出 Universal dmg。
-- Flatpak 版本只通过 Flathub 分发，运行在 `org.electronjs.Electron2.BaseApp` 上；清单、桌面入口与 AppStream 元数据位于 `build/flatpak/`。
+- Flatpak 版本只通过 Flathub 分发，运行在 `org.electronjs.Electron2.BaseApp` 上；清单、桌面入口与 AppStream 元数据由 `build/flatpak/` 维护，`flathub/` 为 Flathub 应用仓库的本地副本。
 - 使用 Bun 开发与打包，禁止 npm 等其他包管理器。
 - 文件名、文件夹名一律用 `_` 下划线分隔；代码中不写注释。
 - 日志统一为 `[类别:级别] 动作：消息`，级别只有 `INFO` / `WARN` / `ERROR`，类别只有 `Desktop` / `Mobile` / `Sync`，例如 `[Desktop:INFO] 本地预览已启动。`。
