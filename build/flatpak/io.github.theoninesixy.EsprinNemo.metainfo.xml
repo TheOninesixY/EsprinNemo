@@ -4,15 +4,26 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-only</project_license>
   <name>EsprinNemo</name>
-  <summary>本地优先的极简 Markdown 笔记与待办应用</summary>
+  <summary>Local-first minimal Markdown notes and to-dos</summary>
+  <summary xml:lang="zh-CN">本地优先的极简 Markdown 笔记与待办应用</summary>
   <description>
-    <p>EsprinNemo 是一款本地优先、离线可用的极简 Markdown 笔记与待办应用。笔记是普通的 .md 文件，标题、文件夹、标签、置顶与废纸篓状态写在文件开头的注释里。</p>
-    <p>不需要账号，没有设置向导；想迁移时复制一个目录就够了。</p>
+    <p>EsprinNemo is a minimal, local-first Markdown notes and to-do app that works offline. Notes are plain .md files; title, folder, tags, pin and trash state are written in a comment at the top of each file.</p>
+    <p>No account and no setup wizard: copying a single directory is enough to migrate.</p>
     <ul>
-      <li>笔记与待办共用数据目录与废纸篓</li>
-      <li>支持文件夹、标签、置顶、搜索、批量导入与导出</li>
-      <li>可选 AI 助手与自建同步</li>
-      <li>浅色、深色与跟随系统主题</li>
+      <li>Notes and to-dos share one data directory and one trash</li>
+      <li>Folders, tags, pinning, search, bulk import and export</li>
+      <li>Optional AI assistant and self-hosted sync</li>
+      <li>Light, dark and system themes</li>
+      <li>Chinese and English interface, following the system language by default</li>
+    </ul>
+    <p xml:lang="zh-CN">EsprinNemo 是一款本地优先、离线可用的极简 Markdown 笔记与待办应用。笔记是普通的 .md 文件，标题、文件夹、标签、置顶与废纸篓状态写在文件开头的注释里。</p>
+    <p xml:lang="zh-CN">不需要账号，没有设置向导；想迁移时复制一个目录就够了。</p>
+    <ul>
+      <li xml:lang="zh-CN">笔记与待办共用数据目录与废纸篓</li>
+      <li xml:lang="zh-CN">支持文件夹、标签、置顶、搜索、批量导入与导出</li>
+      <li xml:lang="zh-CN">可选 AI 助手与自建同步</li>
+      <li xml:lang="zh-CN">浅色、深色与跟随系统主题</li>
+      <li xml:lang="zh-CN">中文与英文界面，默认跟随系统语言</li>
     </ul>
   </description>
   <developer id="io.github.theoninesixy">
@@ -25,17 +36,20 @@
   <screenshots>
     <screenshot type="default">
       <image>https://raw.githubusercontent.com/TheOninesixY/EsprinNemo/v3.4.2/about/screenshot_light.png</image>
-      <caption>主界面：笔记列表、编辑器与 AI 助手面板</caption>
+      <caption>Main window: note list, editor and AI assistant panel</caption>
+      <caption xml:lang="zh-CN">主界面：笔记列表、编辑器与 AI 助手面板</caption>
     </screenshot>
     <screenshot>
       <image>https://raw.githubusercontent.com/TheOninesixY/EsprinNemo/v3.4.2/about/scratchpad_light.png</image>
-      <caption>小本本：置顶速记窗口</caption>
+      <caption>Scratchpad: a pinned quick-note window</caption>
+      <caption xml:lang="zh-CN">小本本：置顶速记窗口</caption>
     </screenshot>
   </screenshots>
   <releases>
     <release version="3.4.2" date="2026-11-27">
       <description>
-        <p>界面与图标更新。</p>
+        <p>Interface and icon updates.</p>
+        <p xml:lang="zh-CN">界面与图标更新。</p>
       </description>
     </release>
   </releases>

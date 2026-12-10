@@ -20,13 +20,13 @@ function syncTrayStatusText() {
     if (!status) return;
 
     if (isMacPlatform()) {
-        status.textContent = 'macOS 不显示托盘图标：打开主窗口、小本本、新建笔记 / 待办、设置与退出都在屏幕顶部的菜单栏里（EsprinNemo → 文件 / 窗口）。';
+        status.textContent = t('macOS 不显示托盘图标：打开主窗口、小本本、新建笔记 / 待办、设置与退出都在屏幕顶部的菜单栏里（EsprinNemo → 文件 / 窗口）。');
         return;
     }
 
     status.textContent = State.trayEnabled !== false
-        ? '托盘图标显示中：右键菜单可打开小本本与桌面便利贴、新建笔记 / 待办或进入设置。此时关闭窗口仅将界面收进托盘，应用继续在后台运行；完全退出请使用托盘菜单的「退出」。'
-        : '托盘图标已隐藏：关闭主窗口即退出应用（小本本仍开启或仍贴着便利贴时应用继续运行，直到两者都关闭）。';
+        ? t('托盘图标显示中：右键菜单可打开小本本与桌面便利贴、新建笔记 / 待办或进入设置。此时关闭窗口仅将界面收进托盘，应用继续在后台运行；完全退出请使用托盘菜单的「退出」。')
+        : t('托盘图标已隐藏：关闭主窗口即退出应用（小本本仍开启或仍贴着便利贴时应用继续运行，直到两者都关闭）。');
 }
 
 function applyTrayState(result, options = {}) {
@@ -67,7 +67,7 @@ function initTraySettings() {
             State.trayEnabled = !!e.target.checked;
             saveConfig();
             syncTrayStatusText();
-            showToast(State.trayEnabled ? '已开启系统托盘图标' : '已关闭系统托盘图标');
+            showToast(State.trayEnabled ? t('已开启系统托盘图标') : t('已关闭系统托盘图标'));
             syncTraySetting({ notify: true });
         };
     }

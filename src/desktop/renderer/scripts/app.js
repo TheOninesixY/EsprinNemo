@@ -4,7 +4,7 @@ const UI_FAILURES = [];
 
 function reportUiFailure(label, error) {
     const detail = error && error.message ? error.message : String(error);
-    UI_FAILURES.push(`${label}：${detail}`);
+    UI_FAILURES.push(t('{0}：{1}', label, detail));
     try {
         console.error(`[Desktop:ERROR] step=${label} msg=${detail}`);
     } catch (e) {}
@@ -20,10 +20,10 @@ function runBootStep(label, run) {
 }
 
 window.addEventListener('error', (event) => {
-    reportUiFailure('未捕获异常', (event && (event.error || event.message)) || '未知错误');
+    reportUiFailure(t('未捕获异常'), (event && (event.error || event.message)) || t('未知错误'));
 });
 window.addEventListener('unhandledrejection', (event) => {
-    reportUiFailure('未处理的异步错误', (event && event.reason) || '未知原因');
+    reportUiFailure(t('未处理的异步错误'), (event && event.reason) || t('未知原因'));
 });
 
 function showUiFailures() {
@@ -32,8 +32,8 @@ function showUiFailures() {
         console.error(`[Desktop:ERROR] failures=${UI_FAILURES.length}\n` + UI_FAILURES.join('\n'));
     } catch (e) {}
     if (typeof showToast !== 'function') return;
-    const more = UI_FAILURES.length > 1 ? `（共 ${UI_FAILURES.length} 处，详情见开发者工具）` : '';
-    showToast(`界面有一处出错：${UI_FAILURES[0]}${more}`);
+    const more = UI_FAILURES.length > 1 ? t('（共 {0} 处，详情见开发者工具）', UI_FAILURES.length) : '';
+    showToast(t('界面有一处出错：{0}{1}', UI_FAILURES[0], more));
 }
 
 window.onload = () => {
@@ -42,7 +42,7 @@ let saved = {};
     try {
         saved = loadData() || {};
     } catch (error) {
-        reportUiFailure('载入数据', error);
+        reportUiFailure(t('载入数据'), error);
     }
     State.notes = Array.isArray(saved.notes) ? saved.notes : [];
     State.todos = Array.isArray(saved.todos) ? saved.todos : [];
@@ -50,6 +50,8 @@ let saved = {};
     markItemKinds(State.notes, State.todos);
     State.folders = Array.isArray(saved.folders) && saved.folders.length ? saved.folders : ['默认'];
     State.theme = saved.theme || 'system';
+    State.language = window.EsprinNemoI18n.normalizeLanguage(saved.language);
+    setUiLanguage(State.language);
     State.accentColor = normalizeAccentColor(saved.accentColor);
     State.cornerRadius = normalizeCornerRadius(saved.cornerRadius);
 
@@ -82,11 +84,11 @@ const cleanup = saved.dataCleanup;
         if (cleanup.foldersChanged) saveConfig();
         if (cleanup.legacyIndex && cleanup.legacyIndex.found) {
             console.warn(`[Desktop:WARN] 索引迁移：已把 index.json 中的元数据并入 ${cleanup.legacyIndex.merged} 篇笔记文件`
-                + (cleanup.legacyIndex.archived ? '，原文件保留为 index.json.bak' : '，原文件归档失败'));
+                + (cleanup.legacyIndex.archived ? t('，原文件保留为 index.json.bak') : t('，原文件归档失败')));
         }
         if (cleanup.legacyAiChats && cleanup.legacyAiChats.found) {
             console.warn(`[Desktop:WARN] 对话迁移：已把 ai_chats.json 中的 ${cleanup.legacyAiChats.merged} 份对话拆分为 ai_chats/{id}.json`
-                + (cleanup.legacyAiChats.archived ? '，原文件保留为 ai_chats.json.bak' : '，原文件归档失败'));
+                + (cleanup.legacyAiChats.archived ? t('，原文件保留为 ai_chats.json.bak') : t('，原文件归档失败')));
         }
         if (cleanup.repairedNotes > 0) {
             console.warn(`[Desktop:WARN] 笔记格式：已为 ${cleanup.repairedNotes} 篇笔记写回内嵌元数据`);
@@ -102,43 +104,44 @@ const cleanup = saved.dataCleanup;
         }
     }
 
-const purgedTrashItems = IS_SETTINGS_WINDOW ? 0 : (runBootStep('清理废纸篓', purgeExpiredTrashItems) || 0);
+const purgedTrashItems = IS_SETTINGS_WINDOW ? 0 : (runBootStep(t('清理废纸篓'), purgeExpiredTrashItems) || 0);
 
-runBootStep('自绘下拉菜单', initCustomDropdowns);
-    runBootStep('主题', initTheme);
-    runBootStep('背景模糊', initBackgroundBlur);
-    runBootStep('明暗模式', initThemeMode);
-    runBootStep('主题色', initAccentColor);
-    runBootStep('圆角尺度', initCornerRadius);
-    runBootStep('界面缩放', initUiScale);
-    runBootStep('拼写检查', applySpellcheck);
-    runBootStep('字体', initFonts);
-    runBootStep('侧边栏收起状态', applySidebarCollapsed);
-    runBootStep('设置分类', initSettingsNav);
-    runBootStep('界面布局', initUiMode);
-    runBootStep('AI 接口设置', initAiSettings);
+runBootStep(t('自绘下拉菜单'), initCustomDropdowns);
+    runBootStep(t('主题'), initTheme);
+    runBootStep(t('背景模糊'), initBackgroundBlur);
+    runBootStep(t('明暗模式'), initThemeMode);
+    runBootStep(t('界面语言'), initLanguage);
+    runBootStep(t('主题色'), initAccentColor);
+    runBootStep(t('圆角尺度'), initCornerRadius);
+    runBootStep(t('界面缩放'), initUiScale);
+    runBootStep(t('拼写检查'), applySpellcheck);
+    runBootStep(t('字体'), initFonts);
+    runBootStep(t('侧边栏收起状态'), applySidebarCollapsed);
+    runBootStep(t('设置分类'), initSettingsNav);
+    runBootStep(t('界面布局'), initUiMode);
+    runBootStep(t('AI 接口设置'), initAiSettings);
     if (!IS_SETTINGS_WINDOW) {
-        runBootStep('AI 对话记录', initAiChats);
+        runBootStep(t('AI 对话记录'), initAiChats);
         runBootStep('AI Agent', initAiAgent);
-        runBootStep('AI 附件', initAiFiles);
-        runBootStep('AI 面板', initAiPanel);
+        runBootStep(t('AI 附件'), initAiFiles);
+        runBootStep(t('AI 面板'), initAiPanel);
     }
 
-    runBootStep('事件绑定', setupEvents);
-    runBootStep('废纸篓保留期限', syncTrashRetentionSelect);
-    runBootStep('数据存放位置', refreshDataDirInfo);
-    runBootStep('自建同步设置', initSyncServerSettings);
-    runBootStep('日记文件设置', initJournalFileSettings);
+    runBootStep(t('事件绑定'), setupEvents);
+    runBootStep(t('废纸篓保留期限'), syncTrashRetentionSelect);
+    runBootStep(t('数据存放位置'), refreshDataDirInfo);
+    runBootStep(t('自建同步设置'), initSyncServerSettings);
+    runBootStep(t('日记文件设置'), initJournalFileSettings);
 
-    runBootStep('团队笔记设置', initTeamNotesSettings);
+    runBootStep(t('团队笔记设置'), initTeamNotesSettings);
 
-    runBootStep('秘密本设置', initSecretSettings);
-    runBootStep('更新设置', initUpdateSettings);
-    runBootStep('托盘设置', initTraySettings);
-    runBootStep('后台运行设置', initBackgroundRunningSettings);
-    runBootStep('开机自启设置', initAutoLaunchSettings);
+    runBootStep(t('秘密本设置'), initSecretSettings);
+    runBootStep(t('更新设置'), initUpdateSettings);
+    runBootStep(t('托盘设置'), initTraySettings);
+    runBootStep(t('后台运行设置'), initBackgroundRunningSettings);
+    runBootStep(t('开机自启设置'), initAutoLaunchSettings);
 
-    runBootStep('桌面便利贴设置', initStickyNoteSettings);
+    runBootStep(t('桌面便利贴设置'), initStickyNoteSettings);
 
 if (IS_SETTINGS_WINDOW) {
         State.openNoteIds = ['settings'];
@@ -155,26 +158,26 @@ if (IS_SETTINGS_WINDOW) {
         State.activeNoteId = null;
     }
 
-    runBootStep('首次渲染', renderApp);
+    runBootStep(t('首次渲染'), renderApp);
 
     showUiFailures();
 
     if (purgedTrashItems > 0) {
-        showToast(`已自动清理 ${purgedTrashItems} 条超过 ${State.trashRetentionDays} 天的废纸篓内容`);
+        showToast(t('已自动清理 {0} 条超过 {1} 天的废纸篓内容', purgedTrashItems, State.trashRetentionDays));
     }
     if (cleanup && cleanup.legacyIndex && cleanup.legacyIndex.found) {
         showToast(cleanup.legacyIndex.archived
-            ? '笔记元数据已并入各笔记文件（原 index.json 保留为 index.json.bak）'
-            : '笔记元数据已并入各笔记文件');
+            ? t('笔记元数据已并入各笔记文件（原 index.json 保留为 index.json.bak）')
+            : t('笔记元数据已并入各笔记文件'));
     }
     if (cleanup && cleanup.legacyAiChats && cleanup.legacyAiChats.found) {
         showToast(cleanup.legacyAiChats.archived
-            ? 'AI 对话已拆分为 ai_chats 下的一份份文件（原 ai_chats.json 保留为 ai_chats.json.bak）'
-            : 'AI 对话已拆分为 ai_chats 下的一份份文件');
+            ? t('AI 对话已拆分为 ai_chats 下的一份份文件（原 ai_chats.json 保留为 ai_chats.json.bak）')
+            : t('AI 对话已拆分为 ai_chats 下的一份份文件'));
     }
 
     if (saved.aiKeyStatus && saved.aiKeyStatus.migrated) {
-        showToast('API Key 已改存到本机安全存储（不再明文写入 config.json）');
+        showToast(t('API Key 已改存到本机安全存储（不再明文写入 config.json）'));
     }
 
 if (!IS_SETTINGS_WINDOW) {
@@ -218,7 +221,7 @@ function reloadItemsFromDisk(options = {}) {
         }
 
         renderApp();
-        if (!options.silent) showToast('数据已更新');
+        if (!options.silent) showToast(t('数据已更新'));
     } catch (err) {
         console.error('[Desktop:ERROR] 重新读取数据失败:', err);
     }

@@ -13,7 +13,7 @@ function buildDateTexts(time) {
 
         time: d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }),
 
-        date: `${d.getMonth() + 1}月${d.getDate()}日`
+        date: t('{0}月{1}日', d.getMonth() + 1, d.getDate())
     };
 }
 
@@ -70,14 +70,14 @@ async function showConfirm(message, options = {}) {
         const result = await ipcRenderer.invoke('dialog:message', {
             type: options.type || 'question',
             icon: options.icon,
-            title: options.title || '确认操作',
+            title: options.title || t('确认操作'),
             message,
             detail: options.detail || '',
 
 timeoutMs: options.timeoutMs || 0,
             buttons: [
-                { id: 'cancel', label: options.cancelLabel || '取消', cancel: true },
-                { id: 'confirm', label: options.confirmLabel || '确定', variant: options.danger ? 'danger' : 'primary' }
+                { id: 'cancel', label: options.cancelLabel || t('取消'), cancel: true },
+                { id: 'confirm', label: options.confirmLabel || t('确定'), variant: options.danger ? 'danger' : 'primary' }
             ]
         });
         return !!result && result.id === 'confirm';
@@ -98,8 +98,8 @@ async function runInputDialog(message, options, inputConfig, defaultTitle) {
             width: options.width,
             input: inputConfig,
             buttons: [
-                { id: 'cancel', label: options.cancelLabel || '取消', cancel: true },
-                { id: 'confirm', label: options.confirmLabel || '确定', variant: 'primary' }
+                { id: 'cancel', label: options.cancelLabel || t('取消'), cancel: true },
+                { id: 'confirm', label: options.confirmLabel || t('确定'), variant: 'primary' }
             ]
         });
     } catch (err) {
@@ -113,7 +113,7 @@ async function showPrompt(message, options = {}) {
         value: options.value || '',
         placeholder: options.placeholder || '',
         label: options.label || ''
-    }, '输入');
+    }, t('输入'));
     if (!result || result.id !== 'confirm') return null;
     return typeof result.value === 'string' ? result.value.trim() : '';
 }
@@ -124,7 +124,7 @@ async function showPasswordPrompt(message, options = {}) {
         placeholder: options.placeholder || '',
         label: options.label || '',
         type: 'password'
-    }, '输入密码');
+    }, t('输入密码'));
     if (!result || result.id !== 'confirm') return null;
     return typeof result.value === 'string' ? result.value : '';
 }
@@ -137,7 +137,7 @@ async function showPromptWithChoices(message, options = {}) {
         choices: Array.isArray(options.choices) ? options.choices : [],
         selected: Array.isArray(options.selected) ? options.selected : [],
         multiple: options.multiple !== false
-    }, '选择');
+    }, t('选择'));
     if (!result || result.id !== 'confirm') return null;
     return {
         value: typeof result.value === 'string' ? result.value.trim() : '',

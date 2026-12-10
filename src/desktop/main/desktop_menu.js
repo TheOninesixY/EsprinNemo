@@ -2,6 +2,7 @@ const { app, nativeImage } = require('electron');
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { t } = require('./i18n.js');
 
 const MENU_KEY = 'Software\\Classes\\DesktopBackground\\Shell\\EsprinNemoStickies';
 const MENU_KEY_FULL = `HKEY_CURRENT_USER\\${MENU_KEY}`;
@@ -9,7 +10,7 @@ const MENU_KEY_FULL = `HKEY_CURRENT_USER\\${MENU_KEY}`;
 const ITEMS_KEY = 'Software\\Classes\\EsprinNemoStickyMenu';
 const ITEMS_KEY_FULL = `HKEY_CURRENT_USER\\${ITEMS_KEY}`;
 const ITEMS_KEY_NAME = 'EsprinNemoStickyMenu';
-const MENU_LABEL = 'EsprinNemo 便利贴';
+const MENU_LABEL = t('EsprinNemo 便利贴');
 
 const ACTION_PREFIX = '--sticky-action=';
 const ID_PREFIX = '--sticky-id=';
@@ -26,7 +27,7 @@ const LABEL_MAX = 40;
 
 const SYNC_DELAY = 600;
 
-const UNTITLED = '未命名便利贴';
+const UNTITLED = t('未命名便利贴');
 
 let enabled = false;
 let timer = null;
@@ -144,7 +145,7 @@ function buildRegFile(items) {
   ];
 
   const entries = [
-    { verb: '01-new', label: '贴上便利贴', args: [`${ACTION_PREFIX}pick`] }
+    { verb: '01-new', label: t('贴上便利贴'), args: [`${ACTION_PREFIX}pick`] }
   ];
   items.forEach((item, index) => {
     entries.push({
@@ -156,12 +157,12 @@ function buildRegFile(items) {
   items.forEach((item, index) => {
     entries.push({
       verb: `30-${String(index + 1).padStart(3, '0')}-${item.id}`,
-      label: `关闭「${menuLabel(item.title)}」`,
+      label: t('关闭「{0}」', menuLabel(item.title)),
       args: [`${ACTION_PREFIX}close`, `${ID_PREFIX}${item.id}`]
     });
   });
-  entries.push({ verb: '90-show-all', label: '全部显示', args: [`${ACTION_PREFIX}show-all`] });
-  entries.push({ verb: '91-hide-all', label: '全部收起', args: [`${ACTION_PREFIX}hide-all`] });
+  entries.push({ verb: '90-show-all', label: t('全部显示'), args: [`${ACTION_PREFIX}show-all`] });
+  entries.push({ verb: '91-hide-all', label: t('全部收起'), args: [`${ACTION_PREFIX}hide-all`] });
 
   entries.forEach((entry) => {
     const base = `${ITEMS_KEY_FULL}\\shell\\${entry.verb}`;

@@ -14,47 +14,47 @@ function contextMenuItems(item) {
 
     if (item.isTrashed) {
         const items = [
-            { action: 'open', icon: 'external-link', label: '在标签页打开' }
+            { action: 'open', icon: 'external-link', label: t('在标签页打开') }
         ];
 
         appendMenuGroup(items, [
-            { action: 'restore', icon: 'undo-2', label: `恢复${label}` },
-            { action: 'export', icon: 'download', label: '导出 Markdown' }
+            { action: 'restore', icon: 'undo-2', label: t('恢复{0}', label) },
+            { action: 'export', icon: 'download', label: t('导出 Markdown') }
         ]);
 
         appendMenuGroup(items, [
             isSharedItem(item)
-                ? { action: 'leave-share', icon: 'unlink', label: '退出共享', danger: true }
-                : { action: 'purge', icon: 'trash', label: '彻底删除', danger: true }
+                ? { action: 'leave-share', icon: 'unlink', label: t('退出共享'), danger: true }
+                : { action: 'purge', icon: 'trash', label: t('彻底删除'), danger: true }
         ]);
 
         return items;
     }
 
     const items = [
-        { action: 'open', icon: 'external-link', label: '在标签页打开' }
+        { action: 'open', icon: 'external-link', label: t('在标签页打开') }
     ];
 
     appendMenuGroup(items, [
         isTodoItem(item) ? {
             action: 'toggle-done',
             icon: item.isDone ? 'square' : 'circle-check',
-            label: item.isDone ? '标记为未完成' : '标记为已完成'
+            label: item.isDone ? t('标记为未完成') : t('标记为已完成')
         } : null,
         {
             action: 'pin',
             icon: item.isPinned ? 'pin-off' : 'pin',
-            label: item.isPinned ? '取消置顶' : `置顶${label}`
+            label: item.isPinned ? t('取消置顶') : t('置顶{0}', label)
         },
-        { action: 'stick', icon: 'pin', label: '贴到桌面' }
+        { action: 'stick', icon: 'pin', label: t('贴到桌面') }
     ]);
 
     if (isSharedItem(item)) {
         appendMenuGroup(items, [
-            { action: 'export', icon: 'download', label: '导出 Markdown' }
+            { action: 'export', icon: 'download', label: t('导出 Markdown') }
         ]);
         appendMenuGroup(items, [
-            { action: 'leave-share', icon: 'unlink', label: '退出共享', danger: true }
+            { action: 'leave-share', icon: 'unlink', label: t('退出共享'), danger: true }
         ]);
         return items;
     }
@@ -63,27 +63,27 @@ function contextMenuItems(item) {
         {
             action: 'hide',
             icon: item.isHidden === true ? 'eye' : 'eye-off',
-            label: item.isHidden === true ? '取消隐藏' : '隐藏文档'
+            label: item.isHidden === true ? t('取消隐藏') : t('隐藏文档')
         },
         {
             action: item.locked === true ? 'remove-password' : 'set-password',
             icon: item.locked === true ? 'key-round' : 'lock',
-            label: item.locked === true ? '解除密码' : '设置密码'
+            label: item.locked === true ? t('解除密码') : t('设置密码')
         },
         item.locked === true && item.unlocked === true
-            ? { action: 'lock-now', icon: 'lock', label: '立即锁定' }
+            ? { action: 'lock-now', icon: 'lock', label: t('立即锁定') }
             : null
     ]);
 
     appendMenuGroup(items, [
         !isTodoItem(item) && !isSecretItem(item)
-            ? { action: 'share', icon: 'share-2', label: '共享…' }
+            ? { action: 'share', icon: 'share-2', label: t('共享…') }
             : null,
-        { action: 'export', icon: 'download', label: '导出 Markdown' }
+        { action: 'export', icon: 'download', label: t('导出 Markdown') }
     ]);
 
     appendMenuGroup(items, [
-        { action: 'delete', icon: 'trash-2', label: '移入废纸篓', danger: true }
+        { action: 'delete', icon: 'trash-2', label: t('移入废纸篓'), danger: true }
     ]);
 
     return items;
@@ -191,9 +191,9 @@ document.getElementById('note-context-menu').onclick = (e) => {
 
 function folderContextMenuItems() {
     return [
-        { action: 'rename-folder', icon: 'pencil', label: '重命名文件夹' },
+        { action: 'rename-folder', icon: 'pencil', label: t('重命名文件夹') },
         { type: 'separator' },
-        { action: 'delete-folder', icon: 'trash-2', label: '删除文件夹', danger: true }
+        { action: 'delete-folder', icon: 'trash-2', label: t('删除文件夹'), danger: true }
     ];
 }
 

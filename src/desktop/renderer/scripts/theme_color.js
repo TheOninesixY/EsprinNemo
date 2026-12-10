@@ -1,15 +1,15 @@
 const ACCENT_PRESETS = [
-    { name: '跟随系统', value: 'system' },
-    { name: '跟随主题', value: '' },
-    { name: '天际蓝', value: '#58A6FF' },
-    { name: '海洋蓝', value: '#0969DA' },
-    { name: '紫罗兰', value: '#8250DF' },
-    { name: '洋红', value: '#BF3989' },
-    { name: '珊瑚红', value: '#E5534B' },
-    { name: '琥珀橙', value: '#BC4C00' },
-    { name: '丛林绿', value: '#1A7F37' },
-    { name: '青竹', value: '#0F766E' },
-    { name: '石墨灰', value: '#6E7781' }
+    { name: t('跟随系统'), value: 'system' },
+    { name: t('跟随主题'), value: '' },
+    { name: t('天际蓝'), value: '#58A6FF' },
+    { name: t('海洋蓝'), value: '#0969DA' },
+    { name: t('紫罗兰'), value: '#8250DF' },
+    { name: t('洋红'), value: '#BF3989' },
+    { name: t('珊瑚红'), value: '#E5534B' },
+    { name: t('琥珀橙'), value: '#BC4C00' },
+    { name: t('丛林绿'), value: '#1A7F37' },
+    { name: t('青竹'), value: '#0F766E' },
+    { name: t('石墨灰'), value: '#6E7781' }
 ];
 
 const ACCENT_TEXT_ON_DARK = '#ffffff';
@@ -141,14 +141,14 @@ function buildAccentSwatches() {
         swatch.type = 'button';
         swatch.className = 'accent-swatch';
         swatch.dataset.accent = preset.value;
-        swatch.title = preset.value && preset.value !== 'system' ? `${preset.name}（${preset.value}）` : preset.name;
+        swatch.title = preset.value && preset.value !== 'system' ? t('{0}（{1}）', preset.name, preset.value) : preset.name;
         swatch.setAttribute('aria-label', swatch.title);
         if (preset.value === 'system') {
             swatch.classList.add('accent-swatch-system');
             const sysColor = fetchSystemAccentColor();
             if (sysColor) {
                 swatch.style.setProperty('--swatch-color', sysColor);
-                swatch.title = `${preset.name}（${sysColor}）`;
+                swatch.title = t('{0}（{1}）', preset.name, sysColor);
                 swatch.setAttribute('aria-label', swatch.title);
             }
         } else if (preset.value) {
@@ -175,7 +175,7 @@ function syncAccentControls(options = {}) {
             const sysColor = fetchSystemAccentColor();
             if (sysColor) {
                 swatch.style.setProperty('--swatch-color', sysColor);
-                swatch.title = `跟随系统（${sysColor}）`;
+                swatch.title = t('跟随系统（{0}）', sysColor);
             }
         }
     });
@@ -217,7 +217,7 @@ function commitAccentHexInput() {
         setAccentColor(normalized);
         return;
     }
-    showToast('颜色格式不正确，请使用 #RRGGBB、#RGB 或 system');
+    showToast(t('颜色格式不正确，请使用 #RRGGBB、#RGB 或 system'));
     syncAccentControls();
 }
 

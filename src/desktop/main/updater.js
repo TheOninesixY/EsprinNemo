@@ -5,6 +5,7 @@ const https = require('node:https');
 const { spawn } = require('node:child_process');
 const { showDialogWindow } = require('./dialog_window.js');
 const { isFlatpakRun } = require('./flatpak.js');
+const { t } = require('./i18n.js');
 
 const UPDATE_REPO = 'TheOninesixY/EsprinNemo';
 
@@ -218,10 +219,10 @@ function isRedirectStatus(code) {
 
 function describeNetworkError(error) {
   const code = error && error.code;
-  if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') return '无法解析更新源地址，请检查网络连接';
-  if (code === 'ECONNREFUSED' || code === 'ECONNRESET' || code === 'ETIMEDOUT') return '连接更新源失败，请稍后重试';
-  if (code === 'CERT_HAS_EXPIRED' || code === 'UNABLE_TO_VERIFY_LEAF_SIGNATURE') return '更新源的 HTTPS 证书校验失败';
-  return asString(error && error.message) || '检查更新失败';
+  if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') return t('无法解析更新源地址，请检查网络连接');
+  if (code === 'ECONNREFUSED' || code === 'ECONNRESET' || code === 'ETIMEDOUT') return t('连接更新源失败，请稍后重试');
+  if (code === 'CERT_HAS_EXPIRED' || code === 'UNABLE_TO_VERIFY_LEAF_SIGNATURE') return t('更新源的 HTTPS 证书校验失败');
+  return asString(error && error.message) || t('检查更新失败');
 }
 
 function requestJson(url, redirects = 0, { allowNotFound = false } = {}) {
@@ -236,7 +237,7 @@ function requestJson(url, redirects = 0, { allowNotFound = false } = {}) {
       if (isRedirectStatus(response.statusCode) && response.headers.location) {
         response.resume();
         if (redirects >= MAX_REDIRECTS) {
-          reject(new Error('更新源重定向次数过多'));
+          reject(new Error(t('更新源重定向次数过多')));
           return;
         }
         resolve(requestJson(new URL(response.headers.location, url).href, redirects + 1, { allowNotFound }));
@@ -247,7 +248,7 @@ function requestJson(url, redirects = 0, { allowNotFound = false } = {}) {
       response.setEncoding('utf8');
       response.on('data', (chunk) => {
         body += chunk;
-        if (body.length > MAX_API_BYTES) request.destroy(new Error('更新源返回内容过大'));
+        if (body.length > MAX_API_BYTES) request.destroy(new Error(t('更新源返回内容过大')));
       });
       response.on('end', () => {
         if (response.statusCode === 404) {
@@ -255,26 +256,26 @@ function requestJson(url, redirects = 0, { allowNotFound = false } = {}) {
             resolve(null);
             return;
           }
-          reject(new Error('更新源暂无发布版本'));
+          reject(new Error(t('更新源暂无发布版本')));
           return;
         }
         if (response.statusCode === 403 || response.statusCode === 429) {
-          reject(new Error('更新源访问过于频繁，请稍后再试'));
+          reject(new Error(t('更新源访问过于频繁，请稍后再试')));
           return;
         }
         if (response.statusCode < 200 || response.statusCode >= 300) {
-          reject(new Error(`更新源返回 HTTP ${response.statusCode}`));
+          reject(new Error(t('更新源返回 HTTP {0}', response.statusCode)));
           return;
         }
         try {
           resolve(JSON.parse(body));
         } catch (error) {
-          reject(new Error('更新源返回的内容无法解析'));
+          reject(new Error(t('更新源返回的内容无法解析')));
         }
       });
     });
 
-    request.on('timeout', () => request.destroy(new Error('连接更新源超时')));
+    request.on('timeout', () => request.destroy(new Error(t('连接更新源超时'))));
     request.on('error', (error) => reject(error));
   });
 }
@@ -304,7 +305,7 @@ async function requestGithubJson(url, { allowNotFound = false } = {}) {
     }
   }
 
-  throw lastError || new Error('请求更新源失败');
+  throw lastError || new Error(t('请求更新源失败'));
 }
 
 function hasPackageExtension(name) {
@@ -329,6 +330,7 @@ function pickAsset(assets) {
 let pendingCheck = null;
 
 function checkForUpdates() {
+  if (isFlatpakRun()) return Promise.resolve(snapshot());
   if (pendingCheck) return pendingCheck;
 
   state.checking = true;
@@ -340,7 +342,7 @@ function checkForUpdates() {
     try {
       const release = await requestGithubJson(LATEST_RELEASE_API);
       const latest = normalizeVersion(release && (release.tag_name || release.name));
-      if (!latest) throw new Error('更新源返回的版本号无法识别');
+      if (!latest) throw new Error(t('更新源返回的版本号无法识别'));
 
       const notes = asString(release.body);
       const asset = pickAsset(release.assets);
@@ -382,6 +384,11 @@ function checkForUpdates() {
 let pendingCurrentRelease = null;
 
 function ensureCurrentRelease() {
+  if (isFlatpakRun()) {
+    state.currentReleaseStatus = 'flatpak';
+    state.currentReleaseError = '';
+    return Promise.resolve(snapshot());
+  }
   if (pendingCurrentRelease) return pendingCurrentRelease;
 
   const version = currentVersion();
@@ -487,7 +494,7 @@ function downloadPackage(url, target, onProgress, redirects = 0) {
       if (isRedirectStatus(response.statusCode) && response.headers.location) {
         response.resume();
         if (redirects >= MAX_REDIRECTS) {
-          reject(new Error('更新源重定向次数过多'));
+          reject(new Error(t('更新源重定向次数过多')));
           return;
         }
         resolve(downloadPackage(new URL(response.headers.location, url).href, target, onProgress, redirects + 1));
@@ -495,14 +502,14 @@ function downloadPackage(url, target, onProgress, redirects = 0) {
       }
       if (response.statusCode < 200 || response.statusCode >= 300) {
         response.resume();
-        reject(new Error(`下载安装包失败（HTTP ${response.statusCode}）`));
+        reject(new Error(t('下载安装包失败（HTTP {0}）', response.statusCode)));
         return;
       }
 
       const declared = Number(response.headers['content-length']) || 0;
       if (declared > MAX_PACKAGE_BYTES) {
         response.resume();
-        reject(new Error('安装包体积异常，已停止下载'));
+        reject(new Error(t('安装包体积异常，已停止下载')));
         return;
       }
 
@@ -512,7 +519,7 @@ function downloadPackage(url, target, onProgress, redirects = 0) {
       response.on('data', (chunk) => {
         received += chunk.length;
         if (received > MAX_PACKAGE_BYTES) {
-          request.destroy(new Error('安装包体积异常，已停止下载'));
+          request.destroy(new Error(t('安装包体积异常，已停止下载')));
           return;
         }
         onProgress(received, declared);
@@ -530,7 +537,7 @@ function downloadPackage(url, target, onProgress, redirects = 0) {
     });
 
     state.request = request;
-    request.on('timeout', () => request.destroy(new Error('下载超时')));
+    request.on('timeout', () => request.destroy(new Error(t('下载超时'))));
     request.on('error', (error) => {
       closeFile();
       reject(error);
@@ -540,7 +547,7 @@ function downloadPackage(url, target, onProgress, redirects = 0) {
 
 function verifyPackage(target, expected, received, ext) {
   if (expected && received !== expected) {
-    throw new Error(`安装包不完整（${received}/${expected} 字节）`);
+    throw new Error(t('安装包不完整（{0}/{1} 字节）', received, expected));
   }
   const head = Buffer.alloc(4);
   const handle = fs.openSync(target, 'r');
@@ -550,10 +557,10 @@ function verifyPackage(target, expected, received, ext) {
     fs.closeSync(handle);
   }
   if (ext === '.exe' && head.subarray(0, 2).toString('ascii') !== 'MZ') {
-    throw new Error('下载到的文件不是有效的安装包');
+    throw new Error(t('下载到的文件不是有效的安装包'));
   }
   if (APPIMAGE_FILE_PATTERN.test(ext) && head.toString('binary') !== '\x7fELF') {
-    throw new Error('下载到的文件不是有效的 AppImage');
+    throw new Error(t('下载到的文件不是有效的 AppImage'));
   }
   if (APPIMAGE_FILE_PATTERN.test(ext)) {
     fs.chmodSync(target, 0o755);
@@ -587,14 +594,14 @@ async function downloadPackageFrom(urls, target, { expectedSize = 0, ext = '', o
     }
   }
 
-  throw lastError || new Error('下载安装包失败');
+  throw lastError || new Error(t('下载安装包失败'));
 }
 
 function cancelDownload() {
   if (!state.downloading || !state.request) return false;
   state.canceled = true;
   try {
-    state.request.destroy(new Error('已取消下载'));
+    state.request.destroy(new Error(t('已取消下载')));
   } catch (error) {
 
   }
@@ -619,7 +626,7 @@ if (auto) {
 
 async function startDownload({ auto = false } = {}) {
   if (isFlatpakRun()) {
-    state.error = 'Flatpak 版本不支持应用内下载，请通过 Flathub 更新';
+    state.error = t('Flatpak 版本不支持应用内下载，请通过 Flathub 更新');
     broadcast();
     return { ok: false, error: state.error };
   }
@@ -629,7 +636,7 @@ async function startDownload({ auto = false } = {}) {
   const update = state.update;
   if (!update || !update.asset || !update.asset.url) {
     setStatus(state.update ? 'available' : 'error');
-    state.error = '没有找到可下载的安装包，请到发布页手动下载';
+    state.error = t('没有找到可下载的安装包，请到发布页手动下载');
     broadcast();
     return { ok: false, error: state.error };
   }
@@ -716,7 +723,7 @@ function revealPackage(file) {
 async function installUpdate() {
   const file = state.downloadedFile;
   if (!file || !fs.existsSync(file)) {
-    return { ok: false, error: '还没有下载好的安装包' };
+    return { ok: false, error: t('还没有下载好的安装包') };
   }
 
   if (!canAutoInstall()) {
@@ -733,7 +740,7 @@ async function installUpdate() {
     child.unref();
   } catch (error) {
     console.error('[Desktop:ERROR] 启动更新安装程序失败:', error);
-    return { ok: false, error: `启动安装程序失败：${asString(error && error.message)}` };
+    return { ok: false, error: t('启动安装程序失败：{0}', asString(error && error.message)) };
   }
 
 setTimeout(() => app.quit(), 400);
@@ -760,28 +767,28 @@ async function promptInstallReady() {
   const choice = await showDialogWindow(BrowserWindow.getFocusedWindow() || getOwnerWindow(), {
     type: 'info',
     icon: 'circle-arrow-down',
-    title: '更新已就绪',
-    message: `EsprinNemo ${version} 已下载完成`,
+    title: t('更新已就绪'),
+    message: t('EsprinNemo {0} 已下载完成', version),
     detail: installable
-      ? '重启应用即可完成安装：应用会先退出，安装完成后自动重新打开。'
+      ? t('重启应用即可完成安装：应用会先退出，安装完成后自动重新打开。')
       : (isLinuxPlatform()
-        ? '当前系统不支持自动安装：请用文件管理器把下载好的 AppImage 放到你平时运行的位置并覆盖旧文件，再重新启动。'
+        ? t('当前系统不支持自动安装：请用文件管理器把下载好的 AppImage 放到你平时运行的位置并覆盖旧文件，再重新启动。')
         : (isMacPlatform()
-          ? 'macOS 不支持自动安装：请打开下载好的 dmg，把 EsprinNemo 拖进「应用程序」替换旧版本，再重新启动。'
-          : '当前为开发运行，不支持自动安装，请用下载好的安装包手动升级。')),
+          ? t('macOS 不支持自动安装：请打开下载好的 dmg，把 EsprinNemo 拖进「应用程序」替换旧版本，再重新启动。')
+          : t('当前为开发运行，不支持自动安装，请用下载好的安装包手动升级。'))),
 
     checkbox: {
-      label: '永不提醒（勾选后关闭本窗口，设置里的「自动检查并下载更新」会一并关闭）',
+      label: t('永不提醒（勾选后关闭本窗口，设置里的「自动检查并下载更新」会一并关闭）'),
       checked: false
     },
     buttons: installable
       ? [
-        { id: 'install', label: '立即重启安装', variant: 'primary' },
-        { id: 'later', label: '稍后', cancel: true }
+        { id: 'install', label: t('立即重启安装'), variant: 'primary' },
+        { id: 'later', label: t('稍后'), cancel: true }
       ]
       : [
-        { id: 'open', label: '打开安装包', variant: 'primary' },
-        { id: 'later', label: '稍后', cancel: true }
+        { id: 'open', label: t('打开安装包'), variant: 'primary' },
+        { id: 'later', label: t('稍后'), cancel: true }
       ]
   });
 
@@ -840,6 +847,11 @@ function registerUpdateIpc() {
 
   ipcMain.handle('update:get-info', () => {
 
+    if (isFlatpakRun()) {
+      state.currentReleaseStatus = 'flatpak';
+      state.currentReleaseError = '';
+      return snapshot();
+    }
     ensureCurrentRelease();
     return snapshot();
   });
@@ -852,6 +864,11 @@ ipcMain.handle('update:set-auto', (event, payload) => {
   });
 
   ipcMain.handle('update:check', async () => {
+    if (isFlatpakRun()) {
+      state.currentReleaseStatus = 'flatpak';
+      state.currentReleaseError = '';
+      return snapshot();
+    }
     await checkForUpdates();
     await ensureCurrentRelease();
     return snapshot();

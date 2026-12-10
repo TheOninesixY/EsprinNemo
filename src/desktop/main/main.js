@@ -45,10 +45,12 @@ const {
   showAllStickyNotes
 } = require('./sticky_notes.js');
 const { buildWindowAppearance } = require('./window_appearance.js');
-const { configureTray, isTrayEnabled, registerTrayIpc } = require('./tray.js');
+const { configureTray, isTrayEnabled, registerTrayIpc, refreshTrayMenu } = require('./tray.js');
 const { configureAutoLaunch, registerAutoLaunchIpc } = require('./auto_launch.js');
 const { registerUiDefaults } = require('./ui_defaults.js');
 const { installAppMenu } = require('./app_menu.js');
+const i18n = require('./i18n.js');
+const { t } = i18n;
 const { registerNativeMenuIpc } = require('./native_menu.js');
 const { configureAiService, registerAiIpc } = require('./ai_service.js');
 const { adoptLegacyKeyFile, migrateApiKeyFromConfig } = require('./ai_secret.js');
@@ -74,7 +76,11 @@ const IS_PORTABLE_RUN = isPortableRun();
 
 const IS_PORTABLE_DATA_RUN = isPortableDataRun();
 const IS_FLATPAK_RUN = isFlatpakRun();
-const DATA_DIR_LOCKED_MESSAGE = '当前为开发运行（bun start），数据固定存放在项目内的 data/ 目录，无法更改数据存放位置。';
+const DATA_DIR_LOCKED_MESSAGE = t('当前为开发运行（bun start），数据固定存放在项目内的 data/ 目录，无法更改数据存放位置。');
+
+if (process.platform === 'linux' && IS_FLATPAK_RUN) {
+  app.commandLine.appendSwitch('class', process.env.FLATPAK_ID || 'io.github.theoninesixy.EsprinNemo');
+}
 
 const ISOLATED_USER_DATA_DIR = getIsolatedUserDataDir();
 if (ISOLATED_USER_DATA_DIR) {
@@ -377,11 +383,11 @@ function reportProcessError(kind, error) {
 }
 
 process.on('uncaughtException', (error) => {
-  reportProcessError('未捕获异常', error);
+  reportProcessError(t('未捕获异常'), error);
 });
 
 process.on('unhandledRejection', (reason) => {
-  reportProcessError('未处理的 Promise rejection', reason);
+  reportProcessError(t('未处理的 Promise rejection'), reason);
 });
 
 function setupTray() {
@@ -572,7 +578,7 @@ function dirHasData(dir) {
     || fs.existsSync(path.join(dir, 'config.json'));
 }
 
-async function applyDataDirChange(targetPath, win, { persist = true, confirmExisting = true, targetLabel = '所选位置' } = {}) {
+async function applyDataDirChange(targetPath, win, { persist = true, confirmExisting = true, targetLabel = t('所选位置') } = {}) {
   const current = resolveDataDir();
   const target = path.resolve(targetPath);
 
@@ -580,10 +586,10 @@ async function applyDataDirChange(targetPath, win, { persist = true, confirmExis
     return { canceled: false, unchanged: true, dataDir: current };
   }
   if (isPathInside(current, target) || isPathInside(target, current)) {
-    return { error: '新位置不能是当前数据目录的子目录或上级目录' };
+    return { error: t('新位置不能是当前数据目录的子目录或上级目录') };
   }
   if (!isDirWritable(target)) {
-    return { error: '所选目录不可写，请检查访问权限或换一个位置' };
+    return { error: t('所选目录不可写，请检查访问权限或换一个位置') };
   }
 
   const existing = dirHasData(target);
@@ -592,25 +598,25 @@ async function applyDataDirChange(targetPath, win, { persist = true, confirmExis
   if (existing && confirmExisting) {
     const choice = await showDialogWindow(win, {
       type: 'question',
-      title: '数据存放位置',
-      message: `${targetLabel}已存在 EsprinNemo 数据`,
-      detail: '继续后应用会直接使用该位置中的笔记与配置，不会覆盖或删除任何文件。\n' + `位置：${target}`,
+      title: t('数据存放位置'),
+      message: t('{0}已存在 EsprinNemo 数据', targetLabel),
+      detail: t('继续后应用会直接使用该位置中的笔记与配置，不会覆盖或删除任何文件。\n') + t('位置：{0}', target),
       buttons: [
-        { id: 'use-existing', label: '使用该位置的现有数据', variant: 'primary' },
-        { id: 'cancel', label: '取消', cancel: true }
+        { id: 'use-existing', label: t('使用该位置的现有数据'), variant: 'primary' },
+        { id: 'cancel', label: t('取消'), cancel: true }
       ]
     });
     if (choice.id !== 'use-existing') return { canceled: true };
   } else if (!existing) {
     const choice = await showDialogWindow(win, {
       type: 'question',
-      title: '数据存放位置',
-      message: `是否把现有数据迁移到${targetLabel}？`,
-      detail: '“迁移现有数据”会把当前数据目录完整复制到该位置；选择“不迁移”则该位置从空白开始（原位置的数据会原样保留）。\n' + `位置：${target}`,
+      title: t('数据存放位置'),
+      message: t('是否把现有数据迁移到{0}？', targetLabel),
+      detail: t('“迁移现有数据”会把当前数据目录完整复制到该位置；选择“不迁移”则该位置从空白开始（原位置的数据会原样保留）。\n') + t('位置：{0}', target),
       buttons: [
-        { id: 'migrate', label: '迁移现有数据', variant: 'primary' },
-        { id: 'keep', label: '不迁移' },
-        { id: 'cancel', label: '取消', cancel: true }
+        { id: 'migrate', label: t('迁移现有数据'), variant: 'primary' },
+        { id: 'keep', label: t('不迁移') },
+        { id: 'cancel', label: t('取消'), cancel: true }
       ]
     });
     if (choice.id === 'cancel') return { canceled: true };
@@ -622,7 +628,7 @@ async function applyDataDirChange(targetPath, win, { persist = true, confirmExis
       fs.cpSync(current, target, { recursive: true, force: true });
     } catch (error) {
       console.error('[Desktop:ERROR] 迁移数据失败:', error);
-      return { error: `迁移数据失败：${error.message}` };
+      return { error: t('迁移数据失败：{0}', error.message) };
     }
   }
 
@@ -703,12 +709,12 @@ ipcMain.handle('notes:pick-import', async (event) => {
   const win = BrowserWindow.fromWebContents(event.sender);
   const parent = win && !win.isDestroyed() ? win : null;
   const options = {
-    title: '选择要导入的 Markdown 或文本文件',
-    buttonLabel: '导入',
+    title: t('选择要导入的 Markdown 或文本文件'),
+    buttonLabel: t('导入'),
     properties: ['openFile', 'multiSelections'],
     filters: [
-      { name: 'Markdown 与文本文件', extensions: ['md', 'markdown', 'txt'] },
-      { name: '所有文件', extensions: ['*'] }
+      { name: t('Markdown 与文本文件'), extensions: ['md', 'markdown', 'txt'] },
+      { name: t('所有文件'), extensions: ['*'] }
     ]
   };
   const result = parent ? await dialog.showOpenDialog(parent, options) : await dialog.showOpenDialog(options);
@@ -720,15 +726,15 @@ ipcMain.handle('assets:pick-files', async (event) => {
   const win = BrowserWindow.fromWebContents(event.sender);
   const parent = win && !win.isDestroyed() ? win : null;
   const options = {
-    title: '选择要插入到文档的文件',
-    buttonLabel: '插入',
+    title: t('选择要插入到文档的文件'),
+    buttonLabel: t('插入'),
     properties: ['openFile', 'multiSelections'],
     filters: [
       {
-        name: '常见媒体与文件',
+        name: t('常见媒体与文件'),
         extensions: ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'bmp', 'ico', 'pdf', 'zip', 'txt', 'md']
       },
-      { name: '所有文件', extensions: ['*'] }
+      { name: t('所有文件'), extensions: ['*'] }
     ]
   };
   const result = parent ? await dialog.showOpenDialog(parent, options) : await dialog.showOpenDialog(options);
@@ -739,11 +745,11 @@ ipcMain.handle('assets:pick-files', async (event) => {
 ipcMain.handle('assets:open-file', async (event, payload) => {
   const relative = typeof payload === 'string' ? payload : (payload && payload.path);
   const itemId = payload && payload.itemId;
-  if (!relative || typeof relative !== 'string') return { ok: false, error: '无效路径' };
+  if (!relative || typeof relative !== 'string') return { ok: false, error: t('无效路径') };
 
   const fullPath = resolveAssetPath(itemId, relative);
-  if (!fullPath) return { ok: false, error: '无效路径' };
-  if (!fs.existsSync(fullPath)) return { ok: false, error: '文件不存在' };
+  if (!fullPath) return { ok: false, error: t('无效路径') };
+  if (!fs.existsSync(fullPath)) return { ok: false, error: t('文件不存在') };
   try {
     const errorMsg = await shell.openPath(fullPath);
     if (errorMsg) return { ok: false, error: errorMsg };
@@ -757,19 +763,19 @@ ipcMain.handle('fm:save-file', async (event, payload) => {
   const itemId = payload && payload.itemId;
   const filename = payload && payload.filename;
   if (!itemId || !filename || typeof itemId !== 'string' || typeof filename !== 'string') {
-    return { ok: false, error: '参数无效' };
+    return { ok: false, error: t('参数无效') };
   }
   const sourcePath = resolveAssetPath(itemId, filename);
-  if (!sourcePath) return { ok: false, error: '参数无效' };
-  if (!fs.existsSync(sourcePath)) return { ok: false, error: '文件不存在' };
+  if (!sourcePath) return { ok: false, error: t('参数无效') };
+  if (!fs.existsSync(sourcePath)) return { ok: false, error: t('文件不存在') };
 
   const win = BrowserWindow.fromWebContents(event.sender);
   const parent = win && !win.isDestroyed() ? win : null;
 
   const result = await dialog.showSaveDialog(parent || undefined, {
-    title: '另存为',
+    title: t('另存为'),
     defaultPath: filename,
-    buttonLabel: '保存'
+    buttonLabel: t('保存')
   });
   if (result.canceled || !result.filePath) return { ok: false, error: '' };
 
@@ -784,10 +790,10 @@ ipcMain.handle('fm:save-file', async (event, payload) => {
 ipcMain.handle('fm:open-folder', async (event, payload) => {
   const itemId = payload && payload.itemId;
   if (!itemId || typeof itemId !== 'string') {
-    return { ok: false, error: '参数无效' };
+    return { ok: false, error: t('参数无效') };
   }
   const dir = resolveAssetPath(itemId, '');
-  if (!dir) return { ok: false, error: '参数无效' };
+  if (!dir) return { ok: false, error: t('参数无效') };
   try {
     fs.mkdirSync(dir, { recursive: true });
     const errorMsg = await shell.openPath(dir);
@@ -821,13 +827,13 @@ ipcMain.handle('data:get-dir', () => {
 async function askReselectDataDir(owner, message, detail) {
   const choice = await showDialogWindow(owner, {
     type: 'error',
-    title: '数据存放位置',
+    title: t('数据存放位置'),
     message,
     detail,
     width: 480,
     buttons: [
-      { id: 'reselect', label: '重新选择路径', variant: 'primary' },
-      { id: 'close', label: '关闭', cancel: true }
+      { id: 'reselect', label: t('重新选择路径'), variant: 'primary' },
+      { id: 'close', label: t('关闭'), cancel: true }
     ]
   });
   return choice.id === 'reselect';
@@ -840,7 +846,7 @@ async function chooseDataDirWithRetry(win) {
 
     const result = await applyDataDirChange(picked, win);
     if (!result.error) return result;
-    if (!await askReselectDataDir(win, '无法使用所选位置', result.error)) return { canceled: true };
+    if (!await askReselectDataDir(win, t('无法使用所选位置'), result.error)) return { canceled: true };
   }
 }
 
@@ -853,7 +859,7 @@ ipcMain.handle('data:reset-dir', async (event) => {
   if (IS_DEV_RUN) return { canceled: false, error: DATA_DIR_LOCKED_MESSAGE };
   const win = BrowserWindow.fromWebContents(event.sender);
   const target = getDefaultDataDir(APP_ROOT, app);
-  const result = await applyDataDirChange(target, win, { persist: false, targetLabel: '默认位置' });
+  const result = await applyDataDirChange(target, win, { persist: false, targetLabel: t('默认位置') });
   if (!result || result.canceled) return result || { canceled: true };
 
   if (!result.error) {
@@ -862,7 +868,7 @@ ipcMain.handle('data:reset-dir', async (event) => {
     return { ...result, isCustom: false };
   }
 
-  if (!await askReselectDataDir(win, '无法恢复默认位置', result.error)) return { canceled: true };
+  if (!await askReselectDataDir(win, t('无法恢复默认位置'), result.error)) return { canceled: true };
   return chooseDataDirWithRetry(win);
 });
 
@@ -911,36 +917,36 @@ function scaleMinWindowSize(scale) {
 function dataDirBlockerDialog(blocker) {
   const recordDir = blocker.kind === 'recorded-dir';
   const message = blocker.kind === 'portable-dir'
-    ? '便携版所在目录不可写'
-    : (recordDir ? '便携版的数据位置不可用' : '便携版的数据目录不可写');
+    ? t('便携版所在目录不可写')
+    : (recordDir ? t('便携版的数据位置不可用') : t('便携版的数据目录不可写'));
 
   const detail = [];
   if (blocker.kind === 'portable-dir') {
-    detail.push('便携版把笔记、待办与设置都保存在程序所在的目录里，位置记录与 AI 密钥也放在这里。');
-    detail.push('该目录当前无法写入，应用因此没有启动——免得把数据写到别处，让你在便携版目录里找不到它。');
+    detail.push(t('便携版把笔记、待办与设置都保存在程序所在的目录里，位置记录与 AI 密钥也放在这里。'));
+    detail.push(t('该目录当前无法写入，应用因此没有启动——免得把数据写到别处，让你在便携版目录里找不到它。'));
   } else if (recordDir) {
-    detail.push('便携版的数据位置记录指向的目录当前无法写入，应用因此没有启动。');
-    detail.push('不会自动改用其他位置：换成空目录启动，看上去就像笔记全都不见了。');
+    detail.push(t('便携版的数据位置记录指向的目录当前无法写入，应用因此没有启动。'));
+    detail.push(t('不会自动改用其他位置：换成空目录启动，看上去就像笔记全都不见了。'));
   } else {
-    detail.push('便携版把笔记、待办与设置都保存在程序所在目录下的 data/ 里。');
-    detail.push('该目录当前无法创建或写入，应用因此没有启动。');
+    detail.push(t('便携版把笔记、待办与设置都保存在程序所在目录下的 data/ 里。'));
+    detail.push(t('该目录当前无法创建或写入，应用因此没有启动。'));
   }
 
   detail.push('');
-  detail.push(`程序目录：${blocker.dir}`);
-  detail.push(recordDir ? `记录的位置：${blocker.dataDir}` : `数据目录：${blocker.dataDir}`);
-  if (recordDir && blocker.recordFile) detail.push(`位置记录：${blocker.recordFile}`);
+  detail.push(t('程序目录：{0}', blocker.dir));
+  detail.push(recordDir ? t('记录的位置：{0}', blocker.dataDir) : t('数据目录：{0}', blocker.dataDir));
+  if (recordDir && blocker.recordFile) detail.push(t('位置记录：{0}', blocker.recordFile));
   detail.push('');
 
   if (recordDir) {
-    detail.push('请先确认该位置（移动硬盘、网络共享等）已连接且可写，再重新启动；');
-    detail.push('也可以点「重新选择路径」另挑一个目录，选好后应用会直接启动。');
+    detail.push(t('请先确认该位置（移动硬盘、网络共享等）已连接且可写，再重新启动；'));
+    detail.push(t('也可以点「重新选择路径」另挑一个目录，选好后应用会直接启动。'));
   } else if (blocker.kind === 'data-dir') {
-    detail.push('请检查该目录是否被只读设置或同名文件占用，再重新启动；');
-    detail.push('也可以点「重新选择路径」把数据改放到别处，选好后应用会直接启动。');
+    detail.push(t('请检查该目录是否被只读设置或同名文件占用，再重新启动；'));
+    detail.push(t('也可以点「重新选择路径」把数据改放到别处，选好后应用会直接启动。'));
   } else {
-    detail.push('请把便携版移到可写的位置（例如文档目录、移动硬盘），或解除该目录的只读 / 权限限制后重新启动；');
-    detail.push('也可以点「重新选择路径」先把数据放到别处继续使用——程序目录不可写，这个选择不会被记住。');
+    detail.push(t('请把便携版移到可写的位置（例如文档目录、移动硬盘），或解除该目录的只读 / 权限限制后重新启动；'));
+    detail.push(t('也可以点「重新选择路径」先把数据放到别处继续使用——程序目录不可写，这个选择不会被记住。'));
   }
 
   return { message, detail: detail.join('\n') };
@@ -951,9 +957,9 @@ async function pickDataDir(owner, current) {
 
   while (true) {
     const options = {
-      title: '选择数据存放位置',
+      title: t('选择数据存放位置'),
       defaultPath: current,
-      buttonLabel: '选择此文件夹',
+      buttonLabel: t('选择此文件夹'),
       properties: ['openDirectory', 'createDirectory']
     };
     const result = parent ? await dialog.showOpenDialog(parent, options) : await dialog.showOpenDialog(options);
@@ -962,7 +968,7 @@ async function pickDataDir(owner, current) {
     const picked = path.resolve(result.filePaths[0]);
     if (isDirWritable(picked)) return picked;
 
-if (!await askReselectDataDir(parent, '所选目录不可写', `请检查该目录的访问权限，或换一个位置。\n位置：${picked}`)) {
+if (!await askReselectDataDir(parent, t('所选目录不可写'), t('请检查该目录的访问权限，或换一个位置。\n位置：{0}', picked))) {
       return null;
     }
   }
@@ -975,12 +981,12 @@ dataDir = blocker.dataDir;
   while (true) {
     const choice = await showDialogWindow(null, {
       type: blocker.kind === 'portable-dir' ? 'error' : 'warning',
-      title: '无法启动',
+      title: t('无法启动'),
       ...dataDirBlockerDialog(blocker),
       width: 480,
       buttons: [
-        { id: 'reselect', label: '重新选择路径', variant: 'primary' },
-        { id: 'quit', label: '退出', cancel: true }
+        { id: 'reselect', label: t('重新选择路径'), variant: 'primary' },
+        { id: 'quit', label: t('退出'), cancel: true }
       ]
     });
 
@@ -1001,7 +1007,7 @@ if (writeStoredDataDir(picked, app)) {
     }
 
 console.error('[Desktop:ERROR] 位置记录写入失败，新的数据位置无法保存:', picked);
-    blocker = { ...blocker, kind: 'portable-dir', reason: '位置记录无法写入', dataDir: picked };
+    blocker = { ...blocker, kind: 'portable-dir', reason: t('位置记录无法写入'), dataDir: picked };
   }
 }
 
@@ -1040,6 +1046,7 @@ function createWindow() {
   if (IS_FLATPAK_RUN) additionalArgs.push(FLATPAK_ARG);
   additionalArgs.push(`${DATA_DIR_ARG}${currentDataDir}`);
   additionalArgs.push(windowControlsArg());
+  additionalArgs.push(i18n.languageArg());
 
   const windowOptions = {
     width: 1200,
@@ -1093,7 +1100,7 @@ function createWindow() {
     reveal('did-finish-load');
   });
 
-  const revealTimer = setTimeout(() => reveal('超时兜底'), STARTUP_FALLBACK_MS);
+  const revealTimer = setTimeout(() => reveal(t('超时兜底')), STARTUP_FALLBACK_MS);
   if (typeof revealTimer.unref === 'function') revealTimer.unref();
   win.once('closed', () => clearTimeout(revealTimer));
 
@@ -1163,6 +1170,16 @@ app.whenReady().then(async () => {
 
   if (!hasSingleInstanceLock) return;
 
+runStartupStep(t('界面语言'), () => {
+    let config = null;
+    try {
+      config = readUserConfig();
+    } catch (error) {
+      config = null;
+    }
+    i18n.setLanguage(i18n.resolveFromConfig(config));
+  });
+
 const startupBlocker = getStartupBlocker(APP_ROOT, app);
   if (startupBlocker) {
 
@@ -1176,7 +1193,7 @@ const startupBlocker = getStartupBlocker(APP_ROOT, app);
     } catch (error) {
 
       console.error('[Desktop:ERROR] 显示启动失败弹窗失败:', error);
-      dialog.showErrorBox('EsprinNemo 无法启动', `${startupBlocker.reason}：\n${startupBlocker.dataDir}`);
+      dialog.showErrorBox(t('EsprinNemo 无法启动'), t('{0}：\n{1}', startupBlocker.reason, startupBlocker.dataDir));
     }
 
     if (!pickedDir) {
@@ -1211,38 +1228,51 @@ registerStickyNotesIpc();
 registerTrayIpc();
   setupTray();
 
-runStartupStep('开机自启', () => {
+runStartupStep(t('开机自启'), () => {
 
     registerAutoLaunchIpc();
     configureAutoLaunch({ getConfig: readUserConfig });
   });
 
-  runStartupStep('API Key 迁移', () => {
+  runStartupStep(t('API Key 迁移'), () => {
 
 adoptLegacyKeyFile();
 
 migrateApiKeyFromConfig(path.join(resolveDataDir(), 'config.json'));
   });
 
-runStartupStep('AI 助手', () => registerAiIpc());
+runStartupStep(t('AI 助手'), () => registerAiIpc());
 
-runStartupStep('自建同步', () => registerSyncIpc());
+runStartupStep(t('自建同步'), () => registerSyncIpc());
 
-runStartupStep('自建同步自动同步', () => applyAutoSyncRuntime());
+runStartupStep(t('自建同步自动同步'), () => applyAutoSyncRuntime());
 
-runStartupStep('界面默认值', () => registerUiDefaults());
+runStartupStep(t('界面默认值'), () => registerUiDefaults());
 
-runStartupStep('窗口控件', () => registerWindowControlsIpc());
+runStartupStep(t('窗口控件'), () => registerWindowControlsIpc());
 
-runStartupStep('设置窗口', () => registerSettingsIpc());
+runStartupStep(t('设置窗口'), () => registerSettingsIpc());
 
-runStartupStep('原生主题', () => {
+runStartupStep(t('原生主题'), () => {
     applyNativeThemeSource();
     nativeTheme.on('updated', () => {
       if (process.platform === 'darwin') applyWindowSurface();
     });
     ipcMain.on('settings:config-changed', (event, payload) => {
       const config = payload && payload.config;
+      if (config && typeof config.language === 'string') {
+        i18n.setLanguage(i18n.resolveFromConfig(config));
+        refreshTrayMenu();
+        installAppMenu(appMenuActions());
+        const language = i18n.current();
+        BrowserWindow.getAllWindows().forEach((win) => {
+          try {
+            win.webContents.send('app:language-changed', language);
+          } catch (error) {
+            console.error('[Desktop:ERROR] 广播界面语言失败:', error);
+          }
+        });
+      }
       if (config && typeof config.theme === 'string') applyNativeThemeSource(config.theme);
       if (process.platform === 'darwin' && config) {
         applyWindowSurface(typeof config.backgroundBlur === 'boolean' ? config.backgroundBlur : undefined, config.theme);
@@ -1250,10 +1280,10 @@ runStartupStep('原生主题', () => {
     });
   });
 
-if (!IS_PORTABLE_RUN) runStartupStep('应用更新', () => registerUpdateIpc());
+if (!IS_PORTABLE_RUN) runStartupStep(t('应用更新'), () => registerUpdateIpc());
 
-runStartupStep('启动信息', () => {
-    const flavor = IS_PORTABLE_DATA_RUN ? '便携版' : (IS_FLATPAK_RUN ? 'Flatpak 版' : (IS_DEV_RUN ? '开发运行' : '安装版'));
+runStartupStep(t('启动信息'), () => {
+    const flavor = IS_PORTABLE_DATA_RUN ? t('便携版') : (IS_FLATPAK_RUN ? t('Flatpak 版') : (IS_DEV_RUN ? t('开发运行') : t('安装版')));
     const platform = process.platform === 'linux' ? 'Linux' : (process.platform === 'win32' ? 'Windows' : (process.platform === 'darwin' ? 'macOS' : process.platform));
     console.log(`[Desktop:INFO] 启动：${flavor}·${platform}，数据目录 ${resolveDataDir()}`);
   });
@@ -1274,16 +1304,16 @@ try {
     createWindow();
   } catch (error) {
     console.error('[Desktop:ERROR] 创建主窗口失败:', error);
-    dialog.showErrorBox('EsprinNemo 无法打开窗口', `创建主窗口时出错：\n${(error && error.message) || error}`);
+    dialog.showErrorBox(t('EsprinNemo 无法打开窗口'), t('创建主窗口时出错：\n{0}', (error && error.message) || error));
     app.exit(1);
     return;
   }
   startupReady = true;
 
 if (process.platform === 'win32') {
-  runStartupStep('桌面便利贴', () => restoreStickyNotes());
+  runStartupStep(t('桌面便利贴'), () => restoreStickyNotes());
 
-  runStartupStep('桌面右键菜单', () => {
+  runStartupStep(t('桌面右键菜单'), () => {
     registerDesktopMenu();
     handleDesktopMenuArgv(process.argv);
   });
@@ -1301,15 +1331,15 @@ app.on('before-quit', () => {
   if (quitCleanupDone) return;
   quitCleanupDone = true;
 
-  runQuitStep('桌面层', disposeDesktopLayer);
-  runQuitStep('桌面便利贴', releaseStickyNotes);
+  runQuitStep(t('桌面层'), disposeDesktopLayer);
+  runQuitStep(t('桌面便利贴'), releaseStickyNotes);
 });
 
 app.on('will-quit', () => {
   if (quitFinalized) return;
   quitFinalized = true;
 
-  runQuitStep('桌面右键菜单', unregisterDesktopMenu);
+  runQuitStep(t('桌面右键菜单'), unregisterDesktopMenu);
 
   process.exitCode = 0;
   console.log('[Desktop:INFO] 资源清理完成，正常退出');

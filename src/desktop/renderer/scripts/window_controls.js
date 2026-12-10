@@ -64,9 +64,9 @@ function applyWindowControlsState(snapshot) {
     if (platformDesc) {
         platformDesc.textContent = windowControlsState.mac
             ? (windowControlsState.style === 'mac'
-                ? 'macOS：当前使用系统原生红绿灯，位于窗口左上角，应用图标与名称已隐藏。'
-                : 'macOS：当前使用原有的自绘 Windows 样式按钮（右上角），左上角恢复应用图标与名称。')
-            : '当前系统不是 macOS：没有可切换的窗口控件，始终使用原有的自绘 Windows 样式按钮。';
+                ? t('macOS：当前使用系统原生红绿灯，位于窗口左上角，应用图标与名称已隐藏。')
+                : t('macOS：当前使用原有的自绘 Windows 样式按钮（右上角），左上角恢复应用图标与名称。'))
+            : t('当前系统不是 macOS：没有可切换的窗口控件，始终使用原有的自绘 Windows 样式按钮。');
     }
 }
 
@@ -83,10 +83,10 @@ async function setWindowControlsStyle(style) {
     try {
         const snapshot = await ipcRenderer.invoke('window:set-controls', style);
         applyWindowControlsState(snapshot);
-        showToast(snapshot.style === 'mac' ? '窗口控件已切换为 macOS 原生红绿灯' : '窗口控件已切换为原有 Windows 样式');
+        showToast(snapshot.style === 'mac' ? t('窗口控件已切换为 macOS 原生红绿灯') : t('窗口控件已切换为原有 Windows 样式'));
     } catch (err) {
         console.error('[Desktop:ERROR] 切换窗口控件失败:', err);
-        showToast('切换窗口控件失败');
+        showToast(t('切换窗口控件失败'));
     }
 }
 
@@ -121,7 +121,7 @@ async function openScratchpadWindow() {
         return await ipcRenderer.invoke('scratchpad:toggle');
     } catch (err) {
         console.error('[Desktop:ERROR] 打开小本本失败:', err);
-        showToast('打开小本本失败');
+        showToast(t('打开小本本失败'));
         return false;
     }
 }
@@ -137,13 +137,13 @@ function updateFullscreenState(isFullscreen) {
         const fsIcon = document.querySelector('#btn-fullscreen .icon');
         if (fsIcon) setLucideIcon(fsIcon, 'minimize');
         const fsBtn = document.getElementById('btn-fullscreen');
-        if (fsBtn) fsBtn.title = '退出全屏';
+        if (fsBtn) fsBtn.title = t('退出全屏');
     } else {
         document.body.classList.remove('is-fullscreen');
         const fsIcon = document.querySelector('#btn-fullscreen .icon');
         if (fsIcon) setLucideIcon(fsIcon, 'maximize');
         const fsBtn = document.getElementById('btn-fullscreen');
-        if (fsBtn) fsBtn.title = '全屏';
+        if (fsBtn) fsBtn.title = t('全屏');
     }
 }
 

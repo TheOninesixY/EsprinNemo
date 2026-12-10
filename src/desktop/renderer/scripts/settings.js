@@ -1,14 +1,14 @@
 const SETTINGS_CATEGORIES = [
-    { id: 'editor', label: '编辑器', icon: 'file-pen-line', desc: '拼写检查与废纸篓的清理策略' },
-    { id: 'appearance', label: '外观', icon: 'palette', desc: '字号、主题、字体、界面缩放与窗口材质' },
-    { id: 'ai', label: 'AI 助手', icon: 'message-circle', desc: '接口、密钥、模型与附带范围' },
-    { id: 'secret', label: '秘密本', icon: 'lock', desc: '本地或已加密的文档，离开后项目只在本次运行中可见' },
-    { id: 'data', label: '数据与同步', icon: 'folder', desc: '数据存放目录、文件导入、文件日志与自建同步' },
-    { id: 'system', label: '系统', icon: 'monitor-cog', desc: '开机自启、托盘、后台运行与桌面便利贴' },
-    { id: 'about', label: '关于', icon: 'info', desc: '应用版本、软件更新、项目主页与版本说明' }
+    { id: 'editor', label: t('编辑器'), icon: 'file-pen-line', desc: t('拼写检查与废纸篓的清理策略') },
+    { id: 'appearance', label: t('外观'), icon: 'palette', desc: t('字号、主题、字体、界面缩放与窗口材质') },
+    { id: 'ai', label: t('AI 助手'), icon: 'message-circle', desc: t('接口、密钥、模型与附带范围') },
+    { id: 'secret', label: t('秘密本'), icon: 'lock', desc: t('本地或已加密的文档，离开后项目只在本次运行中可见') },
+    { id: 'data', label: t('数据与同步'), icon: 'folder', desc: t('数据存放目录、文件导入、文件日志与自建同步') },
+    { id: 'system', label: t('系统'), icon: 'monitor-cog', desc: t('开机自启、托盘、后台运行与桌面便利贴') },
+    { id: 'about', label: t('关于'), icon: 'info', desc: t('应用版本、软件更新、项目主页与版本说明') }
 ];
 
-const DEVELOPER_SETTINGS_CATEGORY = { id: 'developer', label: '开发者选项', icon: 'code', desc: '调试用开关，仅在开发运行时出现' };
+const DEVELOPER_SETTINGS_CATEGORY = { id: 'developer', label: t('开发者选项'), icon: 'code', desc: t('调试用开关，仅在开发运行时出现') };
 
 const SETTINGS_WINDOW_CATEGORY_ARG = '--esprin-nemo-settings-category=';
 
@@ -88,7 +88,7 @@ function openSettingsWindow(category) {
     ipcRenderer.invoke('settings:open', { category: target })
         .catch((err) => {
             console.error('[Desktop:ERROR] 打开设置窗口失败:', err);
-            if (typeof showToast === 'function') showToast('打开设置窗口失败');
+            if (typeof showToast === 'function') showToast(t('打开设置窗口失败'));
         });
 }
 

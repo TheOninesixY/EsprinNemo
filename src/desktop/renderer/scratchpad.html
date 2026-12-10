@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>小本本</title>
+    <title data-i18n="小本本">小本本</title>
 
     <script>
         (function () {
@@ -21,6 +21,9 @@
     </script>
 
     <script src="./window_appearance.js"></script>
+    <script src="../i18n/i18n_core.js"></script>
+    <script src="../i18n/en_us.js"></script>
+    <script src="./scripts/i18n.js"></script>
     <script>window.applyWindowAppearance(window.readWindowAppearanceFromArgs());</script>
 
     <link rel="stylesheet" href="./styles/tokens.css">
@@ -274,32 +277,32 @@
     <div class="note-container">
         <header class="titlebar" id="note-titlebar">
             <span class="icon titlebar-icon" data-lucide="sticky-note" aria-hidden="true"></span>
-            <input type="text" id="note-title" placeholder="标题" spellcheck="false">
+            <input type="text" id="note-title" placeholder="标题" data-i18n-placeholder="标题" spellcheck="false">
             <div class="note-actions">
-                <button class="btn-action-icon" id="note-select" title="选择笔记（Ctrl+O）">
+                <button class="btn-action-icon" id="note-select" title="选择笔记（Ctrl+O）" data-i18n-title="选择笔记（Ctrl+O）">
                     <span class="icon sm" data-lucide="library-big" aria-hidden="true"></span>
                 </button>
-                <button class="btn-action-icon" id="note-save" title="保存（Ctrl+S）">
+                <button class="btn-action-icon" id="note-save" title="保存（Ctrl+S）" data-i18n-title="保存（Ctrl+S）">
                     <span class="icon sm" data-lucide="save" aria-hidden="true"></span>
                 </button>
             </div>
             <div class="window-controls">
-                <button class="win-btn" id="note-min" title="最小化">
+                <button class="win-btn" id="note-min" title="最小化" data-i18n-title="最小化">
                     <span class="icon xs" data-lucide="minus" aria-hidden="true"></span>
                 </button>
-                <button class="win-btn close" id="note-close" title="关闭">
+                <button class="win-btn close" id="note-close" title="关闭" data-i18n-title="关闭">
                     <span class="icon xs" data-lucide="x" aria-hidden="true"></span>
                 </button>
             </div>
         </header>
 
         <div class="note-body">
-            <textarea id="note-input" placeholder="随手记点什么…（Ctrl+S 保存）" spellcheck="false"></textarea>
+            <textarea id="note-input" placeholder="随手记点什么…（Ctrl+S 保存）" data-i18n-placeholder="随手记点什么…（Ctrl+S 保存）" spellcheck="false"></textarea>
 
             <footer class="note-status">
                 <span class="note-status-text" id="note-status-text"></span>
                 <span class="note-status-right">
-                    <span id="note-binding" title="未关联笔记"></span>
+                    <span id="note-binding" title="未关联笔记" data-i18n-title="未关联笔记"></span>
                     <span id="note-status-hint"></span>
                 </span>
             </footer>
@@ -307,8 +310,8 @@
 <div class="picker hidden" id="picker">
                 <div class="picker-head">
                     <span class="icon xs" data-lucide="search" aria-hidden="true"></span>
-                    <input type="text" id="picker-search" placeholder="搜索笔记…" spellcheck="false">
-                    <button class="picker-close" id="picker-close" title="关闭">
+                    <input type="text" id="picker-search" placeholder="搜索笔记…" data-i18n-placeholder="搜索笔记…" spellcheck="false">
+                    <button class="picker-close" id="picker-close" title="关闭" data-i18n-title="关闭">
                         <span class="icon xs" data-lucide="x" aria-hidden="true"></span>
                     </button>
                 </div>
@@ -351,7 +354,7 @@ let boundNoteId = '';
         }
 
         function updateCount() {
-            hintEl.textContent = `${inputEl.value.length} 字`;
+            hintEl.textContent = t('{0} 字', inputEl.value.length);
         }
 
 function updateBinding() {
@@ -360,14 +363,14 @@ function updateBinding() {
             setLucideIcon(icon, boundNoteId ? 'link' : 'unlink');
 
             const label = document.createElement('span');
-            label.textContent = boundNoteId ? '已关联笔记' : '未关联';
+            label.textContent = boundNoteId ? t('已关联笔记') : t('未关联');
 
             bindingEl.textContent = '';
             bindingEl.append(icon, label);
             bindingEl.classList.toggle('bound', !!boundNoteId);
             bindingEl.title = boundNoteId
-                ? '正在编辑一篇已有的笔记，保存（Ctrl+S）会写回这篇笔记'
-                : '内容还只在小本本里，保存（Ctrl+S）会把它新建为一篇笔记';
+                ? t('正在编辑一篇已有的笔记，保存（Ctrl+S）会写回这篇笔记')
+                : t('内容还只在小本本里，保存（Ctrl+S）会把它新建为一篇笔记');
         }
 
         function clearSaveTimer() {
@@ -397,7 +400,7 @@ if (token !== sessionToken) return false;
             if (result && result.ok) {
                 savedTitle = title;
                 savedContent = content;
-                setStatus(boundNoteId ? '已保存到笔记' : '已保存');
+                setStatus(boundNoteId ? t('已保存到笔记') : t('已保存'));
                 return true;
             }
 
@@ -407,21 +410,21 @@ if (result && result.reason === 'missing') {
                 savedTitle = title;
                 savedContent = content;
                 updateBinding();
-                setStatus('原笔记已不存在，内容留在小本本里', 'error');
+                setStatus(t('原笔记已不存在，内容留在小本本里'), 'error');
                 return true;
             }
 
             if (result && result.reason === 'locked') {
-                setStatus('笔记正文已加密，需在主窗口解锁后保存', 'error');
+                setStatus(t('笔记正文已加密，需在主窗口解锁后保存'), 'error');
                 return false;
             }
 
-            setStatus(result && result.reason === 'readonly' ? '笔记在废纸篓中，无法保存' : '保存失败', 'error');
+            setStatus(result && result.reason === 'readonly' ? t('笔记在废纸篓中，无法保存') : t('保存失败'), 'error');
             return false;
         }
 
         function scheduleSave() {
-            setStatus('输入中…', 'pending');
+            setStatus(t('输入中…'), 'pending');
             clearSaveTimer();
             saveTimer = setTimeout(saveNow, SAVE_DELAY);
         }
@@ -431,13 +434,13 @@ async function createAndBind() {
 
             if (boundNoteId && hasChanges() && !(await saveNow())) return false;
 
-            setStatus('正在新建笔记…', 'pending');
+            setStatus(t('正在新建笔记…'), 'pending');
 
             const title = titleEl.value;
             const content = inputEl.value;
             const result = await ipcRenderer.invoke('scratchpad:create-note', { title, content });
             if (!result || !result.ok) {
-                setStatus('新建笔记失败', 'error');
+                setStatus(t('新建笔记失败'), 'error');
                 return false;
             }
 
@@ -446,7 +449,7 @@ async function createAndBind() {
             savedContent = content;
             sessionToken += 1;
             updateBinding();
-            setStatus('已新建笔记并关联');
+            setStatus(t('已新建笔记并关联'));
             return true;
         }
 
@@ -457,7 +460,7 @@ async function handleSave() {
                 return;
             }
             if (!titleEl.value.trim() && !inputEl.value.trim()) {
-                setStatus('小本本还是空的', 'pending');
+                setStatus(t('小本本还是空的'), 'pending');
                 return;
             }
             await createAndBind();
@@ -469,7 +472,7 @@ async function unbind() {
 
             const result = await ipcRenderer.invoke('scratchpad:unbind', { title: '', content: '' });
             if (!result || !result.ok) {
-                setStatus('取消关联失败', 'error');
+                setStatus(t('取消关联失败'), 'error');
                 return;
             }
 
@@ -481,7 +484,7 @@ async function unbind() {
             sessionToken += 1;
             updateBinding();
             updateCount();
-            setStatus('已回到空白小本本');
+            setStatus(t('已回到空白小本本'));
             inputEl.focus();
         }
 
@@ -492,12 +495,12 @@ async function confirmDiscardUnsaved() {
             const result = await ipcRenderer.invoke('dialog:message', {
                 type: 'question',
                 icon: 'circle-help',
-                title: '小本本',
-                message: '小本本里还有内容没成为笔记',
-                detail: '继续打开其它笔记会丢掉这些内容。也可以先返回，用保存（Ctrl+S）把它们新建为一篇笔记。',
+                title: t('小本本'),
+                message: t('小本本里还有内容没成为笔记'),
+                detail: t('继续打开其它笔记会丢掉这些内容。也可以先返回，用保存（Ctrl+S）把它们新建为一篇笔记。'),
                 buttons: [
-                    { id: 'cancel', label: '取消', cancel: true },
-                    { id: 'discard', label: '丢弃内容并继续', variant: 'danger' }
+                    { id: 'cancel', label: t('取消'), cancel: true },
+                    { id: 'discard', label: t('丢弃内容并继续'), variant: 'danger' }
                 ]
             });
             return !!result && result.id === 'discard';
@@ -508,9 +511,9 @@ async function confirmDiscardUnsaved() {
             const date = new Date(timestamp);
             const now = new Date();
             if (date.toDateString() === now.toDateString()) {
-                return date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+                return date.toLocaleTimeString(getUiLanguage() === 'zh' ? 'zh-CN' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
             }
-            return `${date.getMonth() + 1}月${date.getDate()}日`;
+            return t('{0}月{1}日', date.getMonth() + 1, date.getDate());
         }
 
         function pickerAction(label, icon, onClick) {
@@ -533,9 +536,9 @@ async function confirmDiscardUnsaved() {
 
         function renderPickerList(keyword) {
             pickerListEl.innerHTML = '';
-            pickerListEl.appendChild(pickerAction('用当前内容新建笔记', 'plus', createFromPicker));
+            pickerListEl.appendChild(pickerAction(t('用当前内容新建笔记'), 'plus', createFromPicker));
             if (boundNoteId) {
-                pickerListEl.appendChild(pickerAction('取消关联，回到空白小本本', 'unlink', () => {
+                pickerListEl.appendChild(pickerAction(t('取消关联，回到空白小本本'), 'unlink', () => {
                     closePicker();
                     unbind();
                 }));
@@ -553,7 +556,7 @@ async function confirmDiscardUnsaved() {
             if (!items.length) {
                 const empty = document.createElement('div');
                 empty.className = 'picker-empty';
-                empty.textContent = query ? '没有匹配的笔记' : '还没有可选择的笔记';
+                empty.textContent = query ? t('没有匹配的笔记') : t('还没有可选择的笔记');
                 pickerListEl.appendChild(empty);
                 return;
             }
@@ -572,7 +575,7 @@ async function confirmDiscardUnsaved() {
 
                 const titleEl2 = document.createElement('div');
                 titleEl2.className = 'picker-item-title';
-                titleEl2.textContent = note.title || '未命名笔记';
+                titleEl2.textContent = note.title || t('未命名笔记');
 
                 const metaEl = document.createElement('div');
                 metaEl.className = 'picker-item-meta';
@@ -598,7 +601,7 @@ async function confirmDiscardUnsaved() {
             pickerOpen = true;
             pickerEl.classList.remove('hidden');
             pickerSearchEl.value = '';
-            showPickerMessage('正在读取笔记…');
+            showPickerMessage(t('正在读取笔记…'));
             pickerSearchEl.focus();
 
             let result = null;
@@ -611,7 +614,7 @@ async function confirmDiscardUnsaved() {
             if (!pickerOpen) return;
 
             if (!result || !result.ok) {
-                showPickerMessage('读取笔记列表失败');
+                showPickerMessage(t('读取笔记列表失败'));
                 return;
             }
             pickerNotes = Array.isArray(result.notes) ? result.notes : [];
@@ -626,7 +629,7 @@ async function confirmDiscardUnsaved() {
 async function createFromPicker() {
             if (!titleEl.value.trim() && !inputEl.value.trim()) {
                 closePicker();
-                setStatus('小本本还是空的', 'pending');
+                setStatus(t('小本本还是空的'), 'pending');
                 return;
             }
             closePicker();
@@ -647,7 +650,7 @@ async function openNote(noteId) {
 
             const result = await ipcRenderer.invoke('scratchpad:bind', { noteId });
             if (!result || !result.ok || !result.note) {
-                setStatus(result && result.reason === 'locked' ? '笔记正文已加密，需在主窗口解锁后关联' : '打开笔记失败', 'error');
+                setStatus(result && result.reason === 'locked' ? t('笔记正文已加密，需在主窗口解锁后关联') : t('打开笔记失败'), 'error');
                 return;
             }
 
@@ -662,7 +665,7 @@ async function openNote(noteId) {
             closePicker();
             updateBinding();
             updateCount();
-            setStatus('已打开笔记');
+            setStatus(t('已打开笔记'));
             inputEl.focus();
         }
 
@@ -780,7 +783,7 @@ ipcRenderer.on('scratchpad:appearance', (event, data) => {
                 session = await ipcRenderer.invoke('scratchpad:load');
             } catch (err) {
                 console.error('读取小本本内容失败:', err);
-                setStatus('读取失败', 'error');
+                setStatus(t('读取失败'), 'error');
             }
 
             boundNoteId = session && session.noteId ? session.noteId : '';
@@ -793,8 +796,8 @@ ipcRenderer.on('scratchpad:appearance', (event, data) => {
             updateBinding();
             updateCount();
             if (!statusEl.textContent) {
-                if (boundNoteId) setStatus('已打开笔记');
-                else if (titleEl.value || inputEl.value) setStatus('已保存');
+                if (boundNoteId) setStatus(t('已打开笔记'));
+                else if (titleEl.value || inputEl.value) setStatus(t('已保存'));
             }
 
             inputEl.focus();

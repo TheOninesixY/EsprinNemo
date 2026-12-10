@@ -8,8 +8,8 @@ function syncNewButtonTitles() {
     const newBtn = document.getElementById('btn-new-item');
     if (!newBtn) return;
     newBtn.title = State.currentFilter === 'todos'
-        ? '新建待办 (Ctrl+Shift+N)'
-        : '新建笔记 (Ctrl+N)';
+        ? t('新建待办 (Ctrl+Shift+N)')
+        : t('新建笔记 (Ctrl+N)');
 }
 
 function initUiMode() {

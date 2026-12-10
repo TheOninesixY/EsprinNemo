@@ -61,29 +61,29 @@ function describeUpdateStatus(state) {
     const flatpak = IS_FLATPAK_RUN || state.flatpak === true;
     switch (state.status) {
         case 'checking':
-            return '正在检查更新…';
+            return t('正在检查更新…');
         case 'latest':
-            return `已是最新版本（v${state.currentVersion}）`;
+            return t('已是最新版本（v{0}）', state.currentVersion);
         case 'available':
 
             if (flatpak) {
-                return `发现新版本 v${version}，请通过 Flathub 更新`;
+                return t('发现新版本 v{0}，请通过 Flathub 更新', version);
             }
             return state.update && state.update.hasAsset === false
-                ? `发现新版本 v${version}，但发布页中没有符合命名规则的安装包（Windows 需为 Setup .exe，Linux 需为 .AppImage，macOS 需为 .dmg），请用「打开发布页」手动下载`
-                : `发现新版本 v${version}，可立即下载`;
+                ? t('发现新版本 v{0}，但发布页中没有符合命名规则的安装包（Windows 需为 Setup .exe，Linux 需为 .AppImage，macOS 需为 .dmg），请用「打开发布页」手动下载', version)
+                : t('发现新版本 v{0}，可立即下载', version);
         case 'downloading':
-            return `正在下载 v${version}…`;
+            return t('正在下载 v{0}…', version);
         case 'downloaded':
             return state.canAutoInstall
-                ? `v${version} 已下载完成，重启应用即可完成安装`
-                : `v${version} 已下载完成，请用该安装包手动升级`;
+                ? t('v{0} 已下载完成，重启应用即可完成安装', version)
+                : t('v{0} 已下载完成，请用该安装包手动升级', version);
         case 'error':
-            return state.error || '检查更新失败：未获取到原因，请重试';
+            return state.error || t('检查更新失败：未获取到原因，请重试');
         default:
             return flatpak
-                ? '尚未检查更新：Flatpak 版本通过 Flathub 更新，可点「检查更新」查看新版本'
-                : '尚未检查更新：可开启「自动检查并下载更新」自动检查，也可点「检查更新」立即检查';
+                ? t('Flatpak 版本通过 Flathub 更新，应用内不检查更新')
+                : t('尚未检查更新：可开启「自动检查并下载更新」自动检查，也可点「检查更新」立即检查');
     }
 }
 
@@ -101,7 +101,7 @@ function setReleaseNotesBody(el, notes, fallback) {
 
 function renderCurrentReleaseNotes() {
     const release = updateState.currentRelease;
-    const label = updateState.currentVersion ? `v${updateState.currentVersion}` : '当前版本';
+    const label = updateState.currentVersion ? `v${updateState.currentVersion}` : t('当前版本');
 
     const versionEl = updateEl('update-current-notes-version');
     if (versionEl) {
@@ -112,7 +112,7 @@ function renderCurrentReleaseNotes() {
             link.target = '_blank';
             link.rel = 'noopener noreferrer';
             link.textContent = label;
-            link.title = '在系统浏览器中打开该版本的发布页';
+            link.title = t('在系统浏览器中打开该版本的发布页');
             versionEl.appendChild(link);
         } else {
             versionEl.textContent = label;
@@ -125,25 +125,29 @@ function renderCurrentReleaseNotes() {
     switch (updateState.currentReleaseStatus) {
         case 'ready':
             if (dateEl) dateEl.textContent = formatReleaseDate(release && release.publishedAt);
-            setReleaseNotesBody(body, release && release.notes, '该版本没有填写更新说明。');
+            setReleaseNotesBody(body, release && release.notes, t('该版本没有填写更新说明。'));
             break;
         case 'loading':
 
             if (dateEl) dateEl.textContent = '';
-            setReleaseNotesBody(body, '', '正在向更新源读取当前版本的发布说明…');
+            setReleaseNotesBody(body, '', t('正在向更新源读取当前版本的发布说明…'));
             break;
         case 'missing':
 
             if (dateEl) dateEl.textContent = '';
-            setReleaseNotesBody(body, '', `更新源上没有 ${label} 的发布记录：可能是本地运行的未发布版本。`);
+            setReleaseNotesBody(body, '', t('更新源上没有 {0} 的发布记录：可能是本地运行的未发布版本。', label));
             break;
         case 'error':
             if (dateEl) dateEl.textContent = '';
-            setReleaseNotesBody(body, '', updateState.currentReleaseError || '读取当前版本的发布说明失败：请检查网络后重试。');
+            setReleaseNotesBody(body, '', updateState.currentReleaseError || t('读取当前版本的发布说明失败：请检查网络后重试。'));
+            break;
+        case 'flatpak':
+            if (dateEl) dateEl.textContent = '';
+            setReleaseNotesBody(body, '', t('Flatpak 版本由 Flathub 分发，不读取 GitHub 的发布信息。'));
             break;
         default:
             if (dateEl) dateEl.textContent = '';
-            setReleaseNotesBody(body, '', '正在向更新源读取当前版本的发布说明…');
+            setReleaseNotesBody(body, '', t('正在向更新源读取当前版本的发布说明…'));
     }
 }
 
@@ -155,6 +159,8 @@ function renderUpdateUI() {
     if (flatpak) {
         setUpdatesHidden('setting-auto-update-row', true);
         setUpdatesHidden('flatpak-update-row', false);
+        setUpdatesHidden('gh-proxy-row', true);
+        setUpdatesHidden('update-check-row', true);
     }
 
     const toggle = updateEl('setting-auto-update');
@@ -164,10 +170,10 @@ function renderUpdateUI() {
     if (proxyToggle) proxyToggle.checked = updateState.ghProxyEnabled === true;
 
     const versionEl = updateEl('update-current-version');
-    if (versionEl) versionEl.textContent = updateState.currentVersion ? `v${updateState.currentVersion}` : '未知版本';
+    if (versionEl) versionEl.textContent = updateState.currentVersion ? `v${updateState.currentVersion}` : t('未知版本');
 
 const repoEl = updateEl('update-repo-url');
-    if (repoEl) repoEl.textContent = updateState.repoUrl ? `项目地址：${updateState.repoUrl}` : '正在读取项目地址…';
+    if (repoEl) repoEl.textContent = updateState.repoUrl ? t('项目地址：{0}', updateState.repoUrl) : t('正在读取项目地址…');
 
     const statusEl = updateEl('update-status');
     if (statusEl) {
@@ -199,16 +205,16 @@ const progress = updateState.progress;
         const textEl = updateEl('update-progress-text');
         if (textEl) {
             if (downloaded) {
-                textEl.textContent = progress && progress.total ? `已下载 ${formatBytes(progress.total)}` : '下载完成';
+                textEl.textContent = progress && progress.total ? t('已下载 {0}', formatBytes(progress.total)) : t('下载完成');
             } else if (progress && progress.total) {
                 const speed = progress.bytesPerSecond ? ` · ${formatBytes(progress.bytesPerSecond)}/s` : '';
                 textEl.textContent = `${formatBytes(progress.received)} / ${formatBytes(progress.total)}${speed}`;
             } else {
-                textEl.textContent = progress ? `已下载 ${formatBytes(progress.received)}` : '准备下载…';
+                textEl.textContent = progress ? t('已下载 {0}', formatBytes(progress.received)) : t('准备下载…');
             }
         }
         const percentEl = updateEl('update-progress-percent');
-        if (percentEl) percentEl.textContent = downloaded ? '已完成' : `${percent}%`;
+        if (percentEl) percentEl.textContent = downloaded ? t('已完成') : `${percent}%`;
     }
 
 const showNotes = !!update && ['available', 'downloading', 'downloaded'].includes(updateState.status);
@@ -218,7 +224,7 @@ const showNotes = !!update && ['available', 'downloading', 'downloaded'].include
         if (versionText) versionText.textContent = `v${update.version}`;
         const dateText = updateEl('update-notes-date');
         if (dateText) dateText.textContent = formatReleaseDate(update.publishedAt);
-        setReleaseNotesBody(updateEl('update-notes-body'), update.notes, '该版本没有填写更新说明。');
+        setReleaseNotesBody(updateEl('update-notes-body'), update.notes, t('该版本没有填写更新说明。'));
     }
 
 renderCurrentReleaseNotes();
@@ -262,13 +268,13 @@ async function checkUpdatesNow() {
         const result = await ipcRenderer.invoke('update:check');
         adoptUpdateState(result);
         if (result && result.status === 'available') {
-            showToast(`发现新版本 v${result.update ? result.update.version : ''}`);
+            showToast(t('发现新版本 v{0}', result.update ? result.update.version : ''));
         } else if (result && result.status === 'latest') {
-            showToast('已是最新版本');
+            showToast(t('已是最新版本'));
         }
     } catch (err) {
         console.error('[Desktop:ERROR] 检查更新失败:', err);
-        adoptUpdateState({ status: 'error', error: '检查更新失败', checking: false });
+        adoptUpdateState({ status: 'error', error: t('检查更新失败'), checking: false });
     }
 }
 
@@ -281,20 +287,20 @@ async function downloadUpdate() {
         const result = await ipcRenderer.invoke('update:download');
         if (result && result.ok === false) {
             updateManualDownload = false;
-            adoptUpdateState({ status: 'error', error: result.error || '下载更新失败', downloading: false });
-            showToast(result.error || '下载更新失败');
+            adoptUpdateState({ status: 'error', error: result.error || t('下载更新失败'), downloading: false });
+            showToast(result.error || t('下载更新失败'));
         }
     } catch (err) {
         console.error('[Desktop:ERROR] 下载更新失败:', err);
         updateManualDownload = false;
-        adoptUpdateState({ status: 'error', error: '下载更新失败', downloading: false });
+        adoptUpdateState({ status: 'error', error: t('下载更新失败'), downloading: false });
     }
 }
 
 async function cancelUpdateDownload() {
     try {
         adoptUpdateState(await ipcRenderer.invoke('update:cancel-download'));
-        showToast('已取消下载');
+        showToast(t('已取消下载'));
     } catch (err) {
         console.error('[Desktop:ERROR] 取消下载失败:', err);
     }
@@ -303,7 +309,7 @@ async function cancelUpdateDownload() {
 async function openDownloadedPackage() {
     try {
         await ipcRenderer.invoke('update:open-file');
-        showToast('已打开安装包所在文件夹');
+        showToast(t('已打开安装包所在文件夹'));
     } catch (err) {
         console.error('[Desktop:ERROR] 打开安装包失败:', err);
     }
@@ -315,10 +321,10 @@ async function installUpdate() {
         return;
     }
 
-    const confirmed = await showConfirm('立即重启并安装更新？', {
-        title: '安装更新',
-        detail: '应用将先退出，安装程序完成升级后自动重新打开；当前编辑的内容会先保存。',
-        confirmLabel: '重启并安装'
+    const confirmed = await showConfirm(t('立即重启并安装更新？'), {
+        title: t('安装更新'),
+        detail: t('应用将先退出，安装程序完成升级后自动重新打开；当前编辑的内容会先保存。'),
+        confirmLabel: t('重启并安装')
     });
     if (!confirmed) return;
 
@@ -327,11 +333,11 @@ flushPendingSave();
     try {
         const result = await ipcRenderer.invoke('update:install');
         if (result && result.ok === false) {
-            showToast(result.error || '启动安装程序失败：请手动运行已下载的安装包');
+            showToast(result.error || t('启动安装程序失败：请手动运行已下载的安装包'));
         }
     } catch (err) {
         console.error('[Desktop:ERROR] 安装更新失败:', err);
-        showToast('启动安装程序失败：请手动运行已下载的安装包');
+        showToast(t('启动安装程序失败：请手动运行已下载的安装包'));
     }
 }
 
@@ -354,12 +360,12 @@ function handleUpdateStatePush(payload) {
     if (updateState.status === 'downloading' && previousStatus !== 'downloading' && !updateManualDownload && !updateDownloadNotified) {
         updateDownloadNotified = true;
         const version = updateState.update ? updateState.update.version : '';
-        showToast(`正在后台下载更新 ${version ? `v${version}` : ''}`.trim());
+        showToast(t('正在后台下载更新{0}', version ? ` v${version}` : ''));
     }
 
     if (updateState.status === 'available' && updateState.update && updateState.update.hasAsset === false && !updateNoAssetNotified) {
         updateNoAssetNotified = true;
-        showToast(`发现新版本 v${updateState.update.version}，发布页里没有可用的安装包，请在设置中手动下载`);
+        showToast(t('发现新版本 v{0}，发布页里没有可用的安装包，请在设置中手动下载', updateState.update.version));
     }
     if (updateState.status === 'downloaded' && previousStatus !== 'downloaded') {
         updateDownloadNotified = false;
@@ -385,6 +391,8 @@ function initUpdateSettings() {
     if (IS_FLATPAK_RUN) {
         setUpdatesHidden('setting-auto-update-row', true);
         setUpdatesHidden('flatpak-update-row', false);
+        setUpdatesHidden('gh-proxy-row', true);
+        setUpdatesHidden('update-check-row', true);
     }
 
     const toggle = updateEl('setting-auto-update');
@@ -395,7 +403,7 @@ function initUpdateSettings() {
             ipcRenderer.invoke('update:set-auto', { enabled: State.autoUpdate })
                 .then((payload) => adoptUpdateState(payload))
                 .catch((err) => console.error('[Desktop:ERROR] 同步自动更新开关失败:', err));
-            showToast(State.autoUpdate ? '已开启自动更新' : '已关闭自动更新');
+            showToast(State.autoUpdate ? t('已开启自动更新') : t('已关闭自动更新'));
         };
     }
 
@@ -407,7 +415,7 @@ const proxyToggle = updateEl('setting-gh-proxy');
             ipcRenderer.invoke('update:set-gh-proxy')
                 .then((payload) => adoptUpdateState(payload))
                 .catch((err) => console.error('[Desktop:ERROR] 同步 gh-proxy 加速开关失败:', err));
-            showToast(State.ghProxyEnabled ? '已开启 gh-proxy 加速' : '已关闭 gh-proxy 加速');
+            showToast(State.ghProxyEnabled ? t('已开启 gh-proxy 加速') : t('已关闭 gh-proxy 加速'));
         };
     }
 
@@ -429,7 +437,7 @@ ipcRenderer.on('update:auto-disabled', () => {
         State.autoUpdate = false;
         updateState = { ...updateState, autoUpdate: false };
         syncUpdateSettingsUI();
-        showToast('已按「永不提醒」关闭自动检查并下载更新，可在设置中重新开启');
+        showToast(t('已按「永不提醒」关闭自动检查并下载更新，可在设置中重新开启'));
     });
 
     syncUpdateSettingsUI();

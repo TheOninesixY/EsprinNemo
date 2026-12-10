@@ -5,8 +5,8 @@ const AI_HISTORY_TURN_LIMIT = 8;
 
 const AI_STREAM_RENDER_INTERVAL_MS = 80;
 
-const AI_DEFAULT_SYSTEM_PROMPT = '你是 EsprinNemo 笔记应用内置的 AI 助手。请用简体中文、简明扼要地回答用户关于其笔记的问题，'
-    + '回答尽量使用 Markdown；当笔记中没有相关信息时请明确说明，不要编造内容。';
+const AI_DEFAULT_SYSTEM_PROMPT = t('你是 EsprinNemo 笔记应用内置的 AI 助手。请用简体中文、简明扼要地回答用户关于其笔记的问题，')
+    + t('回答尽量使用 Markdown；当笔记中没有相关信息时请明确说明，不要编造内容。');
 
 let aiStreamTimer = null;
 
@@ -14,7 +14,7 @@ let aiTurnCancelRequested = false;
 
 function formatAiTime(timestamp) {
     const time = Number(timestamp);
-    if (!Number.isFinite(time)) return '未知';
+    if (!Number.isFinite(time)) return t('未知');
     return new Date(time).toLocaleString('zh-CN', { hour12: false });
 }
 
@@ -50,16 +50,16 @@ function buildAiContextMessage() {
 
         const limit = Math.min(AI_SINGLE_NOTE_CHAR_LIMIT, remaining);
         const truncated = content.length > limit;
-        const body = truncated ? `${content.slice(0, limit)}\n…（内容过长，已截断）` : content;
+        const body = truncated ? t('{0}\n…（内容过长，已截断）', content.slice(0, limit)) : content;
         used += body.length;
 
         const tags = Array.isArray(item.tags) && item.tags.length
-            ? `；标签：${item.tags.map(tag => `#${tag}`).join(' ')}`
+            ? t('；标签：{0}', item.tags.map(tag => `#${tag}`).join(' '))
             : '';
         blocks.push([
-            `【${itemKindLabel(item)}】${itemDisplayTitle(item)}`,
-            `文件夹：${item.folder || '默认'}${tags}`,
-            `最后修改：${formatAiTime(item.updatedAt)}`,
+            t('【{0}】{1}', itemKindLabel(item), itemDisplayTitle(item)),
+            t('文件夹：{0}{1}', folderDisplayName(item.folder), tags),
+            t('最后修改：{0}', formatAiTime(item.updatedAt)),
             '',
             body
         ].join('\n'));
@@ -69,8 +69,8 @@ function buildAiContextMessage() {
     if (!blocks.length) return null;
     return {
         count: blocks.length,
-        content: `以下是用户笔记库中的 ${blocks.length} 条内容，请优先依据这些内容回答；`
-            + `其中没有的信息请说明未找到。\n\n${blocks.join('\n\n---\n\n')}`
+        content: t('以下是用户笔记库中的 {0} 条内容，请优先依据这些内容回答；', blocks.length)
+            + t('其中没有的信息请说明未找到。\n\n{0}', blocks.join('\n\n---\n\n'))
     };
 }
 
@@ -80,12 +80,12 @@ function buildAiUserMessage(msg, includeImages) {
     if (msg.content) parts.push(msg.content);
 
     attachments.forEach((file) => {
-        if (file.kind === 'text') parts.push(`【附件：${file.name}】\n${file.content}`);
+        if (file.kind === 'text') parts.push(t('【附件：{0}】\n{1}', file.name, file.content));
     });
 
     const images = attachments.filter(file => file.kind === 'image');
     if (images.length) {
-        parts.push(images.map(file => `【图片：${file.name}】`).join('\n'));
+        parts.push(images.map(file => t('【图片：{0}】', file.name)).join('\n'));
     }
 
     const message = { role: 'user', content: parts.join('\n\n') };
@@ -164,9 +164,9 @@ function buildAiRequestMessages(chat) {
     if (isAiAgentMode()) {
         messages.push({
             role: 'system',
-            content: '当前已开启 Agent 模式：你可以调用工具直接新建或修改用户的笔记。'
-                + '请先查清楚要改的笔记与现有内容，再做最小必要的改动；改完后用一两句话说明做了什么。'
-                + '不要向用户展示工具参数或原始 JSON。'
+            content: t('当前已开启 Agent 模式：你可以调用工具直接新建或修改用户的笔记。')
+                + t('请先查清楚要改的笔记与现有内容，再做最小必要的改动；改完后用一两句话说明做了什么。')
+                + t('不要向用户展示工具参数或原始 JSON。')
         });
     }
 
@@ -175,7 +175,7 @@ function buildAiRequestMessages(chat) {
 
     if (!context && State.aiScope !== 'none') {
 
-        messages.push({ role: 'system', content: '本次提问没有附带任何笔记内容，请按通用知识回答，并提醒用户当前没有可参考的笔记。' });
+        messages.push({ role: 'system', content: t('本次提问没有附带任何笔记内容，请按通用知识回答，并提醒用户当前没有可参考的笔记。') });
     }
 
     collectAiHistoryMessages(chat).forEach(msg => messages.push(msg));
@@ -217,17 +217,17 @@ function createAiMessageActions(msg) {
     const bar = document.createElement('div');
     bar.className = 'ai-msg-actions';
 
-    bar.appendChild(createAiActionButton('复制', 'copy', () => {
+    bar.appendChild(createAiActionButton(t('复制'), 'copy', () => {
         try {
             require('electron').clipboard.writeText(msg.content || '');
-            showToast('已复制回答');
+            showToast(t('已复制回答'));
         } catch (err) {
             console.error('[Desktop:ERROR] 复制回答失败:', err);
-            showToast('复制失败');
+            showToast(t('复制失败'));
         }
     }));
-    bar.appendChild(createAiActionButton('插入当前内容', 'list-plus', () => insertAiAnswerToItem(msg.content || '')));
-    bar.appendChild(createAiActionButton('存为新笔记', 'file-plus', () => saveAiAnswerAsNote(msg.content || '')));
+    bar.appendChild(createAiActionButton(t('插入当前内容'), 'list-plus', () => insertAiAnswerToItem(msg.content || '')));
+    bar.appendChild(createAiActionButton(t('存为新笔记'), 'file-plus', () => saveAiAnswerAsNote(msg.content || '')));
     return bar;
 }
 
@@ -237,7 +237,7 @@ function createAiAgentStepElement(msg, toolResults) {
 
     const role = document.createElement('div');
     role.className = 'ai-msg-role';
-    role.innerHTML = '<span class="icon xs" data-lucide="bot" aria-hidden="true"></span><span>AI 操作</span>';
+    role.innerHTML = t('<span class="icon xs" data-lucide="bot" aria-hidden="true"></span><span>AI 操作</span>');
     wrap.appendChild(role);
 
     const body = document.createElement('div');
@@ -267,7 +267,7 @@ if (msg.content) {
 
         const label = document.createElement('div');
         label.className = 'ai-step-label';
-        label.textContent = (result && result.summary) || `正在调用 ${call.name}…`;
+        label.textContent = (result && result.summary) || t('正在调用 {0}…', call.name);
         info.appendChild(label);
 
         if (result && result.detail) {
@@ -282,7 +282,7 @@ if (msg.content) {
             const undoBtn = document.createElement('button');
             undoBtn.type = 'button';
             undoBtn.className = 'ai-msg-action';
-            undoBtn.innerHTML = '<span class="icon xs" data-lucide="undo-2" aria-hidden="true"></span><span>撤销</span>';
+            undoBtn.innerHTML = t('<span class="icon xs" data-lucide="undo-2" aria-hidden="true"></span><span>撤销</span>');
             undoBtn.onclick = () => {
                 undoAiAgentStep(result.stepId);
                 renderAiMessages();
@@ -311,8 +311,8 @@ function createAiMessageElement(msg, index, toolResults) {
     const role = document.createElement('div');
     role.className = 'ai-msg-role';
     role.innerHTML = msg.role === 'user'
-        ? '<span class="icon xs" data-lucide="user" aria-hidden="true"></span><span>你</span>'
-        : '<span class="icon xs" data-lucide="message-circle" aria-hidden="true"></span><span>AI 助手</span>';
+        ? t('<span class="icon xs" data-lucide="user" aria-hidden="true"></span><span>你</span>')
+        : t('<span class="icon xs" data-lucide="message-circle" aria-hidden="true"></span><span>AI 助手</span>');
     if (msg.role === 'user' && msg.contextLabel) {
         const meta = document.createElement('span');
         meta.className = 'ai-msg-context';
@@ -332,7 +332,7 @@ function createAiMessageElement(msg, index, toolResults) {
     } else if (msg.role === 'assistant') {
         content.classList.add('markdown-body');
         content.innerHTML = renderAiMarkdown(msg);
-        if (!msg.content) content.innerHTML = '<span class="ai-typing">正在生成…</span>';
+        if (!msg.content) content.innerHTML = t('<span class="ai-typing">正在生成…</span>');
     } else {
         content.textContent = msg.content;
     }
@@ -400,8 +400,8 @@ function updateAiPanelHeader() {
     const modelLabel = document.getElementById('ai-panel-model');
     if (modelLabel) {
         const model = State.ai && State.ai.model ? State.ai.model : '';
-        modelLabel.textContent = model || '未配置模型';
-        modelLabel.title = model || '前往「设置 → AI 助手」完成配置';
+        modelLabel.textContent = model || t('未配置模型');
+        modelLabel.title = model || t('前往「设置 → AI 助手」完成配置');
     }
 }
 
@@ -415,7 +415,7 @@ function updateAiScopeOptions() {
     const currentOption = select.querySelector('option[value="current"]');
 
     if (item) {
-        const label = `附带当前笔记：${itemDisplayTitle(item)}`;
+        const label = t('附带当前笔记：{0}', itemDisplayTitle(item));
         if (!currentOption) {
             const option = document.createElement('option');
             option.value = 'current';
@@ -552,7 +552,7 @@ function toggleAiAssistant() {
         return;
     }
     if (!isAiConfigured()) {
-        showToast('请先配置 API 站点与模型');
+        showToast(t('请先配置 API 站点与模型'));
         openAiSettingsPanel();
         return;
     }
@@ -566,17 +566,17 @@ function toggleAiAssistant() {
 
 async function clearAiConversation() {
     if (State.aiStreaming) {
-        showToast('请先停止当前的生成');
+        showToast(t('请先停止当前的生成'));
         return;
     }
     const chat = activeAiConversation();
     if (!chat.messages.length) return;
 
-    const confirmed = await showConfirm('清空当前对话？', {
-        title: '清空对话',
-        detail: `${chat.messages.length} 条消息将从本机对话文件中移除，此操作无法撤销。`,
+    const confirmed = await showConfirm(t('清空当前对话？'), {
+        title: t('清空对话'),
+        detail: t('{0} 条消息将从本机对话文件中移除，此操作无法撤销。', chat.messages.length),
         icon: 'trash-2',
-        confirmLabel: '清空'
+        confirmLabel: t('清空')
     });
     if (!confirmed) return;
 
@@ -587,7 +587,7 @@ releaseAiAttachments(chat.messages);
     saveAiChat(chat);
     renderAiMessages();
     renderAiChatList();
-    showToast('已清空对话');
+    showToast(t('已清空对话'));
 }
 
 function stopAiGeneration() {
@@ -605,7 +605,7 @@ function stopAiGeneration() {
 async function sendAiQuestion() {
     if (State.aiStreaming) {
 
-        showToast('正在生成回答，请先停止或等待完成');
+        showToast(t('正在生成回答，请先停止或等待完成'));
         return;
     }
 
@@ -618,7 +618,7 @@ async function sendAiQuestion() {
     if (!question && !pending.length) return;
 
     if (!isAiConfigured()) {
-        showToast('请先配置 API 站点与模型');
+        showToast(t('请先配置 API 站点与模型'));
         openAiSettingsPanel();
         return;
     }
@@ -643,8 +643,8 @@ const userMessage = {
 
     const { messages, context } = buildAiRequestMessages(chat);
     userMessage.contextLabel = State.aiScope === 'none'
-        ? '不附带笔记'
-        : (context ? `附带 ${context.count} 篇笔记` : '没有可附带的笔记');
+        ? t('不附带笔记')
+        : (context ? t('附带 {0} 篇笔记', context.count) : t('没有可附带的笔记'));
 
     if (input) input.value = '';
     clearAiPendingAttachments();
@@ -679,7 +679,7 @@ async function requestAiAnswer(chat, messages) {
         });
     } catch (err) {
         console.error('[Desktop:ERROR] AI 请求失败:', err);
-        result = { ok: false, error: '请求失败：无法与主进程通信' };
+        result = { ok: false, error: t('请求失败：无法与主进程通信') };
     }
 
 if (State.aiRequestId !== requestId) return null;
@@ -696,7 +696,7 @@ const target = findAiConversation(chat.id);
             if (toolCalls.length) live.toolCalls = toolCalls;
         } else {
             live.content = '';
-            live.error = (result && result.error) || '请求失败';
+            live.error = (result && result.error) || t('请求失败');
 
             live.canceled = !!(result && result.canceled);
         }
@@ -761,7 +761,7 @@ for (const call of round.toolCalls) {
                 chat.messages.push({
                     role: 'assistant',
                     content: '',
-                    error: '已停止生成',
+                    error: t('已停止生成'),
                     canceled: true,
                     createdAt: Date.now()
                 });
@@ -775,7 +775,7 @@ for (const call of round.toolCalls) {
             if (steps >= AI_AGENT_MAX_STEPS) {
                 chat.messages.push({
                     role: 'assistant',
-                    content: `（本次提问已达到 ${AI_AGENT_MAX_STEPS} 步工具调用上限，先停在这里。需要继续的话再发一条消息。）`,
+                    content: t('（本次提问已达到 {0} 步工具调用上限，先停在这里。需要继续的话再发一条消息。）', AI_AGENT_MAX_STEPS),
                     createdAt: Date.now()
                 });
                 saveAiChat(chat);
@@ -799,11 +799,11 @@ messages = buildAiRequestMessages(chat).messages;
 function insertAiAnswerToItem(content) {
     const item = getActiveItem();
     if (!item) {
-        showToast('请先打开一篇笔记或一项待办');
+        showToast(t('请先打开一篇笔记或一项待办'));
         return;
     }
     if (isReadOnlyItem(item)) {
-        showToast(isSecretLocked(item) ? '正文已加密：解锁后才能写入' : '废纸篓中的内容为只读，无法写入');
+        showToast(isSecretLocked(item) ? t('正文已加密：解锁后才能写入') : t('废纸篓中的内容为只读，无法写入'));
         return;
     }
 
@@ -815,7 +815,7 @@ const textarea = document.getElementById('textarea-note-content');
     if (textarea) textarea.value = item.content;
     autoSaveActiveItem();
     flushRenderMarkdown();
-    showToast('已插入到当前内容');
+    showToast(t('已插入到当前内容'));
 }
 
 function saveAiAnswerAsNote(content) {
@@ -824,7 +824,7 @@ function saveAiAnswerAsNote(content) {
 
     const note = {
         id: generateUniqueItemId('note'),
-        title: `AI 回答 · ${formatDate(now)}`,
+        title: t('AI 回答 · {0}', formatDate(now)),
         content,
         folder: defaults.folder,
         tags: defaults.tags,
@@ -842,7 +842,7 @@ function saveAiAnswerAsNote(content) {
     State.notes.unshift(note);
     openTab(note.id);
     renderApp();
-    showToast('已存为新笔记');
+    showToast(t('已存为新笔记'));
 }
 
 function initAiPanel() {

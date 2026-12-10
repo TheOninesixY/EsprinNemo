@@ -11,12 +11,11 @@ finish-args:
   - --socket=fallback-x11
   - --share=ipc
   - --device=dri
-  - --socket=pulseaudio
   - --share=network
   - --filesystem=xdg-documents:create
-  - --talk-name=org.freedesktop.Notifications
   - --talk-name=org.kde.StatusNotifierWatcher
   - --talk-name=org.freedesktop.secrets
+  - --env=XCURSOR_PATH=/run/host/user-share/icons:/run/host/share/icons
 modules:
   - name: esprin-nemo
     buildsystem: simple
@@ -32,9 +31,12 @@ modules:
       - cp -a lucide /app/main/resources/app/node_modules/lucide
       - install -Dm755 electron-wrapper /app/bin/electron-wrapper
       - install -Dm644 io.github.theoninesixy.EsprinNemo.desktop /app/share/applications/io.github.theoninesixy.EsprinNemo.desktop
-      - install -Dm644 app/assets/icon.svg /app/share/icons/hicolor/scalable/apps/io.github.theoninesixy.EsprinNemo.svg
+      - install -Dm644 io.github.theoninesixy.EsprinNemo.svg /app/share/icons/hicolor/scalable/apps/io.github.theoninesixy.EsprinNemo.svg
       - install -Dm644 io.github.theoninesixy.EsprinNemo.metainfo.xml /app/share/metainfo/io.github.theoninesixy.EsprinNemo.metainfo.xml
       - install -Dm644 app/LICENSE /app/share/licenses/io.github.theoninesixy.EsprinNemo/LICENSE
+      - install -Dm644 app/assets/Mohave_OFL.txt /app/share/licenses/io.github.theoninesixy.EsprinNemo/LICENSE.Mohave
+      - install -Dm644 lucide/LICENSE /app/share/licenses/io.github.theoninesixy.EsprinNemo/LICENSE.lucide
+      - install -Dm644 electron/LICENSE /app/share/licenses/io.github.theoninesixy.EsprinNemo/LICENSE.Electron
     sources:
       - type: script
         dest-filename: electron-wrapper
@@ -45,6 +47,8 @@ modules:
         path: io.github.theoninesixy.EsprinNemo.desktop
       - type: file
         path: io.github.theoninesixy.EsprinNemo.metainfo.xml
+      - type: file
+        path: io.github.theoninesixy.EsprinNemo.svg
       - type: archive
         url: https://github.com/TheOninesixY/EsprinNemo/archive/refs/tags/v3.4.2.tar.gz
         sha256: aaace7961f5004bbcda0337c0072b7a167a19c285b7590b077f70a64cd8a4a40

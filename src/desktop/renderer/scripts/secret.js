@@ -67,7 +67,7 @@ function encryptSecretContent(password, plaintext) {
 
 function openSecretEnvelope(password, envelopeText) {
     const parsed = parseSecretEnvelope(envelopeText);
-    if (!parsed) return { ok: false, error: '密文格式无法识别' };
+    if (!parsed) return { ok: false, error: t('密文格式无法识别') };
 
     try {
         const key = deriveSecretKey(password, parsed.salt, parsed.iterations);
@@ -78,7 +78,7 @@ function openSecretEnvelope(password, envelopeText) {
         const text = Buffer.concat([decipher.update(data), decipher.final()]).toString('utf8');
         return { ok: true, text, key, salt: parsed.salt, iterations: parsed.iterations };
     } catch (err) {
-        return { ok: false, error: '密码不正确' };
+        return { ok: false, error: t('密码不正确') };
     }
 }
 
@@ -108,8 +108,8 @@ function isSecretRevealed(item) {
 
 function secretStateLabel(item) {
     const parts = [itemKindLabel(item)];
-    if (isSecretHidden(item)) parts.push('已隐藏');
-    if (item.locked === true) parts.push(item.unlocked === true ? '已加密 · 已解锁' : '已加密 · 未解锁');
+    if (isSecretHidden(item)) parts.push(t('已隐藏'));
+    if (item.locked === true) parts.push(item.unlocked === true ? t('已加密 · 已解锁') : t('已加密 · 未解锁'));
     return parts.join(' · ');
 }
 
@@ -122,31 +122,31 @@ function forgetSecretKey(itemId) {
 }
 
 async function askNewSecretPassword() {
-    const password = await showPasswordPrompt('设置密码后正文将加密保存', {
-        title: '设置密码',
+    const password = await showPasswordPrompt(t('设置密码后正文将加密保存'), {
+        title: t('设置密码'),
         icon: 'lock',
-        label: `密码（至少 ${SECRET_PASSWORD_MIN} 位）`,
-        placeholder: '输入密码...',
-        confirmLabel: '下一步',
-        detail: '密码不会被保存，也无法找回：忘记密码后这篇文档的正文无法恢复。'
-            + '标题、文件夹、标签与时间等元数据保持明文，正文以 AES-256-GCM 加密后落盘。'
+        label: t('密码（至少 {0} 位）', SECRET_PASSWORD_MIN),
+        placeholder: t('输入密码...'),
+        confirmLabel: t('下一步'),
+        detail: t('密码不会被保存，也无法找回：忘记密码后这篇文档的正文无法恢复。')
+            + t('标题、文件夹、标签与时间等元数据保持明文，正文以 AES-256-GCM 加密后落盘。')
     });
     if (password === null) return null;
     if (password.length < SECRET_PASSWORD_MIN) {
-        showToast(`设置失败：密码至少 ${SECRET_PASSWORD_MIN} 位`);
+        showToast(t('设置失败：密码至少 {0} 位', SECRET_PASSWORD_MIN));
         return null;
     }
 
-    const repeat = await showPasswordPrompt('请再次输入同一密码', {
-        title: '设置密码',
+    const repeat = await showPasswordPrompt(t('请再次输入同一密码'), {
+        title: t('设置密码'),
         icon: 'lock',
-        label: '确认密码',
-        placeholder: '再次输入密码...',
-        confirmLabel: '设置密码'
+        label: t('确认密码'),
+        placeholder: t('再次输入密码...'),
+        confirmLabel: t('设置密码')
     });
     if (repeat === null) return null;
     if (repeat !== password) {
-        showToast('设置失败：两次输入的密码不一致');
+        showToast(t('设置失败：两次输入的密码不一致'));
         return null;
     }
     return password;
@@ -157,14 +157,14 @@ function toggleItemHidden(itemId) {
     if (!item) return;
 
     if (typeof isSharedItem === 'function' && isSharedItem(item)) {
-        showToast('共享笔记不能隐藏：状态会一并写到所有者的那份笔记上');
+        showToast(t('共享笔记不能隐藏：状态会一并写到所有者的那份笔记上'));
         return;
     }
     item.isHidden = !isSecretHidden(item);
     saveItem(item);
     ipcRenderer.send('settings:data-changed');
     renderApp();
-    showToast(item.isHidden ? '已隐藏：可在「设置 → 秘密本」中找回' : '已取消隐藏');
+    showToast(item.isHidden ? t('已隐藏：可在「设置 → 秘密本」中找回') : t('已取消隐藏'));
 }
 
 async function setItemPassword(itemId) {
@@ -172,7 +172,7 @@ async function setItemPassword(itemId) {
     if (!item || item.locked === true) return;
 
     if (typeof isSharedItem === 'function' && isSharedItem(item)) {
-        showToast('共享笔记不能设置密码：正文需与所有者保持一致');
+        showToast(t('共享笔记不能设置密码：正文需与所有者保持一致'));
         return;
     }
 
@@ -195,25 +195,25 @@ item.locked = true;
     item.unlocked = true;
 
     renderApp();
-    showToast('已设置密码：正文以密文保存，关闭应用后需要重新输入密码');
+    showToast(t('已设置密码：正文以密文保存，关闭应用后需要重新输入密码'));
 }
 
 async function unlockItem(itemId) {
     const item = getItemById(itemId);
     if (!item || !isSecretLocked(item)) return false;
 
-    const password = await showPasswordPrompt(`输入《${itemDisplayTitle(item)}》的密码`, {
-        title: '解锁文档',
+    const password = await showPasswordPrompt(t('输入《{0}》的密码', itemDisplayTitle(item)), {
+        title: t('解锁文档'),
         icon: 'lock-open',
-        label: '密码',
-        placeholder: '输入密码...',
-        confirmLabel: '解锁'
+        label: t('密码'),
+        placeholder: t('输入密码...'),
+        confirmLabel: t('解锁')
     });
     if (password === null) return false;
 
     const opened = openSecretEnvelope(password, item.content);
     if (!opened.ok) {
-        showToast(`解锁失败：${opened.error}`);
+        showToast(t('解锁失败：{0}', opened.error));
         return false;
     }
 
@@ -222,7 +222,7 @@ async function unlockItem(itemId) {
     item.unlocked = true;
 
     renderApp();
-    showToast('已解锁：关闭应用或点「立即锁定」后重新上锁');
+    showToast(t('已解锁：关闭应用或点「立即锁定」后重新上锁'));
     return true;
 }
 
@@ -246,7 +246,7 @@ function lockItemNow(itemId) {
     saveItem(item);
     ipcRenderer.send('settings:data-changed');
     renderApp();
-    showToast('已锁定');
+    showToast(t('已锁定'));
 }
 
 async function removeItemPassword(itemId) {
@@ -259,19 +259,19 @@ async function removeItemPassword(itemId) {
 
         plaintext = item.content || '';
     } else {
-        const password = await showPasswordPrompt(`解除《${itemDisplayTitle(item)}》的密码`, {
-            title: '解除密码',
+        const password = await showPasswordPrompt(t('解除《{0}》的密码', itemDisplayTitle(item)), {
+            title: t('解除密码'),
             icon: 'key-round',
-            label: '密码',
-            placeholder: '输入密码...',
-            confirmLabel: '解除密码',
-            detail: '验证通过后正文恢复为明文保存，该文档不再需要密码即可打开。'
+            label: t('密码'),
+            placeholder: t('输入密码...'),
+            confirmLabel: t('解除密码'),
+            detail: t('验证通过后正文恢复为明文保存，该文档不再需要密码即可打开。')
         });
         if (password === null) return;
 
         const opened = openSecretEnvelope(password, item.content);
         if (!opened.ok) {
-            showToast(`解除失败：${opened.error}`);
+            showToast(t('解除失败：{0}', opened.error));
             return;
         }
         plaintext = opened.text;
@@ -284,7 +284,7 @@ async function removeItemPassword(itemId) {
     saveItem(item);
     ipcRenderer.send('settings:data-changed');
     renderApp();
-    showToast('已解除密码：正文恢复为明文保存');
+    showToast(t('已解除密码：正文恢复为明文保存'));
 }
 
 async function ensureItemRevealed(itemId) {
@@ -323,7 +323,7 @@ function createSecretRow(item) {
 
     const meta = document.createElement('span');
     meta.className = 'secret-item-meta';
-    meta.textContent = `${secretStateLabel(item)} · 修改于 ${formatDate(item.updatedAt)}`;
+    meta.textContent = t('{0} · 修改于 {1}', secretStateLabel(item), formatDate(item.updatedAt));
 
     text.append(title, meta);
     main.append(icon, text);
@@ -331,24 +331,24 @@ function createSecretRow(item) {
     const actions = document.createElement('div');
     actions.className = 'settings-actions';
 
-    actions.appendChild(secretActionButton('打开', '在标签页打开该文档', '', () => {
+    actions.appendChild(secretActionButton(t('打开'), t('在标签页打开该文档'), '', () => {
         openTab(item.id);
         renderApp();
     }));
 
     if (isSecretHidden(item)) {
-        actions.appendChild(secretActionButton('取消隐藏', '重新出现在列表与搜索中', '', () => toggleItemHidden(item.id)));
+        actions.appendChild(secretActionButton(t('取消隐藏'), t('重新出现在列表与搜索中'), '', () => toggleItemHidden(item.id)));
     }
 
     if (isSecretLocked(item)) {
-        actions.appendChild(secretActionButton('解锁', '输入密码后查看与编辑正文', 'primary', () => unlockItem(item.id)));
+        actions.appendChild(secretActionButton(t('解锁'), t('输入密码后查看与编辑正文'), 'primary', () => unlockItem(item.id)));
     } else if (item.locked === true) {
-        actions.appendChild(secretActionButton('立即锁定', '清除内存里的明文与密钥', '', () => lockItemNow(item.id)));
+        actions.appendChild(secretActionButton(t('立即锁定'), t('清除内存里的明文与密钥'), '', () => lockItemNow(item.id)));
     }
 
     actions.appendChild(item.locked === true
-        ? secretActionButton('解除密码', '验证密码后改为明文保存', '', () => removeItemPassword(item.id))
-        : secretActionButton('设置密码', '加密正文，打开时需要输入密码', '', () => setItemPassword(item.id)));
+        ? secretActionButton(t('解除密码'), t('验证密码后改为明文保存'), '', () => removeItemPassword(item.id))
+        : secretActionButton(t('设置密码'), t('加密正文，打开时需要输入密码'), '', () => setItemPassword(item.id)));
 
     row.append(main, actions);
     return row;
@@ -366,7 +366,7 @@ function syncSecretSettingsUI() {
     if (!items.length) {
         const empty = document.createElement('div');
         empty.className = 'secret-empty';
-        empty.textContent = '暂无隐藏或已加密的文档：在列表里右键一篇笔记或待办即可设置。';
+        empty.textContent = t('暂无隐藏或已加密的文档：在列表里右键一篇笔记或待办即可设置。');
         container.appendChild(empty);
     } else {
         items.forEach(item => container.appendChild(createSecretRow(item)));
@@ -377,7 +377,7 @@ function syncSecretSettingsUI() {
         const hidden = items.filter(isSecretHidden).length;
         const locked = items.filter(item => item.locked === true).length;
         const opened = items.filter(item => item.locked === true && item.unlocked === true).length;
-        status.textContent = `共 ${items.length} 条：隐藏 ${hidden} 条 · 加密 ${locked} 条（本轮已解锁 ${opened} 条）`;
+        status.textContent = t('共 {0} 条：隐藏 {1} 条 · 加密 {2} 条（本轮已解锁 {3} 条）', items.length, hidden, locked, opened);
     }
 }
 
@@ -386,7 +386,7 @@ function initSecretSettings() {
     if (refreshBtn) {
         refreshBtn.onclick = () => {
             syncSecretSettingsUI();
-            showToast('已刷新秘密本');
+            showToast(t('已刷新秘密本'));
         };
     }
 }

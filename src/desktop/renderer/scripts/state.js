@@ -12,6 +12,7 @@ currentFilter: 'all',
     sortBy: 'updated-desc',
     viewMode: 'edit',
     theme: 'system',
+    language: 'system',
 
     accentColor: 'system',
 

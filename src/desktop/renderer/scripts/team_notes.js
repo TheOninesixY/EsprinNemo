@@ -35,12 +35,12 @@ async function loadTeamNotes() {
             outgoing: Array.isArray(result.outgoing) ? result.outgoing : []
         } : null;
         if (!result || !result.ok) {
-            setTeamNotesStatus(`读取共享列表失败：${(result && result.error) || '与主进程通信异常'}`, 'error');
+            setTeamNotesStatus(t('读取共享列表失败：{0}', (result && result.error) || t('与主进程通信异常')), 'error');
         }
     } catch (err) {
         console.error('[Desktop:ERROR] 读取共享列表失败:', err);
         teamNotesData = null;
-        setTeamNotesStatus('读取共享列表失败：与主进程通信异常，请重试', 'error');
+        setTeamNotesStatus(t('读取共享列表失败：与主进程通信异常，请重试'), 'error');
     }
     teamNotesFetchedAt = Date.now();
     announceTeamRequests();
@@ -51,7 +51,7 @@ function announceTeamRequests() {
     if (!teamNotesData) return;
     const pending = Array.isArray(teamNotesData.incoming) ? teamNotesData.incoming.length : 0;
     if (teamRequestsKnown !== null && pending > teamRequestsKnown) {
-        showToast(`收到 ${pending - teamRequestsKnown} 条共享请求：可在「设置 → 数据与同步 → 团队笔记」中处理`);
+        showToast(t('收到 {0} 条共享请求：可在「设置 → 数据与同步 → 团队笔记」中处理', pending - teamRequestsKnown));
     }
     teamRequestsKnown = pending;
 }
@@ -81,7 +81,7 @@ function teamLocalItemId(record, isOwner) {
 function teamNoteTitle(record, isOwner) {
     const item = typeof getItemById === 'function' ? getItemById(teamLocalItemId(record, isOwner)) : null;
     if (item) return itemDisplayTitle(item);
-    return record.title || '未命名笔记';
+    return record.title || t('未命名笔记');
 }
 
 function createTeamRow({ icon, title, meta }) {
@@ -131,7 +131,7 @@ function teamEmptyRow(text) {
 function openTeamNote(record, isOwner) {
     const itemId = teamLocalItemId(record, isOwner);
     if (!getItemById(itemId)) {
-        showToast('这篇笔记还没同步到本地：同步一次后即可打开');
+        showToast(t('这篇笔记还没同步到本地：同步一次后即可打开'));
         return;
     }
     openTab(itemId);
@@ -147,31 +147,31 @@ function syncTeamNotesSettingsUI() {
     shared.innerHTML = '';
 
     if (!teamNotesEnabled()) {
-        requests.appendChild(teamEmptyRow('自建同步尚未启用：启用后填写服务器地址与账户，即可收发共享请求。'));
-        shared.appendChild(teamEmptyRow('暂无共享。'));
-        setTeamNotesStatus('自建同步已关闭：不会读取也不会发出任何共享请求。');
+        requests.appendChild(teamEmptyRow(t('自建同步尚未启用：启用后填写服务器地址与账户，即可收发共享请求。')));
+        shared.appendChild(teamEmptyRow(t('暂无共享。')));
+        setTeamNotesStatus(t('自建同步已关闭：不会读取也不会发出任何共享请求。'));
         return;
     }
 
     const data = teamNotesData;
     if (!data) {
-        requests.appendChild(teamEmptyRow('尚未读到共享列表：点「刷新」重试。'));
-        shared.appendChild(teamEmptyRow('暂无共享。'));
+        requests.appendChild(teamEmptyRow(t('尚未读到共享列表：点「刷新」重试。')));
+        shared.appendChild(teamEmptyRow(t('暂无共享。')));
         return;
     }
 
 if (!data.incoming.length) {
-        requests.appendChild(teamEmptyRow('暂无共享请求：别人把笔记共享过来时会出现在这里。'));
+        requests.appendChild(teamEmptyRow(t('暂无共享请求：别人把笔记共享过来时会出现在这里。')));
     } else {
         data.incoming.forEach((record) => {
             const { row, actions } = createTeamRow({
                 icon: 'mail',
-                title: `${record.ownerName} 请求共享《${teamNoteTitle(record, false)}》`,
-                meta: `来自账户 ${record.owner} · 同意后这篇笔记会同时出现在双方的笔记列表里`
+                title: t('{0} 请求共享《{1}》', record.ownerName, teamNoteTitle(record, false)),
+                meta: t('来自账户 {0} · 同意后这篇笔记会同时出现在双方的笔记列表里', record.owner)
             });
             actions.append(
-                teamActionButton('拒绝', '不接收这篇笔记，对方会看到请求被拒绝', '', () => respondTeamShare(record, false)),
-                teamActionButton('同意', '接收这篇笔记并立即同步到本地', 'primary', () => respondTeamShare(record, true))
+                teamActionButton(t('拒绝'), t('不接收这篇笔记，对方会看到请求被拒绝'), '', () => respondTeamShare(record, false)),
+                teamActionButton(t('同意'), t('接收这篇笔记并立即同步到本地'), 'primary', () => respondTeamShare(record, true))
             );
             requests.appendChild(row);
         });
@@ -185,8 +185,8 @@ const rows = [];
             record,
             isOwner: false,
             icon: 'users',
-            title: `来自 ${record.ownerName}：《${teamNoteTitle(record, false)}》`,
-            meta: local ? '共享笔记：正文可以直接编辑，改动会同步给所有者' : '尚未同步到本地：同步一次后即可打开'
+            title: t('来自 {0}：《{1}》', record.ownerName, teamNoteTitle(record, false)),
+            meta: local ? t('共享笔记：正文可以直接编辑，改动会同步给所有者') : t('尚未同步到本地：同步一次后即可打开')
         });
     });
     data.outgoing.forEach((record) => {
@@ -194,25 +194,25 @@ const rows = [];
             record,
             isOwner: true,
             icon: 'share-2',
-            title: `《${teamNoteTitle(record, true)}》 → ${record.targetName}`,
-            meta: record.status === 'accepted' ? '已共享：对方可以编辑这篇笔记' : '等待对方同意'
+            title: t('《{0}》 → {1}', teamNoteTitle(record, true), record.targetName),
+            meta: record.status === 'accepted' ? t('已共享：对方可以编辑这篇笔记') : t('等待对方同意')
         });
     });
 
     if (!rows.length) {
-        shared.appendChild(teamEmptyRow('暂无共享：右键一篇笔记选「共享…」即可邀请某个账户。'));
+        shared.appendChild(teamEmptyRow(t('暂无共享：右键一篇笔记选「共享…」即可邀请某个账户。')));
     } else {
         rows.forEach((entry) => {
             const { row, actions } = createTeamRow(entry);
             if (entry.isOwner) {
                 actions.append(
-                    teamActionButton('打开', '在标签页打开这篇笔记', '', () => openTeamNote(entry.record, true)),
-                    teamActionButton('撤销', '停止与这个账户共享，对方本地那份会随之移除', '', () => revokeTeamShare(entry.record))
+                    teamActionButton(t('打开'), t('在标签页打开这篇笔记'), '', () => openTeamNote(entry.record, true)),
+                    teamActionButton(t('撤销'), t('停止与这个账户共享，对方本地那份会随之移除'), '', () => revokeTeamShare(entry.record))
                 );
             } else {
                 actions.append(
-                    teamActionButton('打开', '在标签页打开这篇笔记', '', () => openTeamNote(entry.record, false)),
-                    teamActionButton('退出共享', '从列表中移除这篇笔记，所有者那份不受影响', '', () => leaveTeamShare(entry.record))
+                    teamActionButton(t('打开'), t('在标签页打开这篇笔记'), '', () => openTeamNote(entry.record, false)),
+                    teamActionButton(t('退出共享'), t('从列表中移除这篇笔记，所有者那份不受影响'), '', () => leaveTeamShare(entry.record))
                 );
             }
             shared.appendChild(row);
@@ -221,8 +221,8 @@ const rows = [];
 
     const total = data.incoming.length + data.received.length + data.outgoing.length;
     setTeamNotesStatus(total
-        ? `共 ${total} 条：待确认 ${data.incoming.length} 条 · 已共享到手 ${data.received.length} 条 · 已共享出去 ${data.outgoing.length} 条`
-        : `暂无共享记录（账户 ${data.user || '未知'}）。`);
+        ? t('共 {0} 条：待确认 {1} 条 · 已共享到手 {2} 条 · 已共享出去 {3} 条', total, data.incoming.length, data.received.length, data.outgoing.length)
+        : t('暂无共享记录（账户 {0}）。', data.user || '未知'));
 }
 
 function applyTeamShareResult(result, message) {
@@ -232,8 +232,8 @@ function applyTeamShareResult(result, message) {
         ipcRenderer.send('settings:data-changed');
     }
     if (result && result.syncError) {
-        setTeamNotesStatus(`${message}；但同步未成功：${result.syncError}`, 'error');
-        showToast(`${message}（同步未成功）`);
+        setTeamNotesStatus(t('{0}；但同步未成功：{1}', message, result.syncError), 'error');
+        showToast(t('{0}（同步未成功）', message));
         return;
     }
     showToast(message);
@@ -253,13 +253,13 @@ async function runTeamShareAction(channel, payload, pendingText) {
     try {
         const result = await ipcRenderer.invoke(channel, payload);
         if (!result || !result.ok) {
-            setTeamNotesStatus(`操作失败：${(result && result.error) || '与主进程通信异常'}`, 'error');
+            setTeamNotesStatus(t('操作失败：{0}', (result && result.error) || t('与主进程通信异常')), 'error');
             return null;
         }
         return result;
     } catch (err) {
         console.error('[Desktop:ERROR] 共享操作失败:', err);
-        setTeamNotesStatus('操作失败：与主进程通信异常，请重试', 'error');
+        setTeamNotesStatus(t('操作失败：与主进程通信异常，请重试'), 'error');
         return null;
     } finally {
         teamNotesBusy = false;
@@ -269,52 +269,52 @@ async function runTeamShareAction(channel, payload, pendingText) {
 
 async function respondTeamShare(record, accept) {
     if (!accept) {
-        const confirmed = await showConfirm(`拒绝《${teamNoteTitle(record, false)}》的共享请求？`, {
-            title: '拒绝共享',
-            detail: `${record.ownerName} 会看到这条请求被拒绝；对方可以再次发出请求。`,
+        const confirmed = await showConfirm(t('拒绝《{0}》的共享请求？', teamNoteTitle(record, false)), {
+            title: t('拒绝共享'),
+            detail: t('{0} 会看到这条请求被拒绝；对方可以再次发出请求。', record.ownerName),
             type: 'warning',
             icon: 'ban',
-            confirmLabel: '拒绝',
+            confirmLabel: t('拒绝'),
             danger: true
         });
         if (!confirmed) return;
     }
 
     const result = await runTeamShareAction('sync:share-respond', { id: record.id, accept },
-        accept ? '正在同意并同步…' : '正在拒绝…');
-    if (result) applyTeamShareResult(result, accept ? '已同意共享' : '已拒绝共享请求');
+        accept ? t('正在同意并同步…') : t('正在拒绝…'));
+    if (result) applyTeamShareResult(result, accept ? t('已同意共享') : t('已拒绝共享请求'));
     await refreshTeamNotes();
 }
 
 async function revokeTeamShare(record) {
-    const confirmed = await showConfirm(`撤销与 ${record.targetName} 的共享？`, {
-        title: '撤销共享',
-        detail: `撤销后《${teamNoteTitle(record, true)}》会从对方的数据里移除；对方此前改过的内容仍留在笔记里。`,
+    const confirmed = await showConfirm(t('撤销与 {0} 的共享？', record.targetName), {
+        title: t('撤销共享'),
+        detail: t('撤销后《{0}》会从对方的数据里移除；对方此前改过的内容仍留在笔记里。', teamNoteTitle(record, true)),
         type: 'warning',
         icon: 'unlink',
-        confirmLabel: '撤销共享',
+        confirmLabel: t('撤销共享'),
         danger: true
     });
     if (!confirmed) return;
 
-    const result = await runTeamShareAction('sync:share-revoke', { id: record.id }, '正在撤销共享…');
-    if (result) applyTeamShareResult(result, '已撤销共享');
+    const result = await runTeamShareAction('sync:share-revoke', { id: record.id }, t('正在撤销共享…'));
+    if (result) applyTeamShareResult(result, t('已撤销共享'));
     await refreshTeamNotes();
 }
 
 async function leaveTeamShare(record) {
-    const confirmed = await showConfirm(`退出《${teamNoteTitle(record, false)}》的共享？`, {
-        title: '退出共享',
-        detail: `这篇笔记由 ${record.ownerName} 共享过来；退出后它会从本地列表中移除，对方那份不受影响。`,
+    const confirmed = await showConfirm(t('退出《{0}》的共享？', teamNoteTitle(record, false)), {
+        title: t('退出共享'),
+        detail: t('这篇笔记由 {0} 共享过来；退出后它会从本地列表中移除，对方那份不受影响。', record.ownerName),
         type: 'warning',
         icon: 'unlink',
-        confirmLabel: '退出共享',
+        confirmLabel: t('退出共享'),
         danger: true
     });
     if (!confirmed) return;
 
-    const result = await runTeamShareAction('sync:share-leave', { id: record.id }, '正在退出共享…');
-    if (result) applyTeamShareResult(result, '已退出共享');
+    const result = await runTeamShareAction('sync:share-leave', { id: record.id }, t('正在退出共享…'));
+    if (result) applyTeamShareResult(result, t('已退出共享'));
     await refreshTeamNotes();
 }
 
@@ -322,49 +322,49 @@ async function shareNoteFromMenu(itemId) {
     const item = getItemById(itemId);
     if (!item) return;
     if (isTodoItem(item)) {
-        showToast('团队笔记目前只支持笔记');
+        showToast(t('团队笔记目前只支持笔记'));
         return;
     }
     if (isSharedItem(item)) {
-        showToast('这是别人共享过来的笔记，无法再次共享');
+        showToast(t('这是别人共享过来的笔记，无法再次共享'));
         return;
     }
     if (!teamNotesEnabled()) {
-        showToast('共享需要先启用自建同步');
+        showToast(t('共享需要先启用自建同步'));
         return;
     }
 
     const data = await loadTeamNotes();
     if (!data) {
-        showToast('读取共享列表失败：请在设置里检查服务器地址与访问令牌');
+        showToast(t('读取共享列表失败：请在设置里检查服务器地址与访问令牌'));
         return;
     }
 
     const notePath = `notes/${item.id}.md`;
     const existing = data.outgoing.filter((record) => record.note === notePath);
     const summary = existing.length
-        ? `已共享给：${existing.map((record) => `${record.targetName}（${record.status === 'accepted' ? '已同意' : '待确认'}）`).join('、')}`
-        : '尚未共享给任何人';
+        ? t('已共享给：{0}', existing.map((record) => t('{0}（{1}）', record.targetName, record.status === 'accepted' ? t('已同意') : t('待确认'))).join(t('、')))
+        : t('尚未共享给任何人');
 
-    const target = await showPrompt(`把《${itemDisplayTitle(item)}》共享给谁？`, {
-        title: '共享笔记',
+    const target = await showPrompt(t('把《{0}》共享给谁？', itemDisplayTitle(item)), {
+        title: t('共享笔记'),
         icon: 'share-2',
-        label: '对方的用户 ID',
-        placeholder: '例如：alice',
-        confirmLabel: '发送请求',
-        detail: `${summary}。填写对方的用户 ID 或账户名：对方在「设置 → 数据与同步 → 团队笔记」里同意之后，`
-            + '这篇笔记会同时出现在双方的笔记列表里，双方都能编辑；共享者可以随时在同一个分区里撤销。'
+        label: t('对方的用户 ID'),
+        placeholder: t('例如：alice'),
+        confirmLabel: t('发送请求'),
+        detail: t('{0}。填写对方的用户 ID 或账户名：对方在「设置 → 数据与同步 → 团队笔记」里同意之后，', summary)
+            + t('这篇笔记会同时出现在双方的笔记列表里，双方都能编辑；共享者可以随时在同一个分区里撤销。')
     });
     if (target === null) return;
 
     const wanted = String(target).trim();
     if (!wanted) {
-        showToast('请填写对方的用户 ID');
+        showToast(t('请填写对方的用户 ID'));
         return;
     }
 
     teamNotesBusy = true;
-    setTeamNotesStatus('正在共享…');
+    setTeamNotesStatus(t('正在共享…'));
     try {
 
         flushPendingSave();
@@ -375,10 +375,10 @@ async function shareNoteFromMenu(itemId) {
         teamNotesBusy = false;
     }
 
-    const result = await runTeamShareAction('sync:share-request', { path: notePath, target: wanted }, '正在共享…');
+    const result = await runTeamShareAction('sync:share-request', { path: notePath, target: wanted }, t('正在共享…'));
     if (result) {
-        showToast(`已向 ${wanted} 发出共享请求`);
-        setTeamNotesStatus(`已向 ${wanted} 发出共享请求；对方同意后这篇笔记会出现在双方的列表里。`);
+        showToast(t('已向 {0} 发出共享请求', wanted));
+        setTeamNotesStatus(t('已向 {0} 发出共享请求；对方同意后这篇笔记会出现在双方的列表里。', wanted));
     }
     await refreshTeamNotes();
 }
@@ -392,7 +392,7 @@ async function leaveSharedNoteFromMenu(itemId) {
         ? data.received.find((entry) => entry.owner === item.shared.owner && entry.noteId === item.shared.noteId)
         : null;
     if (!record) {
-        showToast('找不到这条共享记录：请先在设置里刷新「团队笔记」');
+        showToast(t('找不到这条共享记录：请先在设置里刷新「团队笔记」'));
         return;
     }
     await leaveTeamShare(record);
@@ -402,7 +402,7 @@ function initTeamNotesSettings() {
     const refreshBtn = document.getElementById('btn-team-refresh');
     if (refreshBtn) {
         refreshBtn.onclick = () => {
-            refreshTeamNotes().then(() => showToast('已刷新共享列表'));
+            refreshTeamNotes().then(() => showToast(t('已刷新共享列表')));
         };
     }
     syncTeamNotesSettingsUI();

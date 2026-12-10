@@ -9,7 +9,7 @@ function setBackgroundRunning(value) {
     State.backgroundRunning = value !== false;
     syncBackgroundRunningControl();
     saveConfig();
-    showToast(State.backgroundRunning ? '已开启后台运行' : '已关闭后台运行，关闭窗口将退出应用');
+    showToast(State.backgroundRunning ? t('已开启后台运行') : t('已关闭后台运行，关闭窗口将退出应用'));
 }
 
 function initBackgroundRunningSettings() {

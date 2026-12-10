@@ -19,7 +19,7 @@ function changeItemFolder(itemId, folder) {
     item.folder = next;
     saveItem(item);
     renderApp();
-    showToast(`已移动到「${next}」`);
+    showToast(t('已移动到「{0}」', next));
 }
 
 function addItemTag(itemId, tag) {
@@ -35,7 +35,7 @@ function addItemTag(itemId, tag) {
     item.tags.push(name);
     saveItem(item);
     renderApp();
-    showToast(`已添加标签 #${name}`);
+    showToast(t('已添加标签 #{0}', name));
 }
 
 function removeItemTag(itemId, tag) {
@@ -48,21 +48,21 @@ function removeItemTag(itemId, tag) {
     item.tags = next;
     saveItem(item);
     renderApp();
-    showToast(`已移除标签 #${tag}`);
+    showToast(t('已移除标签 #{0}', tag));
 }
 
 async function promptNewItemTag(itemId) {
     const item = getItemById(itemId);
     if (!item || isReadOnlyItem(item)) return;
 
-    const name = await showPrompt('请输入新标签的名称', {
-        title: '新建标签',
-        placeholder: '标签名称...',
-        confirmLabel: '添加'
+    const name = await showPrompt(t('请输入新标签的名称'), {
+        title: t('新建标签'),
+        placeholder: t('标签名称...'),
+        confirmLabel: t('添加')
     });
     if (name === null) return;
     if (!name) {
-        showToast('标签名称不能为空');
+        showToast(t('标签名称不能为空'));
         return;
     }
     addItemTag(itemId, name);
@@ -73,13 +73,13 @@ async function promptAddItemTags(item) {
 
     const added = Array.isArray(item.tags) ? item.tags : [];
     const choices = getAllTags().filter(tag => !added.includes(tag));
-    const picked = await showPromptWithChoices('请输入要添加的标签名称', {
-        title: '添加标签',
+    const picked = await showPromptWithChoices(t('请输入要添加的标签名称'), {
+        title: t('添加标签'),
         detail: choices.length
-            ? '可直接输入新标签名，或点选下方已有标签（可多选）。'
-            : '可直接输入新标签名。',
-        placeholder: '标签名称...',
-        confirmLabel: '添加',
+            ? t('可直接输入新标签名，或点选下方已有标签（可多选）。')
+            : t('可直接输入新标签名。'),
+        placeholder: t('标签名称...'),
+        confirmLabel: t('添加'),
         choices,
         multiple: true
     });
@@ -94,7 +94,7 @@ async function promptAddItemTags(item) {
     newTags.forEach(tag => item.tags.push(tag));
     saveItem(item);
     renderApp();
-    showToast(newTags.length > 1 ? `已添加 ${newTags.length} 个标签` : '已添加标签');
+    showToast(newTags.length > 1 ? t('已添加 {0} 个标签', newTags.length) : t('已添加标签'));
 }
 
 function createNewNote() {
@@ -151,7 +151,7 @@ async function importNoteFiles() {
         picked = await ipcRenderer.invoke('notes:pick-import');
     } catch (err) {
         console.error('[Desktop:ERROR] 打开导入文件选择框失败:', err);
-        showToast('打开文件选择框失败');
+        showToast(t('打开文件选择框失败'));
         return;
     }
     if (!picked || picked.canceled || !Array.isArray(picked.paths) || !picked.paths.length) return;
@@ -163,7 +163,7 @@ async function importNoteFiles() {
     queued.forEach((filePath) => {
         try {
 
-            if (fs.statSync(filePath).size > IMPORT_FILE_MAX_BYTES) throw new Error('文件过大');
+            if (fs.statSync(filePath).size > IMPORT_FILE_MAX_BYTES) throw new Error(t('文件过大'));
             const note = buildImportedNote(filePath);
             saveNote(note);
             markItemKind(note, 'note');
@@ -175,7 +175,7 @@ async function importNoteFiles() {
     });
 
     if (!notes.length) {
-        showToast('导入失败：所选文件无法读取');
+        showToast(t('导入失败：所选文件无法读取'));
         return;
     }
 
@@ -186,10 +186,10 @@ State.notes.unshift(...notes);
     renderApp();
 
     let summary = notes.length === 1
-        ? `已导入笔记《${itemDisplayTitle(notes[0])}》`
-        : `已导入 ${notes.length} 个文件为笔记`;
-    if (failed) summary += `，另有 ${failed} 个失败`;
-    if (overflow) summary += `，${overflow} 个超出单次上限未导入`;
+        ? t('已导入笔记《{0}》', itemDisplayTitle(notes[0]))
+        : t('已导入 {0} 个文件为笔记', notes.length);
+    if (failed) summary += t('，另有 {0} 个失败', failed);
+    if (overflow) summary += t('，{0} 个超出单次上限未导入', overflow);
     showToast(summary);
     ipcRenderer.send('settings:data-changed');
 }
@@ -454,7 +454,7 @@ function markItemKinds(notes, todos) {
 }
 
 function itemKindLabel(item) {
-    return isTodoItem(item) ? '待办' : '笔记';
+    return isTodoItem(item) ? t('待办') : t('笔记');
 }
 
 function isSharedItem(item) {
@@ -467,9 +467,9 @@ function sharedItemOwner(item) {
 
 function itemDisplayTitle(item) {
     if (isDraftId(item && item.id)) {
-        return isTodoItem(item) ? '新建待办' : '新建笔记';
+        return isTodoItem(item) ? t('新建待办') : t('新建笔记');
     }
-    return item.title || `未命名${itemKindLabel(item)}`;
+    return item.title || t('未命名{0}', itemKindLabel(item));
 }
 
 function isReadOnlyItem(item) {
@@ -488,7 +488,7 @@ function autoSaveActiveItem() {
         content: document.getElementById('textarea-note-content').value
     };
 
-    document.getElementById('save-status').textContent = '保存中...';
+    document.getElementById('save-status').textContent = t('保存中...');
     clearTimeout(State.autoSaveTimer);
 
     State.autoSaveTimer = setTimeout(() => {
@@ -502,7 +502,7 @@ function autoSaveActiveItem() {
             renderListPanel();
             updateStats();
         }
-        document.getElementById('save-status').textContent = '已保存';
+        document.getElementById('save-status').textContent = t('已保存');
     }, 300);
 }
 
@@ -522,7 +522,7 @@ function commitPendingSave() {
         if (!hasDraftContent(item)) return false;
         const committed = commitDraft(item.id);
         if (!committed) return false;
-        showToast(committed.kind === 'todo' ? '已创建新待办' : '已创建新笔记');
+        showToast(committed.kind === 'todo' ? t('已创建新待办') : t('已创建新笔记'));
         return 'draft';
     }
 
@@ -537,7 +537,7 @@ function flushPendingSave() {
     }
     const result = commitPendingSave();
     if (result) {
-        document.getElementById('save-status').textContent = '已保存';
+        document.getElementById('save-status').textContent = t('已保存');
     }
     return result;
 }
@@ -548,7 +548,7 @@ function togglePin(itemId) {
     item.isPinned = !item.isPinned;
     saveItem(item);
     renderApp();
-    showToast(item.isPinned ? '已置顶' : '已取消置顶');
+    showToast(item.isPinned ? t('已置顶') : t('已取消置顶'));
 }
 
 function moveToTrash(itemId) {
@@ -556,14 +556,14 @@ function moveToTrash(itemId) {
     if (!item || item.isTrashed) return;
 
     if (isSharedItem(item)) {
-        showToast('共享笔记不能移入废纸篓：可在右键菜单里「退出共享」');
+        showToast(t('共享笔记不能移入废纸篓：可在右键菜单里「退出共享」'));
         return;
     }
     item.isTrashed = true;
     closeTab(itemId);
     saveItem(item);
     renderApp();
-    showToast('已移入废纸篓');
+    showToast(t('已移入废纸篓'));
 }
 
 function restoreFromTrash(itemId) {
@@ -572,7 +572,7 @@ function restoreFromTrash(itemId) {
     item.isTrashed = false;
     saveItem(item);
     renderApp();
-    showToast('已恢复');
+    showToast(t('已恢复'));
 }
 
 async function exportItemMarkdown(itemId) {
@@ -588,10 +588,10 @@ if (isSecretLocked(item) && !(await ensureItemRevealed(itemId))) return;
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${item.title || `无标题${itemKindLabel(item)}`}.md`;
+    a.download = `${item.title || t('无标题{0}', itemKindLabel(item))}.md`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('已导出 Markdown');
+    showToast(t('已导出 Markdown'));
 }
 
 async function purgeItem(itemId) {
@@ -599,16 +599,16 @@ async function purgeItem(itemId) {
     if (!item) return;
 
     if (isSharedItem(item)) {
-        showToast('共享笔记不能彻底删除：可在右键菜单里「退出共享」');
+        showToast(t('共享笔记不能彻底删除：可在右键菜单里「退出共享」'));
         return;
     }
     const label = itemKindLabel(item);
-    const confirmed = await showConfirm(`彻底删除“${itemDisplayTitle(item)}”？`, {
-        title: `彻底删除${label}`,
-        detail: `该${label}将从磁盘上永久移除，此操作无法撤销。`,
+    const confirmed = await showConfirm(t('彻底删除“{0}”？', itemDisplayTitle(item)), {
+        title: t('彻底删除{0}', label),
+        detail: t('该{0}将从磁盘上永久移除，此操作无法撤销。', label),
         type: 'warning',
         icon: 'trash',
-        confirmLabel: '彻底删除',
+        confirmLabel: t('彻底删除'),
         danger: true
     });
     if (!confirmed) return;
@@ -622,16 +622,16 @@ function permanentlyDeleteItem(itemId) {
     State.todos = State.todos.filter(t => t.id !== itemId);
     closeTab(itemId);
     renderApp();
-    showToast('已彻底删除');
+    showToast(t('已彻底删除'));
 }
 
 async function clearTrash() {
-    const confirmed = await showConfirm('确认清空废纸篓吗？', {
-        title: '清空废纸篓',
-        detail: '废纸篓中的所有笔记与待办将被永久删除，此操作无法撤销。',
+    const confirmed = await showConfirm(t('确认清空废纸篓吗？'), {
+        title: t('清空废纸篓'),
+        detail: t('废纸篓中的所有笔记与待办将被永久删除，此操作无法撤销。'),
         type: 'warning',
         icon: 'trash',
-        confirmLabel: '清空',
+        confirmLabel: t('清空'),
         danger: true
     });
     if (!confirmed) return;
@@ -641,26 +641,26 @@ async function clearTrash() {
     State.todos.filter(t => t.isTrashed).forEach(t => deleteTodoFile(t.id));
     State.todos = State.todos.filter(t => !t.isTrashed);
     renderApp();
-    showToast('已清空废纸篓');
+    showToast(t('已清空废纸篓'));
 }
 
 async function renameFolder(folder) {
-    const name = await showPrompt('请输入新的文件夹名称', {
-        title: '重命名文件夹',
-        detail: '文件夹中的笔记与待办会一并跟随新名称，内容本身不变。',
+    const name = await showPrompt(t('请输入新的文件夹名称'), {
+        title: t('重命名文件夹'),
+        detail: t('文件夹中的笔记与待办会一并跟随新名称，内容本身不变。'),
         icon: 'pencil',
-        placeholder: '文件夹名称...',
+        placeholder: t('文件夹名称...'),
         value: folder,
-        confirmLabel: '重命名'
+        confirmLabel: t('重命名')
     });
     if (name === null) return;
     if (!name) {
-        showToast('重命名失败：文件夹名称不能为空');
+        showToast(t('重命名失败：文件夹名称不能为空'));
         return;
     }
     if (name === folder) return;
     if (State.folders.includes(name)) {
-        showToast('重命名失败：同名文件夹已存在');
+        showToast(t('重命名失败：同名文件夹已存在'));
         return;
     }
 
@@ -674,16 +674,16 @@ async function renameFolder(folder) {
     if (State.currentFilter === `folder:${folder}`) State.currentFilter = `folder:${name}`;
     saveConfig();
     renderApp();
-    showToast(`已重命名为「${name}」`);
+    showToast(t('已重命名为「{0}」', name));
 }
 
 async function deleteFolder(folder) {
-    const confirmed = await showConfirm(`删除文件夹“${folder}”？`, {
-        title: '删除文件夹',
-        detail: '该文件夹中的笔记与待办将移入“默认”文件夹，内容本身不会被删除。',
+    const confirmed = await showConfirm(t('删除文件夹“{0}”？', folder), {
+        title: t('删除文件夹'),
+        detail: t('该文件夹中的笔记与待办将移入“默认”文件夹，内容本身不会被删除。'),
         type: 'warning',
         icon: 'trash-2',
-        confirmLabel: '删除',
+        confirmLabel: t('删除'),
         danger: true
     });
     if (!confirmed) return;
@@ -730,7 +730,7 @@ function runTrashAutoPurge() {
     const removed = purgeExpiredTrashItems();
     if (removed > 0) {
         renderApp();
-        showToast(`已自动清理 ${removed} 条超过 ${State.trashRetentionDays} 天的废纸篓内容`);
+        showToast(t('已自动清理 {0} 条超过 {1} 天的废纸篓内容', removed, State.trashRetentionDays));
     }
     return removed;
 }

@@ -7,7 +7,7 @@ let dataDirInfo = {
     locationFile: ''
 };
 
-const DATA_DIR_LOCKED_HINT = '当前为开发运行（bun start），数据固定存放在项目内的 data/ 目录，无法更改数据存放位置。';
+const DATA_DIR_LOCKED_HINT = t('当前为开发运行（bun start），数据固定存放在项目内的 data/ 目录，无法更改数据存放位置。');
 
 function applyDataDirLock(locked) {
     const row = document.getElementById('setting-data-row');
@@ -35,23 +35,23 @@ const portable = !locked && !!dataDirInfo.isPortableRun;
     if (tag) {
         const custom = !locked && !!dataDirInfo.isCustom;
         tag.textContent = locked
-            ? '开发运行（固定）'
-            : (custom ? '自定义位置' : (portable ? '便携版目录' : '默认位置'));
+            ? t('开发运行（固定）')
+            : (custom ? t('自定义位置') : (portable ? t('便携版目录') : t('默认位置')));
         tag.style.color = custom ? 'var(--accent)' : '';
     }
     if (resetBtn) resetBtn.disabled = locked || !dataDirInfo.isCustom;
     if (status) {
-        const record = dataDirInfo.locationFile ? `位置记录位于 ${dataDirInfo.locationFile}；` : '';
+        const record = dataDirInfo.locationFile ? t('位置记录位于 {0}；', dataDirInfo.locationFile) : '';
         if (locked) {
-            status.textContent = `${DATA_DIR_LOCKED_HINT}该目录随项目一同管理，仅安装版与便携版可改变数据存放位置。`;
+            status.textContent = t('{0}该目录随项目一同管理，仅安装版与便携版可改变数据存放位置。', DATA_DIR_LOCKED_HINT);
         } else if (portable) {
             status.textContent = dataDirInfo.isCustom && dataDirInfo.defaultDir
-                ? `便携版：默认位置为程序所在目录下的 data/（${dataDirInfo.defaultDir}），可用「恢复默认」切回；${record}切换即时生效。`
-                : `便携版：数据默认存放在程序所在目录下的 data/，${record}更改位置时会询问是否迁移现有数据，切换即时生效。`;
+                ? t('便携版：默认位置为程序所在目录下的 data/（{0}），可用「恢复默认」切回；{1}切换即时生效。', dataDirInfo.defaultDir, record)
+                : t('便携版：数据默认存放在程序所在目录下的 data/，{0}更改位置时会询问是否迁移现有数据，切换即时生效。', record);
         } else if (dataDirInfo.isCustom && dataDirInfo.defaultDir) {
-            status.textContent = `默认位置：${dataDirInfo.defaultDir}（可用「恢复默认」切回）`;
+            status.textContent = t('默认位置：{0}（可用「恢复默认」切回）', dataDirInfo.defaultDir);
         } else {
-            status.textContent = '更改位置时会询问是否迁移现有数据；切换即时生效，无需重启应用。';
+            status.textContent = t('更改位置时会询问是否迁移现有数据；切换即时生效，无需重启应用。');
         }
     }
     applyDataDirLock(locked);
@@ -225,9 +225,9 @@ if (State.currentFilter.startsWith('folder:')) {
 const purged = purgeExpiredTrashItems();
 
     renderApp();
-    showToast(options.message || '数据存放位置已切换');
+    showToast(options.message || t('数据存放位置已切换'));
     if (purged > 0) {
-        showToast(`已自动清理 ${purged} 条超过 ${State.trashRetentionDays} 天的废纸篓内容`);
+        showToast(t('已自动清理 {0} 条超过 {1} 天的废纸篓内容', purged, State.trashRetentionDays));
     }
 }
 
@@ -238,11 +238,11 @@ async function handleDataDirResult(result, successMessage) {
         return;
     }
     if (result.unchanged) {
-        showToast('当前已在使用该位置');
+        showToast(t('当前已在使用该位置'));
         return;
     }
     adoptDataDir(result.dataDir, {
-        message: result.migrated ? `${successMessage}（已迁移现有数据）` : `${successMessage}（未迁移数据）`
+        message: result.migrated ? t('{0}（已迁移现有数据）', successMessage) : t('{0}（未迁移数据）', successMessage)
     });
 }
 
@@ -256,14 +256,14 @@ async function changeDataDir() {
         flushPendingSave();
         flushActiveAiChatSave();
         const result = await ipcRenderer.invoke('data:choose-dir');
-        await handleDataDirResult(result, '数据存放位置已切换');
+        await handleDataDirResult(result, t('数据存放位置已切换'));
         await refreshDataDirInfo();
         if (result && !result.canceled && !result.error && !result.unchanged) {
             ipcRenderer.send('settings:data-dir-changed');
         }
     } catch (err) {
         console.error('[Desktop:ERROR] 切换数据存放位置失败:', err);
-        showToast('切换数据存放位置失败：与主进程通信异常，请重试');
+        showToast(t('切换数据存放位置失败：与主进程通信异常，请重试'));
     } finally {
         setDataDirButtonsDisabled(false);
     }
@@ -280,7 +280,7 @@ async function resetDataDir() {
         flushActiveAiChatSave();
         const result = await ipcRenderer.invoke('data:reset-dir');
 
-const message = result && result.isCustom === false ? '已恢复默认数据存放位置' : '数据存放位置已切换';
+const message = result && result.isCustom === false ? t('已恢复默认数据存放位置') : t('数据存放位置已切换');
         await handleDataDirResult(result, message);
         await refreshDataDirInfo();
         if (result && !result.canceled && !result.error && !result.unchanged) {
@@ -288,7 +288,7 @@ const message = result && result.isCustom === false ? '已恢复默认数据存�
         }
     } catch (err) {
         console.error('[Desktop:ERROR] 恢复默认数据存放位置失败:', err);
-        showToast('恢复默认数据存放位置失败：与主进程通信异常，请重试');
+        showToast(t('恢复默认数据存放位置失败：与主进程通信异常，请重试'));
     } finally {
         setDataDirButtonsDisabled(false);
     }
@@ -297,9 +297,9 @@ const message = result && result.isCustom === false ? '已恢复默认数据存�
 async function openDataDir() {
     try {
         const error = await ipcRenderer.invoke('data:open-dir');
-        if (error) showToast(`打开数据文件夹失败：${error}`);
+        if (error) showToast(t('打开数据文件夹失败：{0}', error));
     } catch (err) {
         console.error('[Desktop:ERROR] 打开数据文件夹失败:', err);
-        showToast('打开数据文件夹失败：与主进程通信异常，请重试');
+        showToast(t('打开数据文件夹失败：与主进程通信异常，请重试'));
     }
 }

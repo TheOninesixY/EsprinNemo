@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { isFlatpakRun } = require('./flatpak.js');
+const { t } = require('./i18n.js');
 
 const AUTOSTART_FILE_NAME = 'esprin_nemo.desktop';
 
@@ -20,12 +21,12 @@ function supportInfo() {
     return {
       supported: false,
       error: appId
-        ? `Flatpak 版本不支持在应用内设置开机自启，请在系统设置中添加启动命令 flatpak run ${appId}`
-        : 'Flatpak 版本不支持在应用内设置开机自启，请在系统设置中配置启动项'
+        ? t('Flatpak 版本不支持在应用内设置开机自启，请在系统设置中添加启动命令 flatpak run {0}', appId)
+        : t('Flatpak 版本不支持在应用内设置开机自启，请在系统设置中配置启动项')
     };
   }
   if (!app.isPackaged) {
-    return { supported: false, error: '当前为开发运行（bun start）：开机自启仅对安装版与便携版生效，此处无法设置。' };
+    return { supported: false, error: t('当前为开发运行（bun start）：开机自启仅对安装版与便携版生效，此处无法设置。') };
   }
   return { supported: true, error: '' };
 }
@@ -129,7 +130,7 @@ function readConfigured() {
 
 function describeError(error) {
   const message = error && error.message ? String(error.message) : '';
-  return message ? `设置开机自启失败：${message}` : '设置开机自启失败';
+  return message ? t('设置开机自启失败：{0}', message) : t('设置开机自启失败');
 }
 
 function applyAutoLaunch(enabled) {

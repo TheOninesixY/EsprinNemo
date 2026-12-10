@@ -60,7 +60,7 @@ function renderFilterDrawer() {
             chip.className = 'filter-chip';
             chip.dataset.kind = 'folder';
             chip.dataset.value = folder;
-            chip.innerHTML = `<span class="icon xs" data-lucide="folder" aria-hidden="true"></span><span>${escapeHTML(folder)}</span>`;
+            chip.innerHTML = `<span class="icon xs" data-lucide="folder" aria-hidden="true"></span><span>${escapeHTML(folderDisplayName(folder))}</span>`;
             chip.onclick = () => setFilterSelection('folder', folder);
             chip.addEventListener('contextmenu', (e) => {
                 e.preventDefault();
@@ -75,7 +75,7 @@ function renderFilterDrawer() {
         tagBox.dataset.signature = tagSignature;
         tagBox.innerHTML = '';
         if (!tags.length) {
-            tagBox.innerHTML = '<span class="filter-empty">还没有任何标签</span>';
+            tagBox.innerHTML = t('<span class="filter-empty">还没有任何标签</span>');
         }
         tags.forEach((tag) => {
             const chip = document.createElement('button');

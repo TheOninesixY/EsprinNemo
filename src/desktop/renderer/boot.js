@@ -128,6 +128,7 @@ try {
     let accentColor = 'system';
     let cornerRadius = 'default';
     let uiScale = 1;
+    let language = 'system';
     if (fs.existsSync(configPath)) {
         const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
         if (config && config.theme) theme = config.theme;
@@ -135,7 +136,12 @@ try {
         if (config && typeof config.accentColor === 'string') accentColor = config.accentColor;
         if (config && typeof config.cornerRadius === 'string') cornerRadius = config.cornerRadius;
         if (config && config.uiScale !== undefined) uiScale = config.uiScale;
+        if (config && config.language) language = config.language;
         if (config && config.backgroundBlur === false) document.documentElement.classList.remove('mac-vibrancy');
+    }
+    if (window.EsprinNemoI18n) {
+        window.ESPRIN_NEMO_LANGUAGE = window.EsprinNemoI18n.resolveLanguage(language, navigator.language);
+        document.documentElement.lang = window.ESPRIN_NEMO_LANGUAGE === 'zh' ? 'zh-CN' : 'en';
     }
     webFrame.setZoomFactor(normalizeUiScale(uiScale));
     const isLight = theme === 'light' || (theme === 'system' && window.matchMedia && !window.matchMedia('(prefers-color-scheme: dark)').matches);

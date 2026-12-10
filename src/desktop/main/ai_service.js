@@ -2,6 +2,7 @@ const { ipcMain, dialog, BrowserWindow } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { adoptLegacyApiKey, keyStatus, readApiKey, writeApiKey } = require('./ai_secret.js');
+const { t } = require('./i18n.js');
 
 const CHAT_TIMEOUT_MS = 180000;
 const SIMPLE_TIMEOUT_MS = 30000;
@@ -101,22 +102,22 @@ function extractErrorDetail(body) {
 
 function describeHttpError(status, body) {
   let reason;
-  if (status === 401 || status === 403) reason = 'API Key 无效或没有访问权限';
-  else if (status === 404) reason = '接口地址不存在，请检查 API 站点是否填写正确';
-  else if (status === 429) reason = '请求过于频繁或额度不足，请稍后重试';
-  else if (status >= 500) reason = 'AI 服务端返回错误';
-  else reason = `请求失败（HTTP ${status}）`;
+  if (status === 401 || status === 403) reason = t('API Key 无效或没有访问权限');
+  else if (status === 404) reason = t('接口地址不存在，请检查 API 站点是否填写正确');
+  else if (status === 429) reason = t('请求过于频繁或额度不足，请稍后重试');
+  else if (status >= 500) reason = t('AI 服务端返回错误');
+  else reason = t('请求失败（HTTP {0}）', status);
 
   const detail = extractErrorDetail(body);
-  return detail ? `${reason}：${detail}` : reason;
+  return detail ? t('{0}：{1}', reason, detail) : reason;
 }
 
 function describeNetworkError(error) {
   const message = error && error.message ? String(error.message) : '';
-  if (/ENOTFOUND|EAI_AGAIN|getaddrinfo/i.test(message)) return '无法解析 API 站点域名，请检查站点地址与网络';
-  if (/ECONNREFUSED|ECONNRESET|ETIMEDOUT|socket hang up/i.test(message)) return '无法连接到 API 站点，请确认服务是否可用';
-  if (/certificate|SSL|TLS/i.test(message)) return 'TLS 证书校验失败，请检查站点地址';
-  return message ? `请求失败：${message}` : '请求失败：无法连接到 API 站点';
+  if (/ENOTFOUND|EAI_AGAIN|getaddrinfo/i.test(message)) return t('无法解析 API 站点域名，请检查站点地址与网络');
+  if (/ECONNREFUSED|ECONNRESET|ETIMEDOUT|socket hang up/i.test(message)) return t('无法连接到 API 站点，请确认服务是否可用');
+  if (/certificate|SSL|TLS/i.test(message)) return t('TLS 证书校验失败，请检查站点地址');
+  return message ? t('请求失败：{0}', message) : t('请求失败：无法连接到 API 站点');
 }
 
 function normalizeMessages(raw) {
@@ -180,7 +181,7 @@ function inlineImages(text, images, budget) {
   });
 
   if (skipped > 0) {
-    parts.push({ type: 'text', text: `（有 ${skipped} 张图片因过多或过大未随本次请求发送）` });
+    parts.push({ type: 'text', text: t('（有 {0} 张图片因过多或过大未随本次请求发送）', skipped) });
   }
 
   return parts.length ? parts : text;
@@ -265,22 +266,22 @@ function storeAttachment(buffer, originalName) {
 }
 
 function describeAttachment({ name, size, buffer, storedFile }) {
-  const displayName = String(name || '未命名文件');
+  const displayName = String(name || t('未命名文件'));
   const mime = imageMimeFor(displayName);
 
   if (mime) {
     if (size > MAX_IMAGE_BYTES) {
-      return { error: `${displayName} 超过单张图片 ${Math.round(MAX_IMAGE_BYTES / 1024 / 1024)} MB 的上限` };
+      return { error: t('{0} 超过单张图片 {1} MB 的上限', displayName, Math.round(MAX_IMAGE_BYTES / 1024 / 1024)) };
     }
     const file = storedFile || storeAttachment(buffer, displayName);
     return { attachment: { id: attachmentId(), kind: 'image', name: displayName, size, mime, file } };
   }
 
   if (size > MAX_TEXT_BYTES) {
-    return { error: `${displayName} 超过文本附件 ${Math.round(MAX_TEXT_BYTES / 1024)} KB 的上限` };
+    return { error: t('{0} 超过文本附件 {1} KB 的上限', displayName, Math.round(MAX_TEXT_BYTES / 1024)) };
   }
   if (!isTextBuffer(buffer)) {
-    return { error: `${displayName} 不是可读的文本或图片文件` };
+    return { error: t('{0} 不是可读的文本或图片文件', displayName) };
   }
 
   const text = buffer.toString('utf8');
@@ -291,7 +292,7 @@ function describeAttachment({ name, size, buffer, storedFile }) {
       kind: 'text',
       name: displayName,
       size,
-      content: truncated ? `${text.slice(0, MAX_TEXT_CHARS)}\n…（文件过长，已截断）` : text
+      content: truncated ? t('{0}\n…（文件过长，已截断）', text.slice(0, MAX_TEXT_CHARS)) : text
     }
   };
 }
@@ -299,7 +300,7 @@ function describeAttachment({ name, size, buffer, storedFile }) {
 function importAttachmentFromPath(sourcePath) {
   try {
     const stat = fs.statSync(sourcePath);
-    if (!stat.isFile()) return { error: `${path.basename(sourcePath)} 不是文件` };
+    if (!stat.isFile()) return { error: t('{0} 不是文件', path.basename(sourcePath)) };
     const buffer = fs.readFileSync(sourcePath);
     const name = path.basename(sourcePath);
     const mime = imageMimeFor(name);
@@ -311,22 +312,22 @@ function importAttachmentFromPath(sourcePath) {
       storedFile: mime ? storeAttachment(buffer, name) : ''
     });
   } catch (error) {
-    return { error: `读取 ${path.basename(sourcePath)} 失败：${error.message}` };
+    return { error: t('读取 {0} 失败：{1}', path.basename(sourcePath), error.message) };
   }
 }
 
 function importAttachmentFromBytes(raw) {
-  if (!raw || typeof raw !== 'object') return { error: '附件内容无效' };
-  const name = typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim() : '粘贴的图片.png';
+  if (!raw || typeof raw !== 'object') return { error: t('附件内容无效') };
+  const name = typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim() : t('粘贴的图片.png');
   let buffer = null;
   try {
     if (raw.data instanceof Uint8Array) buffer = Buffer.from(raw.data);
     else if (raw.data instanceof ArrayBuffer) buffer = Buffer.from(new Uint8Array(raw.data));
     else if (raw.data && raw.data.type === 'Buffer' && Array.isArray(raw.data.data)) buffer = Buffer.from(raw.data.data);
   } catch (error) {
-    return { error: `解析 ${name} 失败：${error.message}` };
+    return { error: t('解析 {0} 失败：{1}', name, error.message) };
   }
-  if (!buffer || !buffer.length) return { error: `${name} 内容为空` };
+  if (!buffer || !buffer.length) return { error: t('{0} 内容为空', name) };
 
   const mime = imageMimeFor(name) || (typeof raw.mime === 'string' && /^image\//.test(raw.mime) && raw.mime) || '';
   return describeAttachment({
@@ -410,7 +411,7 @@ async function consumeStream(response, sender, requestId, state) {
       }
       return state.content;
     } catch (error) {
-      throw new Error('AI 返回内容无法解析，可能不是兼容 OpenAI 协议的接口');
+      throw new Error(t('AI 返回内容无法解析，可能不是兼容 OpenAI 协议的接口'));
     }
   }
 
@@ -458,8 +459,8 @@ async function consumeStream(response, sender, requestId, state) {
 
 async function runChat({ messages, sender, requestId, stream, tools }) {
   const settings = readAiSettings();
-  if (!settings.baseUrl) return { ok: false, error: '尚未配置 API 站点，请在「设置 → AI 助手」中填写' };
-  if (!settings.model) return { ok: false, error: '尚未选择模型，请在「设置 → AI 助手」中填写' };
+  if (!settings.baseUrl) return { ok: false, error: t('尚未配置 API 站点，请在「设置 → AI 助手」中填写') };
+  if (!settings.model) return { ok: false, error: t('尚未选择模型，请在「设置 → AI 助手」中填写') };
 
   const endpoint = buildEndpoint(settings.baseUrl, 'chat/completions');
   const controller = new AbortController();
@@ -495,7 +496,7 @@ async function runChat({ messages, sender, requestId, stream, tools }) {
       const toolCalls = finalizeToolCalls(state);
 
       if (!state.content && !toolCalls.length) {
-        return { ok: false, error: 'AI 没有返回任何内容，请检查模型名称是否可用' };
+        return { ok: false, error: t('AI 没有返回任何内容，请检查模型名称是否可用') };
       }
       return { ok: true, content: state.content, toolCalls };
     }
@@ -505,7 +506,7 @@ async function runChat({ messages, sender, requestId, stream, tools }) {
     try {
       parsed = JSON.parse(text);
     } catch (error) {
-      return { ok: false, error: 'AI 返回内容无法解析，可能不是兼容 OpenAI 协议的接口' };
+      return { ok: false, error: t('AI 返回内容无法解析，可能不是兼容 OpenAI 协议的接口') };
     }
     const choice = parsed && Array.isArray(parsed.choices) ? parsed.choices[0] : null;
     const message = choice && choice.message ? choice.message : null;
@@ -519,12 +520,12 @@ async function runChat({ messages, sender, requestId, stream, tools }) {
       : [];
 
     if (!content && !toolCalls.length) {
-      return { ok: false, error: 'AI 没有返回任何内容，请检查模型名称是否可用' };
+      return { ok: false, error: t('AI 没有返回任何内容，请检查模型名称是否可用') };
     }
     return { ok: true, content, toolCalls };
   } catch (error) {
-    if (entry.aborted) return { ok: false, error: '已停止生成', canceled: true };
-    if (timedOut) return { ok: false, error: `请求超时（超过 ${Math.round(CHAT_TIMEOUT_MS / 1000)} 秒），请检查站点或稍后重试` };
+    if (entry.aborted) return { ok: false, error: t('已停止生成'), canceled: true };
+    if (timedOut) return { ok: false, error: t('请求超时（超过 {0} 秒），请检查站点或稍后重试', Math.round(CHAT_TIMEOUT_MS / 1000)) };
     return { ok: false, error: describeNetworkError(error) };
   } finally {
     clearTimeout(timer);
@@ -555,7 +556,7 @@ ipcMain.on('ai:set-key-sync', (event, payload) => {
 ipcMain.handle('ai:chat', async (event, payload) => {
     const requestId = payload && typeof payload.requestId === 'string' ? payload.requestId : '';
     const messages = normalizeMessages(payload && payload.messages);
-    if (!messages.length) return { ok: false, error: '没有可发送的内容' };
+    if (!messages.length) return { ok: false, error: t('没有可发送的内容') };
     const tools = normalizeTools(payload && payload.tools);
     return runChat({ messages, sender: event.sender, requestId, stream: true, tools });
   });
@@ -563,15 +564,15 @@ ipcMain.handle('ai:chat', async (event, payload) => {
 ipcMain.handle('ai:pick-attachments', async (event) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     const result = await dialog.showOpenDialog(win, {
-      title: '选择要发送给 AI 的文件',
-      buttonLabel: '添加',
+      title: t('选择要发送给 AI 的文件'),
+      buttonLabel: t('添加'),
       properties: ['openFile', 'multiSelections'],
       filters: [
         {
-          name: '图片与文本文件',
+          name: t('图片与文本文件'),
           extensions: [...Object.keys(IMAGE_MIME_BY_EXT).map(ext => ext.slice(1)), ...TEXT_FILE_EXTENSIONS]
         },
-        { name: '所有文件', extensions: ['*'] }
+        { name: t('所有文件'), extensions: ['*'] }
       ]
     });
     if (result.canceled) return { canceled: true, paths: [] };
@@ -633,7 +634,7 @@ ipcMain.handle('ai:abort', (event, payload) => {
 
 ipcMain.handle('ai:models', async () => {
     const settings = readAiSettings();
-    if (!settings.baseUrl) return { ok: false, error: '请先填写 API 站点' };
+    if (!settings.baseUrl) return { ok: false, error: t('请先填写 API 站点') };
 
     const endpoint = buildEndpoint(settings.baseUrl, 'models');
     const controller = new AbortController();
@@ -652,7 +653,7 @@ ipcMain.handle('ai:models', async () => {
       const models = Array.isArray(parsed && parsed.data)
         ? parsed.data.map((item) => (item && typeof item.id === 'string' ? item.id : '')).filter(Boolean)
         : [];
-      if (!models.length) return { ok: false, error: '该站点未返回模型列表，请手动填写模型名称' };
+      if (!models.length) return { ok: false, error: t('该站点未返回模型列表，请手动填写模型名称') };
       return { ok: true, models: models.sort() };
     } catch (error) {
       return { ok: false, error: describeNetworkError(error) };
@@ -664,8 +665,8 @@ ipcMain.handle('ai:models', async () => {
 ipcMain.handle('ai:test', async () => {
     const result = await runChat({
       messages: [
-        { role: 'system', content: '你是连接测试助手，只需回复两个字：可用。' },
-        { role: 'user', content: '连接测试' }
+        { role: 'system', content: t('你是连接测试助手，只需回复两个字：可用。') },
+        { role: 'user', content: t('连接测试') }
       ],
       sender: null,
       requestId: '',

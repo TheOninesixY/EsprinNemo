@@ -92,11 +92,11 @@ function stickyMenuEntries() {
     const active = getActiveItem();
     const entries = [];
     if (active) {
-        entries.push({ action: 'stick-current', icon: 'pin', label: `把当前${itemKindLabel(active)}贴到桌面` });
+        entries.push({ action: 'stick-current', icon: 'pin', label: t('把当前{0}贴到桌面', itemKindLabel(active)) });
     }
-    entries.push({ action: 'pick-note', icon: 'file-plus', label: '贴上便利贴…' });
-    entries.push({ action: 'show-all', icon: 'eye', label: '显示全部便利贴' });
-    entries.push({ action: 'hide-all', icon: 'eye-off', label: '收起全部便利贴' });
+    entries.push({ action: 'pick-note', icon: 'file-plus', label: t('贴上便利贴…') });
+    entries.push({ action: 'show-all', icon: 'eye', label: t('显示全部便利贴') });
+    entries.push({ action: 'hide-all', icon: 'eye-off', label: t('收起全部便利贴') });
     return entries;
 }
 
@@ -161,7 +161,7 @@ function toggleStickyMenu(anchor) {
 function stickActiveItemToDesktop() {
     const item = getActiveItem();
     if (!item) {
-        showToast('当前没有打开的内容');
+        showToast(t('当前没有打开的内容'));
         return;
     }
     stickItemToDesktop(item.id);
@@ -174,8 +174,8 @@ function applyStickyList(result) {
     const countEl = document.getElementById('sticky-count');
     if (countEl) {
         countEl.textContent = items.length
-            ? `已贴出 ${items.length} 张便利贴`
-            : '还没有贴出的便利贴';
+            ? t('已贴出 {0} 张便利贴', items.length)
+            : t('还没有贴出的便利贴');
     }
     return items;
 }
@@ -191,7 +191,7 @@ function refreshStickyList() {
 
 async function pickNoteToStick() {
     if (State.stickyNotes.enabled !== true) {
-        showToast('桌面便利贴已关闭：可在「设置 → 系统 → 桌面便利贴」中开启');
+        showToast(t('桌面便利贴已关闭：可在「设置 → 系统 → 桌面便利贴」中开启'));
         return;
     }
 
@@ -202,17 +202,17 @@ const candidates = State.notes.filter(note =>
     );
 
     if (!candidates.length) {
-        showToast('当前没有可贴到桌面的笔记');
+        showToast(t('当前没有可贴到桌面的笔记'));
         return;
     }
 
     const choices = candidates.map(note => itemDisplayTitle(note));
-    const picked = await showPromptWithChoices('请选择要贴到桌面的笔记', {
-        title: '贴上便利贴',
-        placeholder: '可输入笔记标题筛选或直接点选下方笔记…',
+    const picked = await showPromptWithChoices(t('请选择要贴到桌面的笔记'), {
+        title: t('贴上便利贴'),
+        placeholder: t('可输入笔记标题筛选或直接点选下方笔记…'),
         choices,
         multiple: false,
-        confirmLabel: '贴上'
+        confirmLabel: t('贴上')
     });
 
     if (!picked) return;
@@ -224,7 +224,7 @@ const matched = candidates.find(note => itemDisplayTitle(note) === selectedTitle
         || candidates.find(note => (note.title || '').includes(selectedTitle));
 
     if (!matched) {
-        showToast('未找到匹配的笔记');
+        showToast(t('未找到匹配的笔记'));
         return;
     }
 
@@ -233,22 +233,22 @@ const matched = candidates.find(note => itemDisplayTitle(note) === selectedTitle
 
 async function stickItemToDesktop(itemId) {
     if (State.stickyNotes.enabled !== true) {
-        showToast('桌面便利贴已关闭：可在「设置 → 系统 → 桌面便利贴」中开启');
+        showToast(t('桌面便利贴已关闭：可在「设置 → 系统 → 桌面便利贴」中开启'));
         return;
     }
 
     const item = getItemById(itemId);
     if (!item) return;
     if (isDraftId(itemId)) {
-        showToast('先写入内容并保存，才能贴到桌面');
+        showToast(t('先写入内容并保存，才能贴到桌面'));
         return;
     }
     if (isSecretHidden(item)) {
-        showToast('隐藏的条目不在列表中，无法贴到桌面');
+        showToast(t('隐藏的条目不在列表中，无法贴到桌面'));
         return;
     }
     if (isSecretLocked(item)) {
-        showToast('加密条目需在主窗口解锁后才能贴到桌面');
+        showToast(t('加密条目需在主窗口解锁后才能贴到桌面'));
         return;
     }
 
@@ -268,24 +268,24 @@ if (State.activeNoteId === itemId) flushPendingSave();
     }
 
     if (!result || !result.ok) {
-        showToast(result && result.reason === 'disabled' ? '桌面便利贴已关闭：可在「设置 → 系统 → 桌面便利贴」中开启' : '贴到桌面失败');
+        showToast(result && result.reason === 'disabled' ? t('桌面便利贴已关闭：可在「设置 → 系统 → 桌面便利贴」中开启') : t('贴到桌面失败'));
         return;
     }
 
     await refreshStickyList();
-    if (!result.shown) showToast(`已把${itemKindLabel(item)}贴到桌面`);
+    if (!result.shown) showToast(t('已把{0}贴到桌面', itemKindLabel(item)));
 }
 
 async function showAllStickyNotes() {
     if (State.stickyNotes.enabled !== true) {
-        showToast('桌面便利贴已关闭：可在「设置 → 系统 → 桌面便利贴」中开启');
+        showToast(t('桌面便利贴已关闭：可在「设置 → 系统 → 桌面便利贴」中开启'));
         return;
     }
 
     try {
         const result = await ipcRenderer.invoke('sticky:show-all');
         const count = result && Number.isFinite(result.count) ? result.count : 0;
-        showToast(count ? `已显示 ${count} 张便利贴` : '还没有贴出的便利贴');
+        showToast(count ? t('已显示 {0} 张便利贴', count) : t('还没有贴出的便利贴'));
         await refreshStickyList();
     } catch (err) {
         console.error('[Desktop:ERROR] 显示桌面便利贴失败:', err);
@@ -296,7 +296,7 @@ async function hideAllStickyNotes() {
     try {
         const result = await ipcRenderer.invoke('sticky:hide-all');
         const count = result && Number.isFinite(result.count) ? result.count : 0;
-        showToast(count ? `已收起 ${count} 张便利贴` : '还没有贴出的便利贴');
+        showToast(count ? t('已收起 {0} 张便利贴', count) : t('还没有贴出的便利贴'));
         await refreshStickyList();
     } catch (err) {
         console.error('[Desktop:ERROR] 收起桌面便利贴失败:', err);
@@ -304,12 +304,12 @@ async function hideAllStickyNotes() {
 }
 
 async function clearAllStickyNotes() {
-    const confirmed = await showConfirm('移除全部桌面便利贴？', {
-        title: '清除桌面便利贴',
-        detail: '所有贴出的便利贴会被移除，记录一并删除。便利贴上关联的笔记与待办本身不会被删除；只属于便利贴自己的内容会随之丢失。',
+    const confirmed = await showConfirm(t('移除全部桌面便利贴？'), {
+        title: t('清除桌面便利贴'),
+        detail: t('所有贴出的便利贴会被移除，记录一并删除。便利贴上关联的笔记与待办本身不会被删除；只属于便利贴自己的内容会随之丢失。'),
         type: 'warning',
         icon: 'trash',
-        confirmLabel: '全部移除',
+        confirmLabel: t('全部移除'),
         danger: true
     });
     if (!confirmed) return;
@@ -317,7 +317,7 @@ async function clearAllStickyNotes() {
     try {
         const result = await ipcRenderer.invoke('sticky:clear-all');
         const count = result && Number.isFinite(result.count) ? result.count : 0;
-        showToast(count ? `已移除 ${count} 张便利贴` : '还没有贴出的便利贴');
+        showToast(count ? t('已移除 {0} 张便利贴', count) : t('还没有贴出的便利贴'));
         await refreshStickyList();
     } catch (err) {
         console.error('[Desktop:ERROR] 清除桌面便利贴失败:', err);
@@ -372,8 +372,8 @@ function setStickyEnabled(enabled) {
     ipcRenderer.invoke('sticky:set-enabled', { enabled: State.stickyNotes.enabled })
         .then((result) => {
             const count = result && Number.isFinite(result.count) ? result.count : 0;
-            if (State.stickyNotes.enabled) showToast(count ? `已贴回 ${count} 张便利贴` : '已开启桌面便利贴');
-            else showToast(count ? `已收起 ${count} 张便利贴，记录保留` : '已关闭桌面便利贴');
+            if (State.stickyNotes.enabled) showToast(count ? t('已贴回 {0} 张便利贴', count) : t('已开启桌面便利贴'));
+            else showToast(count ? t('已收起 {0} 张便利贴，记录保留', count) : t('已关闭桌面便利贴'));
             return refreshStickyList();
         })
         .catch((err) => console.error('[Desktop:ERROR] 同步桌面便利贴开关失败:', err));
@@ -390,9 +390,9 @@ function initStickyNoteSettings() {
 
     const layerDesc = document.getElementById('sticky-layer-desc');
     if (layerDesc && process.platform === 'darwin') {
-        layerDesc.textContent = '便利贴固定在所有桌面空间，并压在普通窗口之下：打开任何应用都不会被它挡住。按住鼠标时会临时浮到普通窗口之上，松开或失焦后回到最底层。它不进入 Mission Control 与「窗口」菜单；关闭某张便利贴：在它上面右键选「关闭并移除」。';
+        layerDesc.textContent = t('便利贴固定在所有桌面空间，并压在普通窗口之下：打开任何应用都不会被它挡住。按住鼠标时会临时浮到普通窗口之上，松开或失焦后回到最底层。它不进入 Mission Control 与「窗口」菜单；关闭某张便利贴：在它上面右键选「关闭并移除」。');
     } else if (layerDesc && process.platform !== 'win32') {
-        layerDesc.textContent = '便利贴按普通窗口显示（不出现在任务栏）：Linux 没有「置底」窗口接口，因此它不会始终沉在其他窗口之下。关闭某张便利贴：在它上面右键选「关闭并移除」。';
+        layerDesc.textContent = t('便利贴按普通窗口显示（不出现在任务栏）：Linux 没有「置底」窗口接口，因此它不会始终沉在其他窗口之下。关闭某张便利贴：在它上面右键选「关闭并移除」。');
     }
 
     const enabled = document.getElementById('setting-sticky-enabled');

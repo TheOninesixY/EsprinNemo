@@ -3,6 +3,8 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 const { buildWindowAppearance, safeResolve } = require('./window_appearance.js');
 const { applyWindowControlStyle, trafficLightPosition, windowControlsArg } = require('./window_controls.js');
+const i18n = require('./i18n.js');
+const { t } = i18n;
 
 const MAIN_HTML = path.join(__dirname, '..', 'renderer', 'main.html');
 
@@ -45,10 +47,10 @@ function configureSettingsWindow(options = {}) {
 
 function currentAppearance() {
   return buildWindowAppearance({
-    theme: safeResolve(resolveTheme, 'dark', '主题'),
-    accent: safeResolve(resolveAccent, '', '主题色'),
-    radius: safeResolve(resolveRadius, 'default', '圆角尺度'),
-    fonts: safeResolve(resolveFonts, {}, '字体')
+    theme: safeResolve(resolveTheme, 'dark', t('主题')),
+    accent: safeResolve(resolveAccent, '', t('主题色')),
+    radius: safeResolve(resolveRadius, 'default', t('圆角尺度')),
+    fonts: safeResolve(resolveFonts, {}, t('字体'))
   });
 }
 
@@ -103,7 +105,7 @@ function clampBounds(win) {
 function createSettingsWindow(category) {
   const appearance = currentAppearance();
   const scale = Math.min(Math.max(Number(resolveUiScale()) || 1, 0.5), 2);
-  const additionalArgs = [...appearance.args, windowControlsArg(), SETTINGS_WINDOW_ARG];
+  const additionalArgs = [...appearance.args, windowControlsArg(), SETTINGS_WINDOW_ARG, i18n.languageArg()];
   if (typeof category === 'string' && category) {
     additionalArgs.push(`${SETTINGS_CATEGORY_ARG}${category}`);
   }
@@ -119,7 +121,7 @@ function createSettingsWindow(category) {
     maximizable: true,
     fullscreenable: false,
     autoHideMenuBar: true,
-    title: '设置',
+    title: t('设置'),
     backgroundColor: appearance.backgroundColor,
     icon: iconPath,
     webPreferences: {

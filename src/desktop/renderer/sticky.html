@@ -3,9 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>桌面便利贴</title>
+    <title data-i18n="桌面便利贴">桌面便利贴</title>
 
     <script src="./window_appearance.js"></script>
+    <script src="../i18n/i18n_core.js"></script>
+    <script src="../i18n/en_us.js"></script>
+    <script src="./scripts/i18n.js"></script>
     <script>window.applyWindowAppearance(window.readWindowAppearanceFromArgs());</script>
     <script src="../../../node_modules/lucide/dist/umd/lucide.min.js"></script>
     <script src="./scripts/icons.js"></script>
@@ -160,7 +163,7 @@ body {
             user-select: text;
         }
         #sticky-preview:empty::before {
-            content: '暂无内容';
+            content: attr(data-empty-text);
             color: var(--paper-muted);
         }
 
@@ -346,21 +349,21 @@ body {
     <div class="sticky-container" id="sticky-root">
         <header class="titlebar" id="sticky-titlebar">
 
-            <button class="sticky-color-btn" id="sticky-color-btn" title="纸张颜色">
+            <button class="sticky-color-btn" id="sticky-color-btn" title="纸张颜色" data-i18n-title="纸张颜色">
                 <span class="sticky-dot" id="sticky-dot"></span>
             </button>
 
-            <label class="sticky-done hidden" id="sticky-done-row" title="标记完成">
+            <label class="sticky-done hidden" id="sticky-done-row" title="标记完成" data-i18n-title="标记完成">
                 <input type="checkbox" id="sticky-done">
             </label>
 
-            <input type="text" id="sticky-title" placeholder="标题" spellcheck="false">
+            <input type="text" id="sticky-title" placeholder="标题" data-i18n-placeholder="标题" spellcheck="false">
 
             <div class="sticky-colors hidden" id="sticky-colors"></div>
 
             <div class="sticky-grip"></div>
             <div class="window-controls">
-                <button class="win-btn" id="sticky-edit" title="编辑">
+                <button class="win-btn" id="sticky-edit" title="编辑" data-i18n-title="编辑">
                     <span class="icon xs" data-lucide="pencil" aria-hidden="true"></span>
                 </button>
             </div>
@@ -369,7 +372,7 @@ body {
         <div class="sticky-body">
 
             <div id="sticky-preview"></div>
-            <textarea id="sticky-content" class="hidden" placeholder="写点什么…" spellcheck="false"></textarea>
+            <textarea id="sticky-content" class="hidden" placeholder="写点什么…" data-i18n-placeholder="写点什么…" spellcheck="false"></textarea>
         </div>
 
 <div class="sticky-hint" id="sticky-hint"></div>
@@ -377,7 +380,7 @@ body {
 <div class="sticky-menu hidden" id="sticky-menu">
             <button class="sticky-menu-item" id="sticky-menu-close">
                 <span class="icon xs" data-lucide="trash-2" aria-hidden="true"></span>
-                <span>关闭并移除</span>
+                <span data-i18n="关闭并移除">关闭并移除</span>
             </button>
         </div>
     </div>

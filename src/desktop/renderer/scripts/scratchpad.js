@@ -52,7 +52,7 @@ function createNoteFromScratchpad(title, content) {
     State.notes.unshift(note);
     renderCounts();
     renderListPanel();
-    showToast(`小本本已新建笔记：${note.title || '未命名笔记'}`);
+    showToast(t('小本本已新建笔记：{0}', note.title || '未命名笔记'));
     return note.id;
 }
 

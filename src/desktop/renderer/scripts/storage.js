@@ -400,15 +400,15 @@ function readItemFiles(dir, label) {
 }
 
 function readNoteFiles() {
-    return readItemFiles(NOTES_DIR, '笔记');
+    return readItemFiles(NOTES_DIR, t('笔记'));
 }
 
 function readTodoFiles() {
-    return readItemFiles(TODOS_DIR, '待办');
+    return readItemFiles(TODOS_DIR, t('待办'));
 }
 
 function readAllItemFiles() {
-    return readItemFiles(ITEMS_DIR, '条目');
+    return readItemFiles(ITEMS_DIR, t('条目'));
 }
 
 function itemFilePath(item) {
@@ -847,7 +847,7 @@ let rewriteFailed = 0;
         }
     });
 
-const legacyArchived = (legacy.found && !rewriteFailed) ? archiveLegacyFile(LEGACY_AI_CHATS_FILE, '对话迁移：已把 ai_chats.json 中的对话拆分为 ai_chats/ 下的一份份文件') : false;
+const legacyArchived = (legacy.found && !rewriteFailed) ? archiveLegacyFile(LEGACY_AI_CHATS_FILE, t('对话迁移：已把 ai_chats.json 中的对话拆分为 ai_chats/ 下的一份份文件')) : false;
 
     const candidates = [activeIdFromConfig, legacy.activeId];
     const activeId = candidates.find(id => conversations.some(chat => chat.id === id))
@@ -954,7 +954,7 @@ function readAiKeyStatus() {
 
 function loadData() {
     ensureStorageDirs();
-    let config = { theme: 'system', accentColor: 'system', cornerRadius: 'default', uiScale: 1, spellcheck: false, sidebarCollapsed: false, trashRetentionDays: 0, autoUpdate: true, ghProxyEnabled: false, backgroundBlur: true, backgroundRunning: true, folders: [], aiActiveChat: '', fonts: {}, ai: {}, syncServer: {} };
+    let config = { theme: 'system', language: 'system', accentColor: 'system', cornerRadius: 'default', uiScale: 1, spellcheck: false, sidebarCollapsed: false, trashRetentionDays: 0, autoUpdate: true, ghProxyEnabled: false, backgroundBlur: true, backgroundRunning: true, folders: [], aiActiveChat: '', fonts: {}, ai: {}, syncServer: {} };
 
 try {
         if (fs.existsSync(CONFIG_FILE)) {
@@ -978,7 +978,7 @@ try {
         } catch (copyError) {
             backupPath = '';
         }
-        const backupText = backupPath ? `已备份到 ${backupPath}` : '备份失败';
+        const backupText = backupPath ? t('已备份到 {0}', backupPath) : t('备份失败');
         console.error(`[Desktop:ERROR] 读取配置：config.json 无法解析或读取，${backupText}，本次使用默认配置 (${message})`);
     }
 
@@ -1081,7 +1081,7 @@ const legacyPath = path.join(NOTES_DIR, `${note.id}.md`);
     });
 
 const legacyArchived = (legacyIndex.found && !rewriteFailed)
-        ? archiveLegacyFile(LEGACY_INDEX_FILE, '索引迁移：元数据已写入各笔记文件')
+        ? archiveLegacyFile(LEGACY_INDEX_FILE, t('索引迁移：元数据已写入各笔记文件'))
         : false;
 
 const serializedTodos = new Map();
@@ -1183,6 +1183,7 @@ function saveConfig() {
     try {
         const config = {
             theme: State.theme,
+            language: window.EsprinNemoI18n.normalizeLanguage(State.language),
                     accentColor: normalizeAccentColor(State.accentColor),
             cornerRadius: normalizeCornerRadius(State.cornerRadius),
 

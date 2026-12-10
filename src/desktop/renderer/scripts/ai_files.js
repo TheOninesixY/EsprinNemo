@@ -43,7 +43,7 @@ async function importAiAttachments(payload) {
         result = await ipcRenderer.invoke('ai:import-attachments', payload);
     } catch (err) {
         console.error('[Desktop:ERROR] 导入附件失败:', err);
-        showToast('导入附件失败');
+        showToast(t('导入附件失败'));
         return;
     }
 
@@ -68,7 +68,7 @@ async function importAiAttachments(payload) {
 
     renderAiPendingAttachments();
     updateAiComposerState();
-    if (dropped > 0) showToast(`一条消息最多带 ${AI_ATTACHMENT_MAX} 个附件，已忽略 ${dropped} 个`);
+    if (dropped > 0) showToast(t('一条消息最多带 {0} 个附件，已忽略 {1} 个', AI_ATTACHMENT_MAX, dropped));
 }
 
 async function pickAiAttachments() {
@@ -79,7 +79,7 @@ async function pickAiAttachments() {
         picked = await ipcRenderer.invoke('ai:pick-attachments');
     } catch (err) {
         console.error('[Desktop:ERROR] 打开文件选择框失败:', err);
-        showToast('打开文件选择框失败');
+        showToast(t('打开文件选择框失败'));
         return;
     }
     if (!picked || picked.canceled || !Array.isArray(picked.paths) || !picked.paths.length) return;
@@ -135,7 +135,7 @@ async function importAiAttachmentsFromFiles(files) {
         try {
             const buffer = await file.arrayBuffer();
             blobs.push({
-                name: file.name || `附件-${Date.now()}`,
+                name: file.name || t('附件-{0}', Date.now()),
                 mime: file.type || '',
                 data: new Uint8Array(buffer)
             });
@@ -145,7 +145,7 @@ async function importAiAttachmentsFromFiles(files) {
         }
     }
 
-    if (skipped > 0) showToast(`已跳过 ${skipped} 个无法读取或过大的文件`);
+    if (skipped > 0) showToast(t('已跳过 {0} 个无法读取或过大的文件', skipped));
     if (paths.length || blobs.length) await importAiAttachments({ paths, blobs });
 }
 
@@ -202,12 +202,12 @@ function createAiAttachmentChip(file, options = {}) {
 
     const name = document.createElement('div');
     name.className = 'ai-attach-name';
-    name.textContent = file.name || '未命名文件';
+    name.textContent = file.name || t('未命名文件');
     name.title = file.name || '';
 
     const meta = document.createElement('div');
     meta.className = 'ai-attach-meta';
-    meta.textContent = `${file.kind === 'image' ? '图片' : '文本'} · ${formatAiFileSize(file.size)}`;
+    meta.textContent = `${file.kind === 'image' ? t('图片') : t('文本')} · ${formatAiFileSize(file.size)}`;
 
     info.appendChild(name);
     info.appendChild(meta);
@@ -217,7 +217,7 @@ function createAiAttachmentChip(file, options = {}) {
         const removeBtn = document.createElement('button');
         removeBtn.type = 'button';
         removeBtn.className = 'ai-attach-remove';
-        removeBtn.title = '移除附件';
+        removeBtn.title = t('移除附件');
         removeBtn.innerHTML = '<span class="icon xs" data-lucide="x" aria-hidden="true"></span>';
         removeBtn.onclick = options.onRemove;
         chip.appendChild(removeBtn);

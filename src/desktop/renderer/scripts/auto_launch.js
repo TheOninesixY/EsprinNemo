@@ -3,16 +3,16 @@ function syncAutoLaunchStatusText(result) {
     if (!status) return;
 
     if (!result) {
-        status.textContent = '正在读取开机自启状态…';
+        status.textContent = t('正在读取开机自启状态…');
         return;
     }
     if (result.supported === false) {
-        status.textContent = result.error || '当前为开发运行（bun start）：开机自启仅对安装版与便携版生效，此处无法设置。';
+        status.textContent = result.error || t('当前为开发运行（bun start）：开机自启仅对安装版与便携版生效，此处无法设置。');
         return;
     }
     status.textContent = result.enabled
-        ? '已开启：登录系统后自动启动 EsprinNemo 并打开主窗口；无需常驻时可关闭主窗口（已开启托盘图标时窗口收进通知区域）。'
-        : '已关闭：登录系统后不自动启动，需手动运行应用。';
+        ? t('已开启：登录系统后自动启动 EsprinNemo 并打开主窗口；无需常驻时可关闭主窗口（已开启托盘图标时窗口收进通知区域）。')
+        : t('已关闭：登录系统后不自动启动，需手动运行应用。');
 }
 
 function applyAutoLaunchState(result, options = {}) {
@@ -56,7 +56,7 @@ function initAutoLaunchSettings() {
         toggle.onchange = (e) => {
             State.autoLaunch = !!e.target.checked;
             saveConfig();
-            showToast(State.autoLaunch ? '已开启开机自启' : '已关闭开机自启');
+            showToast(State.autoLaunch ? t('已开启开机自启') : t('已关闭开机自启'));
             syncAutoLaunchSetting({ notify: true });
         };
     }

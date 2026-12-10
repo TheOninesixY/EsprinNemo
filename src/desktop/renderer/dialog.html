@@ -6,6 +6,9 @@
     <title>EsprinNemo</title>
 
     <script src="./window_appearance.js"></script>
+    <script src="../i18n/i18n_core.js"></script>
+    <script src="../i18n/en_us.js"></script>
+    <script src="./scripts/i18n.js"></script>
     <script>window.applyWindowAppearance(window.readWindowAppearanceFromArgs());</script>
     <script src="../../../node_modules/lucide/dist/umd/lucide.min.js"></script>
     <script src="./scripts/icons.js"></script>
@@ -338,7 +341,7 @@ function startCountdown() {
             const deadline = Date.now() + total;
             const tick = () => {
                 const remain = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
-                setText(countdownEl, `${remain} 秒后将自动关闭`);
+                setText(countdownEl, t('{0} 秒后将自动关闭', remain));
                 if (remain > 0) countdownTimer = setTimeout(tick, 250);
             };
             countdownEl.classList.remove('hidden');
@@ -450,8 +453,8 @@ inputEl.addEventListener('keydown', (event) => {
             }
             if (!options) {
                 options = {
-                    title: '', message: '无法加载弹窗内容', detail: '', type: 'error', icon: 'circle-alert',
-                    buttons: [{ id: 'ok', label: '确定', variant: 'primary' }], defaultIndex: 0, cancelIndex: 0,
+                    title: '', message: t('无法加载弹窗内容'), detail: '', type: 'error', icon: 'circle-alert',
+                    buttons: [{ id: 'ok', label: t('确定'), variant: 'primary' }], defaultIndex: 0, cancelIndex: 0,
                     input: null, checkbox: null, timeoutMs: 0
                 };
             }

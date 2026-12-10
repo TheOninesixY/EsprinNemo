@@ -13,12 +13,12 @@ const DATA_DIR = (() => {
 })();
 
 const STICKY_COLORS = [
-    { key: 'yellow', label: '黄色', hue: 48 },
-    { key: 'green', label: '绿色', hue: 96 },
-    { key: 'blue', label: '蓝色', hue: 205 },
-    { key: 'pink', label: '粉色', hue: 335 },
-    { key: 'purple', label: '紫色', hue: 268 },
-    { key: 'gray', label: '灰色', hue: 220 }
+    { key: 'yellow', label: t('黄色'), hue: 48 },
+    { key: 'green', label: t('绿色'), hue: 96 },
+    { key: 'blue', label: t('蓝色'), hue: 205 },
+    { key: 'pink', label: t('粉色'), hue: 335 },
+    { key: 'purple', label: t('紫色'), hue: 268 },
+    { key: 'gray', label: t('灰色'), hue: 220 }
 ];
 
 const SAVE_DELAY = 400;
@@ -70,12 +70,12 @@ function showHint(text, isError) {
 }
 
 function reasonText(reason) {
-    if (reason === 'readonly') return '条目在废纸篓中，无法保存';
-    if (reason === 'locked') return '条目正文已加密，需在主窗口解锁后保存';
-    if (reason === 'no-window') return '主窗口未就绪，内容暂存在便利贴里';
-    if (reason === 'timeout') return '写入超时，内容暂存在便利贴里';
-    if (reason === 'disabled') return '桌面便利贴已关闭';
-    return '保存失败';
+    if (reason === 'readonly') return t('条目在废纸篓中，无法保存');
+    if (reason === 'locked') return t('条目正文已加密，需在主窗口解锁后保存');
+    if (reason === 'no-window') return t('主窗口未就绪，内容暂存在便利贴里');
+    if (reason === 'timeout') return t('写入超时，内容暂存在便利贴里');
+    if (reason === 'disabled') return t('桌面便利贴已关闭');
+    return t('保存失败');
 }
 
 function clearSaveTimer() {
@@ -123,7 +123,7 @@ function renderPreview() {
 function setEditButtonState(isEditing) {
     const icon = editBtn.querySelector('.icon');
     if (icon) setLucideIcon(icon, isEditing ? 'check' : 'pencil');
-    editBtn.title = isEditing ? '完成' : '编辑';
+    editBtn.title = isEditing ? t('完成') : t('编辑');
 }
 
 function setEditing(next, { save = true } = {}) {
@@ -177,7 +177,7 @@ function applyReadonly() {
     if (!readonly) return;
 
     setEditing(false, { save: false });
-    showHint('该内容为只读：条目在废纸篓中，或正文已加密需先在主窗口解锁', true);
+    showHint(t('该内容为只读：条目在废纸篓中，或正文已加密需先在主窗口解锁'), true);
 }
 
 function applySnapshot(snapshot) {
@@ -223,7 +223,7 @@ if (result.reason === 'missing') {
             renderPreview();
             applyDoneState();
             applyReadonly();
-            showHint('原条目已不存在，内容留在便利贴上', true);
+            showHint(t('原条目已不存在，内容留在便利贴上'), true);
             return true;
         }
 
@@ -307,7 +307,7 @@ document.addEventListener('contextmenu', (e) => {
     if (nativeMenuBridge.isMac) {
         setContextMenuOpen(false);
         nativeMenuBridge.popup([
-            { action: 'close', icon: 'trash-2', label: '关闭并移除' }
+            { action: 'close', icon: 'trash-2', label: t('关闭并移除') }
         ]).then((action) => {
             if (action === 'close') requestClose();
         });
@@ -344,12 +344,12 @@ async function requestClose() {
             choice = await ipcRenderer.invoke('dialog:message', {
                 type: 'question',
                 icon: 'circle-help',
-                title: '桌面便利贴',
-                message: '关闭并移除这张便利贴？',
-                detail: '这张便利贴没有关联任何笔记或待办，纸上的内容只属于它自己，移除后无法恢复。',
+                title: t('桌面便利贴'),
+                message: t('关闭并移除这张便利贴？'),
+                detail: t('这张便利贴没有关联任何笔记或待办，纸上的内容只属于它自己，移除后无法恢复。'),
                 buttons: [
-                    { id: 'cancel', label: '取消', cancel: true },
-                    { id: 'remove', label: '移除', variant: 'danger' }
+                    { id: 'cancel', label: t('取消'), cancel: true },
+                    { id: 'remove', label: t('移除'), variant: 'danger' }
                 ]
             });
         } catch (err) {
@@ -382,7 +382,7 @@ doneEl.addEventListener('change', async () => {
     if (!result || !result.ok) {
         doneEl.checked = savedDone;
         applyDoneState();
-        showHint(result && result.reason === 'readonly' ? '条目在废纸篓中，无法更改完成状态' : '更改完成状态失败', true);
+        showHint(result && result.reason === 'readonly' ? t('条目在废纸篓中，无法更改完成状态') : t('更改完成状态失败'), true);
         return;
     }
 
@@ -444,7 +444,7 @@ ipcRenderer.on('sticky:item', (event, payload) => {
         readonly = false;
         applyDoneState();
         applyReadonly();
-        showHint('原条目已不存在，内容留在便利贴上', true);
+        showHint(t('原条目已不存在，内容留在便利贴上'), true);
         return;
     }
 
@@ -468,8 +468,10 @@ ipcRenderer.on('sticky:item', (event, payload) => {
 async function boot() {
     window.applyWindowAppearance(window.readWindowAppearanceFromArgs());
 
+    if (previewEl) previewEl.dataset.emptyText = t('暂无内容');
+
     if (!STICKY_ID) {
-        showHint('便利贴标识缺失，无法载入内容', true);
+        showHint(t('便利贴标识缺失，无法载入内容'), true);
         return;
     }
 
@@ -481,7 +483,7 @@ async function boot() {
     }
 
     if (!result || !result.ok) {
-        showHint('便利贴记录已不存在', true);
+        showHint(t('便利贴记录已不存在'), true);
         ready = true;
         return;
     }
@@ -489,9 +491,9 @@ async function boot() {
     applySnapshot(result.sticky);
     ready = true;
 
-    if (result.reason === 'missing') showHint('原条目已不存在，内容留在便利贴上', true);
+    if (result.reason === 'missing') showHint(t('原条目已不存在，内容留在便利贴上'), true);
     else if (result.reason === 'no-window' || result.reason === 'timeout') {
-        showHint('主窗口未就绪，内容暂存在便利贴里', true);
+        showHint(t('主窗口未就绪，内容暂存在便利贴里'), true);
     }
 }
 

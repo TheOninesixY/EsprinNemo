@@ -6,6 +6,8 @@
     <meta name="theme-color" content="#0d1117">
     <title>EsprinNemo</title>
 
+    <script src="../i18n/i18n_core.js"></script>
+    <script src="../i18n/en_us.js"></script>
     <script src="./window_appearance.js"></script>
     <script src="./boot.js"></script>
     <link rel="stylesheet" href="./styles/tokens.css">
@@ -41,17 +43,17 @@
         <header class="settings-window-bar" id="settings-window-bar">
             <div class="app-corner settings-window-corner" aria-hidden="true"></div>
             <div class="settings-window-title">
-                <span>设置</span>
+                <span data-i18n="设置">设置</span>
             </div>
             <div class="settings-window-drag" aria-hidden="true"></div>
             <div class="window-controls">
-                <button class="win-btn" id="settings-win-min" title="最小化">
+                <button class="win-btn" id="settings-win-min" title="最小化" data-i18n-title="最小化">
                     <span class="icon xs" data-lucide="minus" aria-hidden="true"></span>
                 </button>
-                <button class="win-btn" id="settings-win-max" title="最大化">
+                <button class="win-btn" id="settings-win-max" title="最大化" data-i18n-title="最大化">
                     <span class="icon xs" data-lucide="square" aria-hidden="true"></span>
                 </button>
-                <button class="win-btn close" id="settings-win-close" title="关闭">
+                <button class="win-btn close" id="settings-win-close" title="关闭" data-i18n-title="关闭">
                     <span class="icon xs" data-lucide="x" aria-hidden="true"></span>
                 </button>
             </div>
@@ -70,33 +72,33 @@
                 </div>
 
                 <div class="titlebar-actions">
-                    <button class="btn-action-icon" id="btn-ai-assistant" title="AI 助手">
+                    <button class="btn-action-icon" id="btn-ai-assistant" title="AI 助手" data-i18n-title="AI 助手">
                         <span class="icon sm" data-lucide="message-circle" aria-hidden="true"></span>
                     </button>
 
-                    <button class="btn-action-icon" id="btn-scratchpad" title="小本本">
+                    <button class="btn-action-icon" id="btn-scratchpad" title="小本本" data-i18n-title="小本本">
                         <span class="icon sm" data-lucide="sticky-note" aria-hidden="true"></span>
                     </button>
 
-                    <button class="btn-action-icon" id="btn-sticky-notes" title="桌面便利贴">
+                    <button class="btn-action-icon" id="btn-sticky-notes" title="桌面便利贴" data-i18n-title="桌面便利贴">
                         <span class="icon sm" data-lucide="pin" aria-hidden="true"></span>
                     </button>
-                    <button class="btn-action-icon" id="btn-theme-toggle" title="切换主题">
+                    <button class="btn-action-icon" id="btn-theme-toggle" title="切换主题" data-i18n-title="切换主题">
                         <span class="icon sm" id="theme-icon" data-lucide="monitor" aria-hidden="true"></span>
                     </button>
-                    <button class="btn-action-icon" id="btn-fullscreen" title="全屏">
+                    <button class="btn-action-icon" id="btn-fullscreen" title="全屏" data-i18n-title="全屏">
                         <span class="icon sm" data-lucide="maximize" aria-hidden="true"></span>
                     </button>
                 </div>
 
                 <div class="window-controls">
-                    <button class="win-btn" id="win-min" title="最小化">
+                    <button class="win-btn" id="win-min" title="最小化" data-i18n-title="最小化">
                         <span class="icon xs" data-lucide="minus" aria-hidden="true"></span>
                     </button>
-                    <button class="win-btn" id="win-max" title="最大化">
+                    <button class="win-btn" id="win-max" title="最大化" data-i18n-title="最大化">
                         <span class="icon xs" data-lucide="square" aria-hidden="true"></span>
                     </button>
-                    <button class="win-btn close" id="win-close" title="关闭">
+                    <button class="win-btn close" id="win-close" title="关闭" data-i18n-title="关闭">
                         <span class="icon xs" data-lucide="x" aria-hidden="true"></span>
                     </button>
                 </div>
@@ -105,46 +107,46 @@
             <aside class="sidebar" id="app-sidebar">
 
 <div class="nav-section nav-section-main">
-                    <div class="nav-item active" data-filter="all" title="全部笔记">
+                    <div class="nav-item active" data-filter="all" title="全部笔记" data-i18n-title="全部笔记">
                         <div class="nav-item-left">
                             <span class="nav-icon">
                                 <span class="icon sm" data-lucide="file-text" aria-hidden="true"></span>
                             </span>
-                            <span class="nav-text">笔记</span>
+                            <span class="nav-text" data-i18n="笔记">笔记</span>
                         </div>
                         <span class="nav-badge" id="count-all">0</span>
                     </div>
-                    <div class="nav-item" data-filter="todos" title="全部待办">
+                    <div class="nav-item" data-filter="todos" title="全部待办" data-i18n-title="全部待办">
                         <div class="nav-item-left">
                             <span class="nav-icon">
                                 <span class="icon sm" data-lucide="square-check" aria-hidden="true"></span>
                             </span>
-                            <span class="nav-text">待办</span>
+                            <span class="nav-text" data-i18n="待办">待办</span>
                         </div>
                         <span class="nav-badge" id="count-todos">0</span>
                     </div>
-                    <div class="nav-item" data-filter="trash" title="废纸篓（笔记与待办共用）">
+                    <div class="nav-item" data-filter="trash" title="废纸篓（笔记与待办共用）" data-i18n-title="废纸篓（笔记与待办共用）">
                         <div class="nav-item-left">
                             <span class="nav-icon">
                                 <span class="icon sm" data-lucide="trash-2" aria-hidden="true"></span>
                             </span>
-                            <span class="nav-text">废纸篓</span>
+                            <span class="nav-text" data-i18n="废纸篓">废纸篓</span>
                         </div>
                         <span class="nav-badge" id="count-trash">0</span>
                     </div>
                 </div>
 
 <div class="sidebar-bottom">
-                    <span id="sidebar-stat" class="nav-text">共 0 篇笔记</span>
+                    <span id="sidebar-stat" class="nav-text" data-i18n="共 0 篇笔记">共 0 篇笔记</span>
 
-                    <button class="btn-sidebar-bottom btn-sidebar-settings" id="btn-open-settings" title="设置">
+                    <button class="btn-sidebar-bottom btn-sidebar-settings" id="btn-open-settings" title="设置" data-i18n-title="设置">
                         <span class="icon" data-lucide="settings" aria-hidden="true"></span>
                     </button>
                 </div>
             </aside>
 
             <aside class="settings-sidebar" id="settings-sidebar">
-                <nav class="settings-nav" id="settings-nav" aria-label="设置分类"></nav>
+                <nav class="settings-nav" id="settings-nav" aria-label="设置分类" data-i18n-aria-label="设置分类"></nav>
             </aside>
 
             <!-- 内容区：笔记列表 + 编辑器，是浮在 ChromeBar 上的一整块卡片 -->
@@ -155,13 +157,13 @@
                     <div class="notes-panel-search-row">
                         <div class="search-box">
                             <span class="icon sm" style="color: var(--text-muted);" data-lucide="search" aria-hidden="true"></span>
-                            <input type="text" id="input-search" placeholder="搜索笔记... (Ctrl+K)" spellcheck="false">
+                            <input type="text" id="input-search" placeholder="搜索笔记... (Ctrl+K)" data-i18n-placeholder="搜索笔记... (Ctrl+K)" spellcheck="false">
                             <span class="icon xs btn-clear hidden" id="btn-search-clear" data-lucide="x" aria-hidden="true"></span>
                         </div>
-                        <button class="btn-action-icon search-new" id="btn-new-item" title="新建笔记 (Ctrl+N)">
+                        <button class="btn-action-icon search-new" id="btn-new-item" title="新建笔记 (Ctrl+N)" data-i18n-title="新建笔记 (Ctrl+N)">
                             <span class="icon sm" data-lucide="plus" aria-hidden="true"></span>
                         </button>
-                        <button class="btn-action-icon hidden" id="btn-empty-trash" title="彻底清空废纸篓">
+                        <button class="btn-action-icon hidden" id="btn-empty-trash" title="彻底清空废纸篓" data-i18n-title="彻底清空废纸篓">
                             <span class="icon sm" data-lucide="trash" aria-hidden="true"></span>
                         </button>
                     </div>
@@ -170,26 +172,26 @@
                         <div class="filter-drawer-body">
                             <div class="filter-section">
                                 <div class="filter-section-title">
-                                    <span>文件夹</span>
-                                    <button class="filter-add-folder" id="btn-add-folder" title="新建文件夹">
+                                    <span data-i18n="文件夹">文件夹</span>
+                                    <button class="filter-add-folder" id="btn-add-folder" title="新建文件夹" data-i18n-title="新建文件夹">
                                         <span class="icon xs" data-lucide="plus" aria-hidden="true"></span>
                                     </button>
                                 </div>
                                 <div class="filter-chips" id="filter-folder-chips"></div>
                             </div>
                             <div class="filter-section">
-                                <div class="filter-section-title">标签</div>
+                                <div class="filter-section-title" data-i18n="标签">标签</div>
                                 <div class="filter-chips" id="filter-tag-chips"></div>
                             </div>
                         </div>
                     </div>
 
                     <div class="notes-panel-info">
-                        <span id="panel-category-title">全部内容</span>
+                        <span id="panel-category-title" data-i18n="全部内容">全部内容</span>
                         <select id="select-sort">
-                            <option value="updated-desc">修改时间 ↓</option>
-                            <option value="created-desc">创建时间 ↓</option>
-                            <option value="title-asc">标题 A-Z</option>
+                            <option value="updated-desc" data-i18n="修改时间 ↓">修改时间 ↓</option>
+                            <option value="created-desc" data-i18n="创建时间 ↓">创建时间 ↓</option>
+                            <option value="title-asc" data-i18n="标题 A-Z">标题 A-Z</option>
                         </select>
                     </div>
                 </div>
@@ -203,7 +205,7 @@
 
                     <div class="empty-drag-surface" aria-hidden="true"></div>
                     <span class="icon" data-lucide="file-pen-line" aria-hidden="true"></span>
-                    <p>选择一篇笔记或一项待办</p>
+                    <p data-i18n="选择一篇笔记或一项待办">选择一篇笔记或一项待办</p>
                 </div>
 
 <div class="editor-topbar hidden" id="editor-topbar">
@@ -211,58 +213,58 @@
                     <div class="editor-meta">
                         <select class="select-folder" id="editor-folder-select"></select>
                         <div class="note-tags-container" id="editor-tags-container"></div>
-                        <button class="btn-action-icon" id="btn-add-tag" title="添加标签">
+                        <button class="btn-action-icon" id="btn-add-tag" title="添加标签" data-i18n-title="添加标签">
                             <span class="icon sm" data-lucide="tag" aria-hidden="true"></span>
                         </button>
                     </div>
 
                     <div class="editor-toolbar hidden" id="editor-toolbar">
-                        <select class="fmt-select" id="fmt-heading-menu" title="段落格式">
-                            <option value="" selected data-placeholder>标题</option>
-                            <option value="h1">标题 1</option>
-                            <option value="h2">标题 2</option>
-                            <option value="h3">标题 3</option>
-                            <option value="h4">标题 4</option>
-                            <option value="h5">标题 5</option>
-                            <option value="h6">标题 6</option>
+                        <select class="fmt-select" id="fmt-heading-menu" title="段落格式" data-i18n-title="段落格式">
+                            <option value="" selected data-placeholder data-i18n="标题">标题</option>
+                            <option value="h1" data-i18n="标题 1">标题 1</option>
+                            <option value="h2" data-i18n="标题 2">标题 2</option>
+                            <option value="h3" data-i18n="标题 3">标题 3</option>
+                            <option value="h4" data-i18n="标题 4">标题 4</option>
+                            <option value="h5" data-i18n="标题 5">标题 5</option>
+                            <option value="h6" data-i18n="标题 6">标题 6</option>
                         </select>
                         <div class="fmt-divider"></div>
-                        <button class="fmt-btn" data-fmt="bold" title="加粗"><span class="icon sm" data-lucide="bold" aria-hidden="true"></span></button>
-                        <button class="fmt-btn" data-fmt="italic" title="斜体"><span class="icon sm" data-lucide="italic" aria-hidden="true"></span></button>
-                        <button class="fmt-btn" data-fmt="strike" title="删除线"><span class="icon sm" data-lucide="strikethrough" aria-hidden="true"></span></button>
-                        <button class="fmt-btn" data-fmt="inline-code" title="行内代码"><span class="icon sm" data-lucide="code" aria-hidden="true"></span></button>
-                        <button class="fmt-btn" data-fmt="link" title="链接"><span class="icon sm" data-lucide="link" aria-hidden="true"></span></button>
+                        <button class="fmt-btn" data-fmt="bold" title="加粗" data-i18n-title="加粗"><span class="icon sm" data-lucide="bold" aria-hidden="true"></span></button>
+                        <button class="fmt-btn" data-fmt="italic" title="斜体" data-i18n-title="斜体"><span class="icon sm" data-lucide="italic" aria-hidden="true"></span></button>
+                        <button class="fmt-btn" data-fmt="strike" title="删除线" data-i18n-title="删除线"><span class="icon sm" data-lucide="strikethrough" aria-hidden="true"></span></button>
+                        <button class="fmt-btn" data-fmt="inline-code" title="行内代码" data-i18n-title="行内代码"><span class="icon sm" data-lucide="code" aria-hidden="true"></span></button>
+                        <button class="fmt-btn" data-fmt="link" title="链接" data-i18n-title="链接"><span class="icon sm" data-lucide="link" aria-hidden="true"></span></button>
                         <div class="fmt-divider"></div>
-                        <button class="fmt-btn" data-fmt="ul" title="无序列表"><span class="icon sm" data-lucide="list" aria-hidden="true"></span></button>
-                        <button class="fmt-btn" data-fmt="ol" title="有序列表"><span class="icon sm" data-lucide="list-ordered" aria-hidden="true"></span></button>
-                        <button class="fmt-btn" data-fmt="task" title="待办清单"><span class="icon sm" data-lucide="square-check" aria-hidden="true"></span></button>
-                        <button class="fmt-btn" data-fmt="quote" title="引用"><span class="icon sm" data-lucide="text-quote" aria-hidden="true"></span></button>
+                        <button class="fmt-btn" data-fmt="ul" title="无序列表" data-i18n-title="无序列表"><span class="icon sm" data-lucide="list" aria-hidden="true"></span></button>
+                        <button class="fmt-btn" data-fmt="ol" title="有序列表" data-i18n-title="有序列表"><span class="icon sm" data-lucide="list-ordered" aria-hidden="true"></span></button>
+                        <button class="fmt-btn" data-fmt="task" title="待办清单" data-i18n-title="待办清单"><span class="icon sm" data-lucide="square-check" aria-hidden="true"></span></button>
+                        <button class="fmt-btn" data-fmt="quote" title="引用" data-i18n-title="引用"><span class="icon sm" data-lucide="text-quote" aria-hidden="true"></span></button>
                         <div class="fmt-divider"></div>
-                        <select class="fmt-select" id="fmt-insert-menu" title="插入">
-                            <option value="" selected data-placeholder>插入</option>
-                            <option value="code">代码块</option>
-                            <option value="table">表格</option>
-                            <option value="hr">分割线</option>
-                            <option value="asset">图片或文件</option>
+                        <select class="fmt-select" id="fmt-insert-menu" title="插入" data-i18n-title="插入">
+                            <option value="" selected data-placeholder data-i18n="插入">插入</option>
+                            <option value="code" data-i18n="代码块">代码块</option>
+                            <option value="table" data-i18n="表格">表格</option>
+                            <option value="hr" data-i18n="分割线">分割线</option>
+                            <option value="asset" data-i18n="图片或文件">图片或文件</option>
                         </select>
-                        <button class="fmt-btn" id="btn-file-manager" title="文件管理器"><span class="icon sm" data-lucide="folder-open" aria-hidden="true"></span></button>
+                        <button class="fmt-btn" id="btn-file-manager" title="文件管理器" data-i18n-title="文件管理器"><span class="icon sm" data-lucide="folder-open" aria-hidden="true"></span></button>
                     </div>
 
 <div class="editor-actions">
 
                         <div class="editor-view-modes">
-                            <button class="view-btn active" id="btn-mode-edit" title="编辑" aria-label="编辑">
+                            <button class="view-btn active" id="btn-mode-edit" title="编辑" data-i18n-title="编辑" aria-label="编辑" data-i18n-aria-label="编辑">
                                 <span class="icon sm" data-lucide="pencil" aria-hidden="true"></span>
                             </button>
-                            <button class="view-btn" id="btn-mode-split" title="分屏" aria-label="分屏">
+                            <button class="view-btn" id="btn-mode-split" title="分屏" data-i18n-title="分屏" aria-label="分屏" data-i18n-aria-label="分屏">
                                 <span class="icon sm" data-lucide="columns-2" aria-hidden="true"></span>
                             </button>
-                            <button class="view-btn" id="btn-mode-preview" title="预览" aria-label="预览">
+                            <button class="view-btn" id="btn-mode-preview" title="预览" data-i18n-title="预览" aria-label="预览" data-i18n-aria-label="预览">
                                 <span class="icon sm" data-lucide="eye" aria-hidden="true"></span>
                             </button>
                         </div>
 
-                        <button class="btn-action-icon hidden" id="btn-todo-done" title="标记为已完成">
+                        <button class="btn-action-icon hidden" id="btn-todo-done" title="标记为已完成" data-i18n-title="标记为已完成">
                             <span class="icon sm" data-lucide="circle" aria-hidden="true"></span>
                         </button>
                     </div>
@@ -272,12 +274,12 @@
                 <div class="editor-main">
 
                 <div class="editor-title-area hidden">
-                    <input type="text" class="editor-title-input" id="input-note-title" placeholder="无标题笔记...">
+                    <input type="text" class="editor-title-input" id="input-note-title" placeholder="无标题笔记..." data-i18n-placeholder="无标题笔记...">
                 </div>
 
 <div class="editor-content-area hidden">
                     <div class="editor-pane" id="editor-pane">
-                        <textarea class="editor-textarea" id="textarea-note-content" placeholder="输入 Markdown 内容..." spellcheck="false"></textarea>
+                        <textarea class="editor-textarea" id="textarea-note-content" placeholder="输入 Markdown 内容..." data-i18n-placeholder="输入 Markdown 内容..." spellcheck="false"></textarea>
                     </div>
                     <div class="preview-pane hidden" id="preview-pane">
                         <div class="markdown-body" id="preview-content"></div>
@@ -285,9 +287,9 @@
 
 <div class="secret-lock-overlay hidden" id="secret-lock-overlay">
                         <span class="icon secret-lock-icon" data-lucide="lock" aria-hidden="true"></span>
-                        <div class="secret-lock-title" id="secret-lock-title">该文档的正文已加密</div>
-                        <div class="secret-lock-desc">正文以 AES-256-GCM 加密保存，输入密码后可在本次运行中查看与编辑。</div>
-                        <button class="settings-btn primary" id="btn-secret-unlock">输入密码</button>
+                        <div class="secret-lock-title" id="secret-lock-title" data-i18n="该文档的正文已加密">该文档的正文已加密</div>
+                        <div class="secret-lock-desc" data-i18n="正文以 AES-256-GCM 加密保存，输入密码后可在本次运行中查看与编辑。">正文以 AES-256-GCM 加密保存，输入密码后可在本次运行中查看与编辑。</div>
+                        <button class="settings-btn primary" id="btn-secret-unlock" data-i18n="输入密码">输入密码</button>
                     </div>
                 </div>
                 </div>
@@ -295,20 +297,20 @@
 <aside class="fm-panel hidden fm-collapsed" id="fm-panel">
                 <div class="fm-panel-header">
                     <span class="icon sm" data-lucide="folder-open" aria-hidden="true"></span>
-                    <span class="fm-panel-title">文件管理</span>
-                    <span class="fm-file-count" id="fm-file-count">0 个文件</span>
+                    <span class="fm-panel-title" data-i18n="文件管理">文件管理</span>
+                    <span class="fm-file-count" id="fm-file-count" data-i18n="0 个文件">0 个文件</span>
                     <div class="fm-panel-spacer"></div>
-                    <button class="btn-action-icon" id="btn-fm-explorer" title="在资源管理器中打开">
+                    <button class="btn-action-icon" id="btn-fm-explorer" title="在资源管理器中打开" data-i18n-title="在资源管理器中打开">
                         <span class="icon sm" data-lucide="external-link" aria-hidden="true"></span>
                     </button>
-                    <button class="btn-action-icon" id="btn-fm-close" title="关闭">
+                    <button class="btn-action-icon" id="btn-fm-close" title="关闭" data-i18n-title="关闭">
                         <span class="icon sm" data-lucide="x" aria-hidden="true"></span>
                     </button>
                 </div>
                 <div class="fm-file-list-wrap">
                     <div class="fm-empty" id="fm-empty">
                         <span class="icon" data-lucide="files" aria-hidden="true"></span>
-                        <p>暂无附件</p>
+                        <p data-i18n="暂无附件">暂无附件</p>
                     </div>
                     <div class="fm-file-list" id="fm-file-list"></div>
                 </div>
@@ -316,12 +318,12 @@
             </div>
                 <footer class="editor-footer hidden">
                     <div class="editor-footer-left">
-                        <span id="save-status">就绪</span>
-                        <span id="stat-last-edit">修改于 刚刚</span>
+                        <span id="save-status" data-i18n="就绪">就绪</span>
+                        <span id="stat-last-edit" data-i18n="修改于 刚刚">修改于 刚刚</span>
                     </div>
                     <div class="editor-footer-right">
-                        <span id="stat-char-count">字符: 0</span>
-                        <span id="stat-word-count">字数: 0</span>
+                        <span id="stat-char-count" data-i18n="字符: 0">字符: 0</span>
+                        <span id="stat-word-count" data-i18n="字数: 0">字数: 0</span>
                     </div>
                 </footer>
 
@@ -331,11 +333,11 @@
                 <div class="settings-content">
 <div class="settings-panel hidden" data-settings-panel="editor">
                         <div class="settings-section">
-                            <div class="settings-section-title">编辑器与文本</div>
+                            <div class="settings-section-title" data-i18n="编辑器与文本">编辑器与文本</div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">错词红波浪线检查</span>
-                                    <span class="settings-row-desc">在笔记标题与正文中为拼写错误绘制红色波浪下划线</span>
+                                    <span class="settings-row-label" data-i18n="错词红波浪线检查">错词红波浪线检查</span>
+                                    <span class="settings-row-desc" data-i18n="在笔记标题与正文中为拼写错误绘制红色波浪下划线">在笔记标题与正文中为拼写错误绘制红色波浪下划线</span>
                                 </div>
                                 <label class="switch">
                                     <input type="checkbox" id="setting-spellcheck">
@@ -344,15 +346,30 @@
                             </div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">废纸篓自动清理</span>
-                                    <span class="settings-row-desc">按最后一次编辑时间计算，超过保留期限的废纸篓笔记与待办将被永久删除，此操作无法撤销</span>
+                                    <span class="settings-row-label" data-i18n="废纸篓自动清理">废纸篓自动清理</span>
+                                    <span class="settings-row-desc" data-i18n="按最后一次编辑时间计算，超过保留期限的废纸篓笔记与待办将被永久删除，此操作无法撤销">按最后一次编辑时间计算，超过保留期限的废纸篓笔记与待办将被永久删除，此操作无法撤销</span>
                                 </div>
                                 <select class="settings-select" id="setting-trash-retention">
-                                    <option value="0">不自动清理</option>
-                                    <option value="10">保留 10 天</option>
-                                    <option value="30">保留 30 天</option>
-                                    <option value="60">保留 60 天</option>
-                                    <option value="365">保留 365 天</option>
+                                    <option value="0" data-i18n="不自动清理">不自动清理</option>
+                                    <option value="10" data-i18n="保留 10 天">保留 10 天</option>
+                                    <option value="30" data-i18n="保留 30 天">保留 30 天</option>
+                                    <option value="60" data-i18n="保留 60 天">保留 60 天</option>
+                                    <option value="365" data-i18n="保留 365 天">保留 365 天</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <div class="settings-section-title" data-i18n="语言">语言</div>
+                            <div class="settings-row">
+                                <div class="settings-row-info">
+                                    <span class="settings-row-label" data-i18n="界面语言">界面语言</span>
+                                    <span class="settings-row-desc" data-i18n="界面语言；跟随系统时，简体中文系统显示中文，其他系统显示英文。修改后立即生效">界面语言；跟随系统时，简体中文系统显示中文，其他系统显示英文。修改后立即生效</span>
+                                </div>
+                                <select class="settings-select" id="setting-language">
+                                    <option value="system" data-i18n="跟随系统">跟随系统</option>
+                                    <option value="zh" data-i18n="中文">中文</option>
+                                    <option value="en">English</option>
                                 </select>
                             </div>
                         </div>
@@ -361,89 +378,89 @@
 <div class="settings-panel hidden" data-settings-panel="appearance">
 
                         <div class="settings-section">
-                            <div class="settings-section-title">界面</div>
+                            <div class="settings-section-title" data-i18n="界面">界面</div>
 
 <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">缩放比例<span class="settings-value" id="ui-scale-value">100%</span>
+                                    <span class="settings-row-label"><span data-i18n="缩放比例">缩放比例</span><span class="settings-value" id="ui-scale-value">100%</span>
                                         <button type="button" class="settings-inline-toggle" id="btn-ui-scale-custom-toggle"
-                                                aria-expanded="false" aria-controls="ui-scale-custom-row" title="输入五档之外的比例">自定义</button>
+                                                aria-expanded="false" aria-controls="ui-scale-custom-row" title="输入五档之外的比例" data-i18n-title="输入五档之外的比例" data-i18n="自定义">自定义</button>
                                     </span>
-                                    <span class="settings-row-desc">按比例缩放主窗口界面（直接调整 Chromium 缩放），修改后立即生效；窗口最小尺寸按同一比例换算，弹窗与小本本按各自的固定尺寸排版，不随此项缩放</span>
+                                    <span class="settings-row-desc" data-i18n="按比例缩放主窗口界面（直接调整 Chromium 缩放），修改后立即生效；窗口最小尺寸按同一比例换算，弹窗与小本本按各自的固定尺寸排版，不随此项缩放">按比例缩放主窗口界面（直接调整 Chromium 缩放），修改后立即生效；窗口最小尺寸按同一比例换算，弹窗与小本本按各自的固定尺寸排版，不随此项缩放</span>
                                 </div>
                                 <div class="settings-slider" id="ui-scale-slider">
                                     <div class="slider-track">
                                         <div class="slider-fill" aria-hidden="true"></div>
                                         <div class="slider-thumb" aria-hidden="true"></div>
                                         <input type="range" class="slider-range" id="setting-ui-scale" min="0" max="4" step="1"
-                                               value="2" aria-label="缩放比例" aria-describedby="ui-scale-ticks">
+                                               value="2" aria-label="缩放比例" data-i18n-aria-label="缩放比例" aria-describedby="ui-scale-ticks">
                                     </div>
                                     <div class="slider-ticks" id="ui-scale-ticks">
-                                        <button type="button" class="slider-tick" data-value="0">小<span class="slider-tick-value">80%</span></button>
-                                        <button type="button" class="slider-tick" data-value="1">中<span class="slider-tick-value">90%</span></button>
-                                        <button type="button" class="slider-tick" data-value="2">默认<span class="slider-tick-value">100%</span></button>
-                                        <button type="button" class="slider-tick" data-value="3">大<span class="slider-tick-value">110%</span></button>
-                                        <button type="button" class="slider-tick" data-value="4">超大<span class="slider-tick-value">120%</span></button>
+                                        <button type="button" class="slider-tick" data-value="0"><span data-i18n="小">小</span><span class="slider-tick-value">80%</span></button>
+                                        <button type="button" class="slider-tick" data-value="1"><span data-i18n="中">中</span><span class="slider-tick-value">90%</span></button>
+                                        <button type="button" class="slider-tick" data-value="2"><span data-i18n="默认">默认</span><span class="slider-tick-value">100%</span></button>
+                                        <button type="button" class="slider-tick" data-value="3"><span data-i18n="大">大</span><span class="slider-tick-value">110%</span></button>
+                                        <button type="button" class="slider-tick" data-value="4"><span data-i18n="超大">超大</span><span class="slider-tick-value">120%</span></button>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="settings-row settings-row-sub hidden" id="ui-scale-custom-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">自定义比例</span>
-                                    <span class="settings-row-desc">填写 50 ~ 200 的整数百分比，回车或点「应用」生效；生效后弹窗确认是否保留，未确认则恢复为默认的 100%</span>
+                                    <span class="settings-row-label" data-i18n="自定义比例">自定义比例</span>
+                                    <span class="settings-row-desc" data-i18n="填写 50 ~ 200 的整数百分比，回车或点「应用」生效；生效后弹窗确认是否保留，未确认则恢复为默认的 100%">填写 50 ~ 200 的整数百分比，回车或点「应用」生效；生效后弹窗确认是否保留，未确认则恢复为默认的 100%</span>
                                 </div>
                                 <div class="settings-scale-custom">
                                     <input type="text" class="settings-number-input" id="ui-scale-custom" inputmode="numeric"
-                                           maxlength="3" placeholder="50 ~ 200" spellcheck="false" aria-label="自定义缩放比例（百分比）">
+                                           maxlength="3" placeholder="50 ~ 200" spellcheck="false" aria-label="自定义缩放比例（百分比）" data-i18n-aria-label="自定义缩放比例（百分比）">
                                     <span class="settings-number-suffix">%</span>
-                                    <button class="settings-btn primary" id="btn-ui-scale-custom">应用</button>
+                                    <button class="settings-btn primary" id="btn-ui-scale-custom" data-i18n="应用">应用</button>
                                 </div>
                             </div>
 
 <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">圆角尺度</span>
-                                    <span class="settings-row-desc">卡片、按钮、输入框、标签与开关的圆角大小</span>
+                                    <span class="settings-row-label" data-i18n="圆角尺度">圆角尺度</span>
+                                    <span class="settings-row-desc" data-i18n="卡片、按钮、输入框、标签与开关的圆角大小">卡片、按钮、输入框、标签与开关的圆角大小</span>
                                 </div>
                                 <div class="settings-slider" id="radius-slider">
                                     <div class="slider-track">
                                         <div class="slider-fill" aria-hidden="true"></div>
                                         <div class="slider-thumb" aria-hidden="true"></div>
                                         <input type="range" class="slider-range" id="setting-radius" min="0" max="3" step="1"
-                                               value="2" aria-label="圆角尺度" aria-describedby="radius-ticks">
+                                               value="2" aria-label="圆角尺度" data-i18n-aria-label="圆角尺度" aria-describedby="radius-ticks">
                                     </div>
                                     <div class="slider-ticks" id="radius-ticks">
-                                        <button type="button" class="slider-tick" data-value="square">纯方</button>
-                                        <button type="button" class="slider-tick" data-value="slight">微圆角</button>
-                                        <button type="button" class="slider-tick" data-value="default">默认</button>
-                                        <button type="button" class="slider-tick" data-value="large">大圆</button>
+                                        <button type="button" class="slider-tick" data-value="square" data-i18n="纯方">纯方</button>
+                                        <button type="button" class="slider-tick" data-value="slight" data-i18n="微圆角">微圆角</button>
+                                        <button type="button" class="slider-tick" data-value="default" data-i18n="默认">默认</button>
+                                        <button type="button" class="slider-tick" data-value="large" data-i18n="大圆">大圆</button>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
 <div class="settings-section">
-                            <div class="settings-section-title">主题</div>
+                            <div class="settings-section-title" data-i18n="主题">主题</div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">明暗模式</span>
-                                    <span class="settings-row-desc">浅色 / 深色，或跟随系统设置自动切换；标题栏的主题按钮与这里同步</span>
+                                    <span class="settings-row-label" data-i18n="明暗模式">明暗模式</span>
+                                    <span class="settings-row-desc" data-i18n="浅色 / 深色，或跟随系统设置自动切换；标题栏的主题按钮与这里同步">浅色 / 深色，或跟随系统设置自动切换；标题栏的主题按钮与这里同步</span>
                                 </div>
                                 <select class="settings-select" id="setting-theme-mode">
-                                    <option value="system">跟随系统</option>
-                                    <option value="light">浅色</option>
-                                    <option value="dark">深色</option>
+                                    <option value="system" data-i18n="跟随系统">跟随系统</option>
+                                    <option value="light" data-i18n="浅色">浅色</option>
+                                    <option value="dark" data-i18n="深色">深色</option>
                                 </select>
                             </div>
                         </div>
 
                         <div class="settings-section" id="setting-blur-row">
-                            <div class="settings-section-title">窗口</div>
+                            <div class="settings-section-title" data-i18n="窗口">窗口</div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">背景模糊</span>
-                                    <span class="settings-row-desc">macOS 上让标题栏使用系统材质透出桌面；关闭后窗口外框改为纯色表面。仅影响本机窗口材质，不改变主题</span>
+                                    <span class="settings-row-label" data-i18n="背景模糊">背景模糊</span>
+                                    <span class="settings-row-desc" data-i18n="macOS 上让标题栏使用系统材质透出桌面；关闭后窗口外框改为纯色表面。仅影响本机窗口材质，不改变主题">macOS 上让标题栏使用系统材质透出桌面；关闭后窗口外框改为纯色表面。仅影响本机窗口材质，不改变主题</span>
                                 </div>
                                 <label class="switch">
                                     <input type="checkbox" id="setting-blur-enabled">
@@ -453,418 +470,416 @@
                         </div>
 
 <div class="settings-section">
-                            <div class="settings-section-title">主题色</div>
+                            <div class="settings-section-title" data-i18n="主题色">主题色</div>
 
-                            <div class="settings-subsection-title">预设配色</div>
+                            <div class="settings-subsection-title" data-i18n="预设配色">预设配色</div>
                             <div class="accent-swatches" id="accent-swatches"></div>
 
-                            <div class="settings-subsection-title">自定义颜色</div>
+                            <div class="settings-subsection-title" data-i18n="自定义颜色">自定义颜色</div>
                             <div class="accent-custom">
-                                <input type="color" class="accent-color-input" id="accent-color-input" value="#58a6ff" title="打开系统取色器">
-                                <input type="text" class="accent-hex-input" id="accent-hex-input" spellcheck="false" maxlength="7" placeholder="#58A6FF" aria-label="十六进制颜色值">
-                                <button class="settings-btn primary" id="btn-accent-apply">应用</button>
-                                <span class="accent-custom-hint">支持 #RRGGBB、#RGB 或 system；留空则跟随主题</span>
+                                <input type="color" class="accent-color-input" id="accent-color-input" value="#58a6ff" title="打开系统取色器" data-i18n-title="打开系统取色器">
+                                <input type="text" class="accent-hex-input" id="accent-hex-input" spellcheck="false" maxlength="7" placeholder="#58A6FF" aria-label="十六进制颜色值" data-i18n-aria-label="十六进制颜色值">
+                                <button class="settings-btn primary" id="btn-accent-apply" data-i18n="应用">应用</button>
+                                <span class="accent-custom-hint" data-i18n="支持 #RRGGBB、#RGB 或 system；留空则跟随主题">支持 #RRGGBB、#RGB 或 system；留空则跟随主题</span>
                             </div>
 
                             <div class="accent-preview">
-                                <span class="accent-preview-label">预览</span>
+                                <span class="accent-preview-label" data-i18n="预览">预览</span>
                                 <div class="accent-preview-row">
-                                    <button class="accent-preview-btn" type="button" tabindex="-1">新建笔记</button>
-                                    <span class="accent-preview-chip"><span class="icon xs" data-lucide="file-text" aria-hidden="true"></span>已选中</span>
-                                    <span class="accent-preview-link">链接文字</span>
+                                    <button class="accent-preview-btn" type="button" tabindex="-1" data-i18n="新建笔记">新建笔记</button>
+                                    <span class="accent-preview-chip"><span class="icon xs" data-lucide="file-text" aria-hidden="true"></span><span data-i18n="已选中">已选中</span></span>
+                                    <span class="accent-preview-link" data-i18n="链接文字">链接文字</span>
                                 </div>
                             </div>
                         </div>
 
 <div class="settings-section">
-                            <div class="settings-section-title">字体</div>
-                            <div class="settings-row-desc" id="font-list-status">正在读取本机字体列表…</div>
+                            <div class="settings-section-title" data-i18n="字体">字体</div>
+                            <div class="settings-row-desc" id="font-list-status" data-i18n="正在读取本机字体列表…">正在读取本机字体列表…</div>
 
-                            <div class="settings-subsection-title">界面字体</div>
+                            <div class="settings-subsection-title" data-i18n="界面字体">界面字体</div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">西文字体</span>
-                                    <span class="settings-row-desc">界面中拉丁字母与数字使用的字体</span>
+                                    <span class="settings-row-label" data-i18n="西文字体">西文字体</span>
+                                    <span class="settings-row-desc" data-i18n="界面中拉丁字母与数字使用的字体">界面中拉丁字母与数字使用的字体</span>
                                 </div>
                                 <select class="settings-select" id="setting-font-ui-latin"></select>
                             </div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">CJK 字体</span>
-                                    <span class="settings-row-desc">界面中汉字、日文、韩文使用的字体</span>
+                                    <span class="settings-row-label" data-i18n="CJK 字体">CJK 字体</span>
+                                    <span class="settings-row-desc" data-i18n="界面中汉字、日文、韩文使用的字体">界面中汉字、日文、韩文使用的字体</span>
                                 </div>
                                 <select class="settings-select" id="setting-font-ui-cjk"></select>
                             </div>
 
-                            <div class="settings-subsection-title">文档字体</div>
+                            <div class="settings-subsection-title" data-i18n="文档字体">文档字体</div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">西文字体</span>
-                                    <span class="settings-row-desc">笔记正文与预览中拉丁字母与数字使用的字体</span>
+                                    <span class="settings-row-label" data-i18n="西文字体">西文字体</span>
+                                    <span class="settings-row-desc" data-i18n="笔记正文与预览中拉丁字母与数字使用的字体">笔记正文与预览中拉丁字母与数字使用的字体</span>
                                 </div>
                                 <select class="settings-select" id="setting-font-doc-latin"></select>
                             </div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">CJK 字体</span>
-                                    <span class="settings-row-desc">笔记正文与预览中汉字、日文、韩文使用的字体</span>
+                                    <span class="settings-row-label" data-i18n="CJK 字体">CJK 字体</span>
+                                    <span class="settings-row-desc" data-i18n="笔记正文与预览中汉字、日文、韩文使用的字体">笔记正文与预览中汉字、日文、韩文使用的字体</span>
                                 </div>
                                 <select class="settings-select" id="setting-font-doc-cjk"></select>
                             </div>
 
                             <div class="font-preview">
-                                <span class="font-preview-label">文档字体预览</span>
-                                <span id="font-preview-text">汉字与西文混排预览 Aa Bb Cc 0123 — The quick brown fox jumps over the lazy dog.</span>
+                                <span class="font-preview-label" data-i18n="文档字体预览">文档字体预览</span>
+                                <span id="font-preview-text" data-i18n="汉字与西文混排预览 Aa Bb Cc 0123 — The quick brown fox jumps over the lazy dog.">汉字与西文混排预览 Aa Bb Cc 0123 — The quick brown fox jumps over the lazy dog.</span>
                             </div>
                         </div>
                     </div>
 
 <div class="settings-panel hidden" data-settings-panel="ai">
                         <div class="settings-section">
-                            <div class="settings-section-title">总开关</div>
+                            <div class="settings-section-title" data-i18n="总开关">总开关</div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">启用 AI 助手</span>
-                                    <span class="settings-row-desc">关闭后隐藏标题栏入口与对话面板，并中止正在生成的回答；下方配置原样保留，重新开启即恢复</span>
+                                    <span class="settings-row-label" data-i18n="启用 AI 助手">启用 AI 助手</span>
+                                    <span class="settings-row-desc" data-i18n="关闭后隐藏标题栏入口与对话面板，并中止正在生成的回答；下方配置原样保留，重新开启即恢复">关闭后隐藏标题栏入口与对话面板，并中止正在生成的回答；下方配置原样保留，重新开启即恢复</span>
                                 </div>
                                 <label class="switch">
                                     <input type="checkbox" id="setting-ai-enabled">
                                     <span class="slider"></span>
                                 </label>
                             </div>
-                            <div class="settings-row-desc ai-status hidden" id="ai-disabled-hint">AI 助手已关闭：界面中不再显示任何 AI 入口。</div>
+                            <div class="settings-row-desc ai-status hidden" id="ai-disabled-hint" data-i18n="AI 助手已关闭：界面中不再显示任何 AI 入口。">AI 助手已关闭：界面中不再显示任何 AI 入口。</div>
                         </div>
 
                         <div class="settings-section ai-config-section">
-                            <div class="settings-section-title">接口配置</div>
+                            <div class="settings-section-title" data-i18n="接口配置">接口配置</div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">API 站点</span>
-                                    <span class="settings-row-desc">兼容 OpenAI 协议的服务地址，可填到版本号一级（如 https://api.openai.com/v1），也可直接填写完整的 /chat/completions 地址</span>
+                                    <span class="settings-row-label" data-i18n="API 站点">API 站点</span>
+                                    <span class="settings-row-desc" data-i18n="兼容 OpenAI 协议的服务地址，可填到版本号一级（如 https://api.openai.com/v1），也可直接填写完整的 /chat/completions 地址">兼容 OpenAI 协议的服务地址，可填到版本号一级（如 https://api.openai.com/v1），也可直接填写完整的 /chat/completions 地址</span>
                                 </div>
                                 <div class="ai-input-stack">
                                     <input type="text" class="settings-input mono" id="setting-ai-baseurl" spellcheck="false" placeholder="https://api.example.com/v1">
                                     <div class="ai-quick-fill">
-                                        <span class="ai-quick-fill-label">快捷填入</span>
+                                        <span class="ai-quick-fill-label" data-i18n="快捷填入">快捷填入</span>
                                         <button class="ai-quick-chip" data-url="https://api.deepseek.com" title="https://api.deepseek.com">DeepSeek</button>
-                                        <button class="ai-quick-chip" data-url="http://localhost:11434" title="http://localhost:11434（Ollama 本地服务，API Key 可留空）">Ollama</button>
+                                        <button class="ai-quick-chip" data-url="http://localhost:11434" title="http://localhost:11434（Ollama 本地服务，API Key 可留空）" data-i18n-title="http://localhost:11434（Ollama 本地服务，API Key 可留空）">Ollama</button>
                                     </div>
                                 </div>
                             </div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
                                     <span class="settings-row-label">API Key</span>
-                                    <span class="settings-row-desc">由系统密钥链加密保存（Windows 为 DPAPI，Linux 为系统密钥环；不可用时退回仅本机可读的文件），不写入数据目录，也不随 config.json 复制或分享；输入后回车即保存，本地服务（如 Ollama）可留空</span>
+                                    <span class="settings-row-desc" data-i18n="由系统密钥链加密保存（Windows 为 DPAPI，Linux 为系统密钥环；不可用时退回仅本机可读的文件），不写入数据目录，也不随 config.json 复制或分享；输入后回车即保存，本地服务（如 Ollama）可留空">由系统密钥链加密保存（Windows 为 DPAPI，Linux 为系统密钥环；不可用时退回仅本机可读的文件），不写入数据目录，也不随 config.json 复制或分享；输入后回车即保存，本地服务（如 Ollama）可留空</span>
                                 </div>
                                 <div class="ai-input-stack">
                                     <div class="ai-input-group">
                                         <input type="password" class="settings-input mono" id="setting-ai-apikey" spellcheck="false" placeholder="sk-…" autocomplete="off">
-                                        <button class="settings-btn icon-only" id="btn-ai-key-toggle" title="显示 / 隐藏输入的 API Key">
+                                        <button class="settings-btn icon-only" id="btn-ai-key-toggle" title="显示 / 隐藏输入的 API Key" data-i18n-title="显示 / 隐藏输入的 API Key">
                                             <span class="icon xs" data-lucide="eye" aria-hidden="true"></span>
                                         </button>
-                                        <button class="settings-btn hidden" id="btn-ai-key-clear" title="清除已保存的 API Key">清除</button>
+                                        <button class="settings-btn hidden" id="btn-ai-key-clear" title="清除已保存的 API Key" data-i18n-title="清除已保存的 API Key" data-i18n="清除">清除</button>
                                     </div>
-                                    <span class="ai-key-hint" id="ai-key-hint">尚未保存 API Key</span>
+                                    <span class="ai-key-hint" id="ai-key-hint" data-i18n="尚未保存 API Key">尚未保存 API Key</span>
                                 </div>
                             </div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">模型</span>
-                                    <span class="settings-row-desc">填写模型名称，也可从站点拉取可用模型列表</span>
+                                    <span class="settings-row-label" data-i18n="模型">模型</span>
+                                    <span class="settings-row-desc" data-i18n="填写模型名称，也可从站点拉取可用模型列表">填写模型名称，也可从站点拉取可用模型列表</span>
                                 </div>
                                 <div class="ai-input-group">
                                     <input type="text" class="settings-input mono" id="setting-ai-model" spellcheck="false" placeholder="gpt-4o-mini" list="ai-model-list">
                                     <datalist id="ai-model-list"></datalist>
-                                    <button class="settings-btn" id="btn-ai-models">获取列表</button>
+                                    <button class="settings-btn" id="btn-ai-models" data-i18n="获取列表">获取列表</button>
                                 </div>
                             </div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">连接测试</span>
-                                    <span class="settings-row-desc">用当前配置发送一条最短的对话请求，验证站点、API Key 与模型均可用</span>
+                                    <span class="settings-row-label" data-i18n="连接测试">连接测试</span>
+                                    <span class="settings-row-desc" data-i18n="用当前配置发送一条最短的对话请求，验证站点、API Key 与模型均可用">用当前配置发送一条最短的对话请求，验证站点、API Key 与模型均可用</span>
                                 </div>
                                 <div class="settings-actions">
-                                    <button class="settings-btn primary" id="btn-ai-test">测试连接</button>
+                                    <button class="settings-btn primary" id="btn-ai-test" data-i18n="测试连接">测试连接</button>
                                 </div>
                             </div>
-                            <div class="settings-row-desc ai-status" id="ai-status">正在读取配置…</div>
+                            <div class="settings-row-desc ai-status" id="ai-status" data-i18n="正在读取配置…">正在读取配置…</div>
                         </div>
 
                         <div class="settings-section ai-config-section">
-                            <div class="settings-section-title">提问上下文</div>
+                            <div class="settings-section-title" data-i18n="提问上下文">提问上下文</div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">默认附带范围</span>
-                                    <span class="settings-row-desc">提问时默认附带哪些笔记；在对话面板顶部可临时切换</span>
+                                    <span class="settings-row-label" data-i18n="默认附带范围">默认附带范围</span>
+                                    <span class="settings-row-desc" data-i18n="提问时默认附带哪些笔记；在对话面板顶部可临时切换">提问时默认附带哪些笔记；在对话面板顶部可临时切换</span>
                                 </div>
                                 <select class="settings-select" id="setting-ai-scope">
-                                    <option value="current">仅当前笔记</option>
-                                    <option value="all">全部笔记</option>
-                                    <option value="none">不附带笔记</option>
+                                    <option value="current" data-i18n="仅当前笔记">仅当前笔记</option>
+                                    <option value="all" data-i18n="全部笔记">全部笔记</option>
+                                    <option value="none" data-i18n="不附带笔记">不附带笔记</option>
                                 </select>
                             </div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">单次最多附带笔记</span>
-                                    <span class="settings-row-desc">「全部笔记」范围内最多附带的篇数（按置顶与最近修改排序），取值 1 ~ 100</span>
+                                    <span class="settings-row-label" data-i18n="单次最多附带笔记">单次最多附带笔记</span>
+                                    <span class="settings-row-desc" data-i18n="「全部笔记」范围内最多附带的篇数（按置顶与最近修改排序），取值 1 ~ 100">「全部笔记」范围内最多附带的篇数（按置顶与最近修改排序），取值 1 ~ 100</span>
                                 </div>
                                 <input type="number" class="settings-input short" id="setting-ai-maxnotes" min="1" max="100" step="1">
                             </div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">系统提示词</span>
-                                    <span class="settings-row-desc">留空使用内置提示词；填写后用于约束 AI 的身份与回答风格</span>
+                                    <span class="settings-row-label" data-i18n="系统提示词">系统提示词</span>
+                                    <span class="settings-row-desc" data-i18n="留空使用内置提示词；填写后用于约束 AI 的身份与回答风格">留空使用内置提示词；填写后用于约束 AI 的身份与回答风格</span>
                                 </div>
-                                <textarea class="settings-input textarea" id="setting-ai-system" spellcheck="false" rows="3" placeholder="例如：作为笔记整理助手，回答按要点分条列出。"></textarea>
+                                <textarea class="settings-input textarea" id="setting-ai-system" spellcheck="false" rows="3" placeholder="例如：作为笔记整理助手，回答按要点分条列出。" data-i18n-placeholder="例如：作为笔记整理助手，回答按要点分条列出。"></textarea>
                             </div>
                         </div>
                     </div>
 
 <div class="settings-panel hidden" data-settings-panel="secret">
                         <div class="settings-section">
-                            <div class="settings-section-title">隐藏与加密的文档</div>
+                            <div class="settings-section-title" data-i18n="隐藏与加密的文档">隐藏与加密的文档</div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">秘密本</span>
-                                    <span class="settings-row-desc">在列表中右键一篇笔记或待办即可隐藏或设置密码。隐藏的条目不进入任何列表、搜索、统计、AI 提问范围与小本本，只能在这里找到；设置密码的条目正文以 AES-256-GCM 加密落盘，打开时需输入密码，标题、文件夹、标签与时间等元数据保持明文。密码不会被保存也无法找回，忘记后正文无法恢复</span>
+                                    <span class="settings-row-label" data-i18n="秘密本">秘密本</span>
+                                    <span class="settings-row-desc" data-i18n="在列表中右键一篇笔记或待办即可隐藏或设置密码。隐藏的条目不进入任何列表、搜索、统计、AI 提问范围与小本本，只能在这里找到；设置密码的条目正文以 AES-256-GCM 加密落盘，打开时需输入密码，标题、文件夹、标签与时间等元数据保持明文。密码不会被保存也无法找回，忘记后正文无法恢复">在列表中右键一篇笔记或待办即可隐藏或设置密码。隐藏的条目不进入任何列表、搜索、统计、AI 提问范围与小本本，只能在这里找到；设置密码的条目正文以 AES-256-GCM 加密落盘，打开时需输入密码，标题、文件夹、标签与时间等元数据保持明文。密码不会被保存也无法找回，忘记后正文无法恢复</span>
                                 </div>
                                 <div class="settings-actions">
-                                    <button class="settings-btn" id="btn-secret-refresh" title="重新扫描隐藏与加密状态">刷新</button>
+                                    <button class="settings-btn" id="btn-secret-refresh" title="重新扫描隐藏与加密状态" data-i18n-title="重新扫描隐藏与加密状态" data-i18n="刷新">刷新</button>
                                 </div>
                             </div>
                             <div class="secret-list" id="secret-list"></div>
-                            <div class="settings-row-desc sync-status" id="secret-status">正在读取隐藏与加密状态…</div>
+                            <div class="settings-row-desc sync-status" id="secret-status" data-i18n="正在读取隐藏与加密状态…">正在读取隐藏与加密状态…</div>
                         </div>
                     </div>
 
 <div class="settings-panel hidden" data-settings-panel="data">
                         <div class="settings-section">
-                            <div class="settings-section-title">数据与存储</div>
+                            <div class="settings-section-title" data-i18n="数据与存储">数据与存储</div>
                             <div class="settings-row" id="setting-data-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">数据存放位置</span>
-                                    <span class="settings-row-desc">笔记（notes/）与待办（todos/）均为自带头部元数据的 Markdown 文件，连同偏好配置（config.json）一并保存在该目录中</span>
+                                    <span class="settings-row-label" data-i18n="数据存放位置">数据存放位置</span>
+                                    <span class="settings-row-desc" data-i18n="笔记（notes/）与待办（todos/）均为自带头部元数据的 Markdown 文件，连同偏好配置（config.json）一并保存在该目录中">笔记（notes/）与待办（todos/）均为自带头部元数据的 Markdown 文件，连同偏好配置（config.json）一并保存在该目录中</span>
                                     <span class="settings-path">
-                                        <span id="setting-data-dir-text">读取中…</span>
-                                        <span class="settings-path-tag" id="setting-data-dir-tag">默认位置</span>
+                                        <span id="setting-data-dir-text" data-i18n="读取中…">读取中…</span>
+                                        <span class="settings-path-tag" id="setting-data-dir-tag" data-i18n="默认位置">默认位置</span>
                                     </span>
                                 </div>
                                 <div class="settings-actions">
-                                    <button class="settings-btn" id="btn-data-open" title="在文件管理器中打开数据目录">打开文件夹</button>
-                                    <button class="settings-btn" id="btn-data-reset" title="恢复为默认数据目录" disabled>恢复默认</button>
-                                    <button class="settings-btn primary" id="btn-data-change" title="选择新的数据存放位置">更改位置</button>
+                                    <button class="settings-btn" id="btn-data-open" title="在文件管理器中打开数据目录" data-i18n-title="在文件管理器中打开数据目录" data-i18n="打开文件夹">打开文件夹</button>
+                                    <button class="settings-btn" id="btn-data-reset" title="恢复为默认数据目录" data-i18n-title="恢复为默认数据目录" disabled data-i18n="恢复默认">恢复默认</button>
+                                    <button class="settings-btn primary" id="btn-data-change" title="选择新的数据存放位置" data-i18n-title="选择新的数据存放位置" data-i18n="更改位置">更改位置</button>
                                 </div>
                             </div>
-                            <div class="settings-row-desc" id="data-dir-status">
-                                更改位置时会询问是否迁移现有数据；切换即时生效，无需重启应用。
-                            </div>
+                            <div class="settings-row-desc" id="data-dir-status" data-i18n="更改位置时会询问是否迁移现有数据；切换即时生效，无需重启应用。">更改位置时会询问是否迁移现有数据；切换即时生效，无需重启应用。</div>
 
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">导入文件为笔记</span>
-                                    <span class="settings-row-desc">选择本地 .md / .markdown / .txt 文件导入为笔记，支持多选。带 EsprinData 注释的文件沿用其中的标题、文件夹与标签；普通 Markdown / 纯文本以文件名作为标题、整份文件作为正文。单次最多 100 个文件、单个不超过 5 MB</span>
+                                    <span class="settings-row-label" data-i18n="导入文件为笔记">导入文件为笔记</span>
+                                    <span class="settings-row-desc" data-i18n="选择本地 .md / .markdown / .txt 文件导入为笔记，支持多选。带 EsprinData 注释的文件沿用其中的标题、文件夹与标签；普通 Markdown / 纯文本以文件名作为标题、整份文件作为正文。单次最多 100 个文件、单个不超过 5 MB">选择本地 .md / .markdown / .txt 文件导入为笔记，支持多选。带 EsprinData 注释的文件沿用其中的标题、文件夹与标签；普通 Markdown / 纯文本以文件名作为标题、整份文件作为正文。单次最多 100 个文件、单个不超过 5 MB</span>
                                 </div>
                                 <div class="settings-actions">
-                                    <button class="settings-btn primary" id="btn-data-import" title="选择要导入的 Markdown 或文本文件">选择文件…</button>
+                                    <button class="settings-btn primary" id="btn-data-import" title="选择要导入的 Markdown 或文本文件" data-i18n-title="选择要导入的 Markdown 或文本文件" data-i18n="选择文件…">选择文件…</button>
                                 </div>
                             </div>
 
 <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">导入文件日志</span>
-                                    <span class="settings-row-desc">选择一份服务端日志（journal.log，一行一条 put / del 操作）并重放到本地数据目录：日志里写过的文件按内容还原，标记为删除的路径在本地同样删除，日志没提到的文件保持原样。导入不改变同步进度、不推送任何内容；若日志里含 config.json，本机偏好设置也会随之变成日志里的那一份</span>
+                                    <span class="settings-row-label" data-i18n="导入文件日志">导入文件日志</span>
+                                    <span class="settings-row-desc" data-i18n="选择一份服务端日志（journal.log，一行一条 put / del 操作）并重放到本地数据目录：日志里写过的文件按内容还原，标记为删除的路径在本地同样删除，日志没提到的文件保持原样。导入不改变同步进度、不推送任何内容；若日志里含 config.json，本机偏好设置也会随之变成日志里的那一份">选择一份服务端日志（journal.log，一行一条 put / del 操作）并重放到本地数据目录：日志里写过的文件按内容还原，标记为删除的路径在本地同样删除，日志没提到的文件保持原样。导入不改变同步进度、不推送任何内容；若日志里含 config.json，本机偏好设置也会随之变成日志里的那一份</span>
                                 </div>
                                 <div class="settings-actions">
-                                    <button class="settings-btn" id="btn-journal-import">选择日志…</button>
+                                    <button class="settings-btn" id="btn-journal-import" data-i18n="选择日志…">选择日志…</button>
                                 </div>
                             </div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">文件日志转为文件夹</span>
-                                    <span class="settings-row-desc">把日志的最终状态摊成一个目录树（notes/、todos/、ai_chats/… 与数据目录同构；被删除过的路径不会出现），用来看内容、留档，或直接把这棵目录树选成数据存放位置。导出只写你选中的那个文件夹，本地数据目录不受影响</span>
+                                    <span class="settings-row-label" data-i18n="文件日志转为文件夹">文件日志转为文件夹</span>
+                                    <span class="settings-row-desc" data-i18n="把日志的最终状态摊成一个目录树（notes/、todos/、ai_chats/… 与数据目录同构；被删除过的路径不会出现），用来看内容、留档，或直接把这棵目录树选成数据存放位置。导出只写你选中的那个文件夹，本地数据目录不受影响">把日志的最终状态摊成一个目录树（notes/、todos/、ai_chats/… 与数据目录同构；被删除过的路径不会出现），用来看内容、留档，或直接把这棵目录树选成数据存放位置。导出只写你选中的那个文件夹，本地数据目录不受影响</span>
                                 </div>
                                 <div class="settings-actions">
-                                    <button class="settings-btn" id="btn-journal-export">导出为文件夹…</button>
+                                    <button class="settings-btn" id="btn-journal-export" data-i18n="导出为文件夹…">导出为文件夹…</button>
                                 </div>
                             </div>
-                            <div class="settings-row-desc sync-status" id="journal-status">日志文件可以在服务端管理页的「数据与日志」里下载：登录后点「下载日志」。</div>
+                            <div class="settings-row-desc sync-status" id="journal-status" data-i18n="日志文件可以在服务端管理页的「数据与日志」里下载：登录后点「下载日志」。">日志文件可以在服务端管理页的「数据与日志」里下载：登录后点「下载日志」。</div>
                         </div>
 
                         <div class="settings-section">
-                            <div class="settings-section-title">自建同步</div>
+                            <div class="settings-section-title" data-i18n="自建同步">自建同步</div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">启用自建同步</span>
-                                    <span class="settings-row-desc">使用自建同步服务端（sync.py）在多台设备之间同步：同步按操作日志进行，删除同样记为一条操作并重放，因此不会出现删除后被其他设备恢复的情况；开启后每次启动应用都会同步一次（与下方「自动同步」的设置无关，启动时本机最可能落后）；关闭后仅收起下方配置，已填写的地址与令牌原样保留</span>
+                                    <span class="settings-row-label" data-i18n="启用自建同步">启用自建同步</span>
+                                    <span class="settings-row-desc" data-i18n="使用自建同步服务端（sync.py）在多台设备之间同步：同步按操作日志进行，删除同样记为一条操作并重放，因此不会出现删除后被其他设备恢复的情况；开启后每次启动应用都会同步一次（与下方「自动同步」的设置无关，启动时本机最可能落后）；关闭后仅收起下方配置，已填写的地址与令牌原样保留">使用自建同步服务端（sync.py）在多台设备之间同步：同步按操作日志进行，删除同样记为一条操作并重放，因此不会出现删除后被其他设备恢复的情况；开启后每次启动应用都会同步一次（与下方「自动同步」的设置无关，启动时本机最可能落后）；关闭后仅收起下方配置，已填写的地址与令牌原样保留</span>
                                 </div>
                                 <label class="switch">
                                     <input type="checkbox" id="setting-sync-enabled">
                                     <span class="slider"></span>
                                 </label>
                             </div>
-                            <div class="settings-row-desc sync-status hidden" id="sync-disabled-hint">自建同步已关闭：不会拉取也不会推送任何内容。</div>
+                            <div class="settings-row-desc sync-status hidden" id="sync-disabled-hint" data-i18n="自建同步已关闭：不会拉取也不会推送任何内容。">自建同步已关闭：不会拉取也不会推送任何内容。</div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">设备 ID</span>
-                                    <span class="settings-row-desc">本机自动生成的标识：每条同步操作都带着它，用来在服务端日志里分辨是哪个设备改的；在服务端管理页创建令牌时填进「绑定设备」，该令牌提交的改动就都记在这个设备名下。它由主进程生成一次后固定，保存在配置目录的 sync_state.json，与是否启用同步无关</span>
+                                    <span class="settings-row-label" data-i18n="设备 ID">设备 ID</span>
+                                    <span class="settings-row-desc" data-i18n="本机自动生成的标识：每条同步操作都带着它，用来在服务端日志里分辨是哪个设备改的；在服务端管理页创建令牌时填进「绑定设备」，该令牌提交的改动就都记在这个设备名下。它由主进程生成一次后固定，保存在配置目录的 sync_state.json，与是否启用同步无关">本机自动生成的标识：每条同步操作都带着它，用来在服务端日志里分辨是哪个设备改的；在服务端管理页创建令牌时填进「绑定设备」，该令牌提交的改动就都记在这个设备名下。它由主进程生成一次后固定，保存在配置目录的 sync_state.json，与是否启用同步无关</span>
                                 </div>
                                 <div class="sync-input-stack">
                                     <div class="sync-input-group">
-                                        <input type="text" class="settings-input mono sync-device-id" id="setting-sync-device-id" readonly spellcheck="false" placeholder="尚未生成">
-                                        <button class="settings-btn icon-only" id="btn-sync-device-id-copy" title="复制设备 ID">
+                                        <input type="text" class="settings-input mono sync-device-id" id="setting-sync-device-id" readonly spellcheck="false" placeholder="尚未生成" data-i18n-placeholder="尚未生成">
+                                        <button class="settings-btn icon-only" id="btn-sync-device-id-copy" title="复制设备 ID" data-i18n-title="复制设备 ID">
                                             <span class="icon xs" data-lucide="copy" aria-hidden="true"></span>
                                         </button>
                                     </div>
-                                    <span class="sync-hint" id="sync-device-id-hint">只读；复制后可在服务端绑定到访问令牌</span>
+                                    <span class="sync-hint" id="sync-device-id-hint" data-i18n="只读；复制后可在服务端绑定到访问令牌">只读；复制后可在服务端绑定到访问令牌</span>
                                 </div>
                             </div>
                         </div>
 
                         <div class="settings-section sync-config-section">
-                            <div class="settings-section-title">服务器与同步</div>
+                            <div class="settings-section-title" data-i18n="服务器与同步">服务器与同步</div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">服务器地址</span>
-                                    <span class="settings-row-desc">同步服务端的地址与端口（以 http / https 开头），可用「测试连接」验证连通性</span>
+                                    <span class="settings-row-label" data-i18n="服务器地址">服务器地址</span>
+                                    <span class="settings-row-desc" data-i18n="同步服务端的地址与端口（以 http / https 开头），可用「测试连接」验证连通性">同步服务端的地址与端口（以 http / https 开头），可用「测试连接」验证连通性</span>
                                 </div>
                                 <input type="text" class="settings-input mono" id="setting-sync-url" spellcheck="false" placeholder="http://127.0.0.1:8686">
                             </div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">服务端项目</span>
-                                    <span class="settings-row-desc">服务端为独立发布的项目，仓库地址：https://github.com/EsprinProject/Sync（应用内附带的 server/sync.py 出自该仓库；源码、部署说明与更新见仓库）</span>
+                                    <span class="settings-row-label" data-i18n="服务端项目">服务端项目</span>
+                                    <span class="settings-row-desc" data-i18n="服务端为独立发布的项目，仓库地址：https://github.com/EsprinProject/Sync（应用内附带的 server/sync.py 出自该仓库；源码、部署说明与更新见仓库）">服务端为独立发布的项目，仓库地址：https://github.com/EsprinProject/Sync（应用内附带的 server/sync.py 出自该仓库；源码、部署说明与更新见仓库）</span>
                                 </div>
                                 <div class="settings-actions">
-                                    <button class="settings-btn" id="btn-sync-repo" title="在系统浏览器中打开 EsprinSync 项目主页（https://github.com/EsprinProject/Sync）">打开项目主页</button>
+                                    <button class="settings-btn" id="btn-sync-repo" title="在系统浏览器中打开 EsprinSync 项目主页（https://github.com/EsprinProject/Sync）" data-i18n-title="在系统浏览器中打开 EsprinSync 项目主页（https://github.com/EsprinProject/Sync）" data-i18n="打开项目主页">打开项目主页</button>
                                 </div>
                             </div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">账户登录</span>
-                                    <span class="settings-row-desc">用服务端账户名与密码登录（密码至少 8 位；账户名留空即内置账户 admin），由服务端为该账户签发一个访问令牌并直接存入系统密钥链；令牌自动绑定本机设备 ID，服务端日志因此能认出改动来自哪台设备。账户名会随配置保存用于预填，密码只在这一次请求里使用，不写入任何文件</span>
+                                    <span class="settings-row-label" data-i18n="账户登录">账户登录</span>
+                                    <span class="settings-row-desc" data-i18n="用服务端账户名与密码登录（密码至少 8 位；账户名留空即内置账户 admin），由服务端为该账户签发一个访问令牌并直接存入系统密钥链；令牌自动绑定本机设备 ID，服务端日志因此能认出改动来自哪台设备。账户名会随配置保存用于预填，密码只在这一次请求里使用，不写入任何文件">用服务端账户名与密码登录（密码至少 8 位；账户名留空即内置账户 admin），由服务端为该账户签发一个访问令牌并直接存入系统密钥链；令牌自动绑定本机设备 ID，服务端日志因此能认出改动来自哪台设备。账户名会随配置保存用于预填，密码只在这一次请求里使用，不写入任何文件</span>
                                 </div>
                                 <div class="sync-input-stack">
                                     <div class="sync-input-group sync-login-group">
-                                        <input type="text" class="settings-input mono sync-login-field" id="setting-sync-account" spellcheck="false" placeholder="账户名" autocomplete="off">
-                                        <input type="password" class="settings-input mono sync-login-field" id="setting-sync-password" spellcheck="false" placeholder="密码" autocomplete="off">
-                                        <button class="settings-btn" id="btn-sync-login" title="用账户名与密码向服务端换取一个访问令牌，并保存到系统密钥链">登录并生成令牌</button>
+                                        <input type="text" class="settings-input mono sync-login-field" id="setting-sync-account" spellcheck="false" placeholder="账户名" data-i18n-placeholder="账户名" autocomplete="off">
+                                        <input type="password" class="settings-input mono sync-login-field" id="setting-sync-password" spellcheck="false" placeholder="密码" data-i18n-placeholder="密码" autocomplete="off">
+                                        <button class="settings-btn" id="btn-sync-login" title="用账户名与密码向服务端换取一个访问令牌，并保存到系统密钥链" data-i18n-title="用账户名与密码向服务端换取一个访问令牌，并保存到系统密钥链" data-i18n="登录并生成令牌">登录并生成令牌</button>
                                     </div>
-                                    <span class="sync-hint" id="sync-login-hint">尚未登录</span>
+                                    <span class="sync-hint" id="sync-login-hint" data-i18n="尚未登录">尚未登录</span>
                                 </div>
                             </div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">访问令牌</span>
-                                    <span class="settings-row-desc">由上方「账户登录」签发，或在服务端管理页面（服务器地址 + /admin）手动创建的令牌；创建时可绑定设备，绑定后该令牌提交的操作都记为该设备。令牌由系统密钥链加密保存（Windows 为 DPAPI，Linux 为系统密钥环；不可用时退回仅本机可读的文件），不写入数据目录，也不随 config.json 复制或分享；服务端以启动参数 --token 指定令牌时填入该值</span>
+                                    <span class="settings-row-label" data-i18n="访问令牌">访问令牌</span>
+                                    <span class="settings-row-desc" data-i18n="由上方「账户登录」签发，或在服务端管理页面（服务器地址 + /admin）手动创建的令牌；创建时可绑定设备，绑定后该令牌提交的操作都记为该设备。令牌由系统密钥链加密保存（Windows 为 DPAPI，Linux 为系统密钥环；不可用时退回仅本机可读的文件），不写入数据目录，也不随 config.json 复制或分享；服务端以启动参数 --token 指定令牌时填入该值">由上方「账户登录」签发，或在服务端管理页面（服务器地址 + /admin）手动创建的令牌；创建时可绑定设备，绑定后该令牌提交的操作都记为该设备。令牌由系统密钥链加密保存（Windows 为 DPAPI，Linux 为系统密钥环；不可用时退回仅本机可读的文件），不写入数据目录，也不随 config.json 复制或分享；服务端以启动参数 --token 指定令牌时填入该值</span>
                                 </div>
                                 <div class="sync-input-stack">
                                     <div class="sync-input-group">
-                                        <input type="password" class="settings-input mono" id="setting-sync-token" spellcheck="false" placeholder="令牌" autocomplete="off">
-                                        <button class="settings-btn icon-only" id="btn-sync-token-toggle" title="显示 / 隐藏输入的令牌">
+                                        <input type="password" class="settings-input mono" id="setting-sync-token" spellcheck="false" placeholder="令牌" data-i18n-placeholder="令牌" autocomplete="off">
+                                        <button class="settings-btn icon-only" id="btn-sync-token-toggle" title="显示 / 隐藏输入的令牌" data-i18n-title="显示 / 隐藏输入的令牌">
                                             <span class="icon xs" data-lucide="eye" aria-hidden="true"></span>
                                         </button>
-                                        <button class="settings-btn hidden" id="btn-sync-token-clear" title="清除已保存的令牌">清除</button>
+                                        <button class="settings-btn hidden" id="btn-sync-token-clear" title="清除已保存的令牌" data-i18n-title="清除已保存的令牌" data-i18n="清除">清除</button>
                                     </div>
-                                    <span class="sync-hint" id="sync-token-hint">尚未保存令牌</span>
+                                    <span class="sync-hint" id="sync-token-hint" data-i18n="尚未保存令牌">尚未保存令牌</span>
                                 </div>
                             </div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">设备名</span>
-                                    <span class="settings-row-desc">仅用于在服务端日志中区分改动的来源设备（设备另有自动生成的 id，见上方「自建同步 → 设备 ID」）；可留空</span>
+                                    <span class="settings-row-label" data-i18n="设备名">设备名</span>
+                                    <span class="settings-row-desc" data-i18n="仅用于在服务端日志中区分改动的来源设备（设备另有自动生成的 id，见上方「自建同步 → 设备 ID」）；可留空">仅用于在服务端日志中区分改动的来源设备（设备另有自动生成的 id，见上方「自建同步 → 设备 ID」）；可留空</span>
                                 </div>
-                                <input type="text" class="settings-input mono" id="setting-sync-device" spellcheck="false" placeholder="例如：台式机">
+                                <input type="text" class="settings-input mono" id="setting-sync-device" spellcheck="false" placeholder="例如：台式机" data-i18n-placeholder="例如：台式机">
                             </div>
 
 <div class="settings-row" id="setting-sync-autosync-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">自动同步</span>
-                                    <span class="settings-row-desc">按间隔自动执行「拉取远端操作 → 重放 → 推送本地改动」；「自定义」可填写秒数或分钟数（5 秒 ~ 24 小时）。这里只决定「多久跑一次」：启用自建同步后每次启动应用都会同步一次，本地保存与删除也即时推送，都不受此设置影响</span>
+                                    <span class="settings-row-label" data-i18n="自动同步">自动同步</span>
+                                    <span class="settings-row-desc" data-i18n="按间隔自动执行「拉取远端操作 → 重放 → 推送本地改动」；「自定义」可填写秒数或分钟数（5 秒 ~ 24 小时）。这里只决定「多久跑一次」：启用自建同步后每次启动应用都会同步一次，本地保存与删除也即时推送，都不受此设置影响">按间隔自动执行「拉取远端操作 → 重放 → 推送本地改动」；「自定义」可填写秒数或分钟数（5 秒 ~ 24 小时）。这里只决定「多久跑一次」：启用自建同步后每次启动应用都会同步一次，本地保存与删除也即时推送，都不受此设置影响</span>
                                 </div>
                                 <div class="sync-input-stack">
                                     <select class="settings-select" id="setting-sync-autosync">
-                                        <option value="off">不自动同步</option>
-                                        <option value="5s">每 5 秒</option>
-                                        <option value="1m">每 1 分钟</option>
-                                        <option value="5m">每 5 分钟</option>
-                                        <option value="custom">自定义…</option>
+                                        <option value="off" data-i18n="不自动同步">不自动同步</option>
+                                        <option value="5s" data-i18n="每 5 秒">每 5 秒</option>
+                                        <option value="1m" data-i18n="每 1 分钟">每 1 分钟</option>
+                                        <option value="5m" data-i18n="每 5 分钟">每 5 分钟</option>
+                                        <option value="custom" data-i18n="自定义…">自定义…</option>
                                     </select>
                                     <div class="sync-interval-group hidden" id="setting-sync-autosync-custom-row">
-                                        <input type="number" class="settings-input short mono" id="setting-sync-autosync-value" min="5" step="1" title="按右侧的单位填写，5 秒 ~ 24 小时">
+                                        <input type="number" class="settings-input short mono" id="setting-sync-autosync-value" min="5" step="1" title="按右侧的单位填写，5 秒 ~ 24 小时" data-i18n-title="按右侧的单位填写，5 秒 ~ 24 小时">
                                         <select class="settings-select" id="setting-sync-autosync-unit">
-                                            <option value="second">秒</option>
-                                            <option value="minute">分钟</option>
+                                            <option value="second" data-i18n="秒">秒</option>
+                                            <option value="minute" data-i18n="分钟">分钟</option>
                                         </select>
                                     </div>
                                 </div>
                             </div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">操作</span>
-                                    <span class="settings-row-desc">「立即同步」按当前设置同步一次；「首次接入」用于首次配置或服务端已有数据时：先将服务端日志完整重放到本地（以服务端为准，包含删除），再推送服务端不存在的本地文件</span>
+                                    <span class="settings-row-label" data-i18n="操作">操作</span>
+                                    <span class="settings-row-desc" data-i18n="「立即同步」按当前设置同步一次；「首次接入」用于首次配置或服务端已有数据时：先将服务端日志完整重放到本地（以服务端为准，包含删除），再推送服务端不存在的本地文件">「立即同步」按当前设置同步一次；「首次接入」用于首次配置或服务端已有数据时：先将服务端日志完整重放到本地（以服务端为准，包含删除），再推送服务端不存在的本地文件</span>
                                 </div>
                                 <div class="settings-actions">
-                                    <button class="settings-btn" id="btn-sync-diagnose" title="生成诊断报告（服务端状态、待推送操作与接下来的重放计划）并打开">诊断</button>
-                                    <button class="settings-btn" id="btn-sync-test">测试连接</button>
-                                    <button class="settings-btn" id="btn-sync-import">首次接入</button>
-                                    <button class="settings-btn primary" id="btn-sync-now">立即同步</button>
+                                    <button class="settings-btn" id="btn-sync-diagnose" title="生成诊断报告（服务端状态、待推送操作与接下来的重放计划）并打开" data-i18n-title="生成诊断报告（服务端状态、待推送操作与接下来的重放计划）并打开" data-i18n="诊断">诊断</button>
+                                    <button class="settings-btn" id="btn-sync-test" data-i18n="测试连接">测试连接</button>
+                                    <button class="settings-btn" id="btn-sync-import" data-i18n="首次接入">首次接入</button>
+                                    <button class="settings-btn primary" id="btn-sync-now" data-i18n="立即同步">立即同步</button>
                                 </div>
                             </div>
-                            <div class="settings-row-desc sync-status" id="sync-status">正在读取配置…</div>
+                            <div class="settings-row-desc sync-status" id="sync-status" data-i18n="正在读取配置…">正在读取配置…</div>
                         </div>
 
 <div class="settings-section">
-                            <div class="settings-section-title">团队笔记</div>
+                            <div class="settings-section-title" data-i18n="团队笔记">团队笔记</div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">共享请求</span>
-                                    <span class="settings-row-desc">别人把笔记共享过来时会出现在这里，同意后那篇笔记会同时出现在双方的笔记列表里（接收方保存在数据目录的 shared/ 子目录下）。共享笔记在列表中带有共享标记，正文可以直接编辑，改动会同步给所有者；隐藏、密码与废纸篓这些会连带改到对方那一篇的动作对共享笔记不可用，只能「退出共享」</span>
+                                    <span class="settings-row-label" data-i18n="共享请求">共享请求</span>
+                                    <span class="settings-row-desc" data-i18n="别人把笔记共享过来时会出现在这里，同意后那篇笔记会同时出现在双方的笔记列表里（接收方保存在数据目录的 shared/ 子目录下）。共享笔记在列表中带有共享标记，正文可以直接编辑，改动会同步给所有者；隐藏、密码与废纸篓这些会连带改到对方那一篇的动作对共享笔记不可用，只能「退出共享」">别人把笔记共享过来时会出现在这里，同意后那篇笔记会同时出现在双方的笔记列表里（接收方保存在数据目录的 shared/ 子目录下）。共享笔记在列表中带有共享标记，正文可以直接编辑，改动会同步给所有者；隐藏、密码与废纸篓这些会连带改到对方那一篇的动作对共享笔记不可用，只能「退出共享」</span>
                                 </div>
                                 <div class="settings-actions">
-                                    <button class="settings-btn" id="btn-team-refresh" title="重新向服务器读取共享列表">刷新</button>
+                                    <button class="settings-btn" id="btn-team-refresh" title="重新向服务器读取共享列表" data-i18n-title="重新向服务器读取共享列表" data-i18n="刷新">刷新</button>
                                 </div>
                             </div>
                             <div class="team-list" id="team-requests"></div>
                             <div class="team-list" id="team-shared"></div>
-                            <div class="settings-row-desc sync-status" id="team-status">正在读取共享列表…</div>
+                            <div class="settings-row-desc sync-status" id="team-status" data-i18n="正在读取共享列表…">正在读取共享列表…</div>
                         </div>
                     </div>
 
 <div class="settings-panel hidden" data-settings-panel="system">
 
                         <div class="settings-section">
-                            <div class="settings-section-title">启动与托盘</div>
+                            <div class="settings-section-title" data-i18n="启动与托盘">启动与托盘</div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">开机时自动启动</span>
-                                    <span class="settings-row-desc">将 EsprinNemo 登记到系统登录启动项：登录后自动启动并打开主窗口（Windows / Linux 可配合「显示托盘图标」从托盘唤回）</span>
+                                    <span class="settings-row-label" data-i18n="开机时自动启动">开机时自动启动</span>
+                                    <span class="settings-row-desc" data-i18n="将 EsprinNemo 登记到系统登录启动项：登录后自动启动并打开主窗口（Windows / Linux 可配合「显示托盘图标」从托盘唤回）">将 EsprinNemo 登记到系统登录启动项：登录后自动启动并打开主窗口（Windows / Linux 可配合「显示托盘图标」从托盘唤回）</span>
                                 </div>
                                 <label class="switch">
                                     <input type="checkbox" id="setting-auto-launch">
                                     <span class="slider"></span>
                                 </label>
                             </div>
-                            <div class="settings-row-desc" id="auto-launch-status">正在读取开机自启状态…</div>
+                            <div class="settings-row-desc" id="auto-launch-status" data-i18n="正在读取开机自启状态…">正在读取开机自启状态…</div>
 
                             <div class="settings-row" id="setting-tray-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">显示托盘图标</span>
-                                    <span class="settings-row-desc">在任务栏通知区域显示 EsprinNemo 图标：右键菜单可打开主窗口 / 小本本、新建 / 显示便利贴、新建笔记、新建待办或进入设置；左键单击将主窗口唤回前台</span>
+                                    <span class="settings-row-label" data-i18n="显示托盘图标">显示托盘图标</span>
+                                    <span class="settings-row-desc" data-i18n="在任务栏通知区域显示 EsprinNemo 图标：右键菜单可打开主窗口 / 小本本、新建 / 显示便利贴、新建笔记、新建待办或进入设置；左键单击将主窗口唤回前台">在任务栏通知区域显示 EsprinNemo 图标：右键菜单可打开主窗口 / 小本本、新建 / 显示便利贴、新建笔记、新建待办或进入设置；左键单击将主窗口唤回前台</span>
                                 </div>
                                 <label class="switch">
                                     <input type="checkbox" id="setting-tray-enabled">
                                     <span class="slider"></span>
                                 </label>
                             </div>
-                            <div class="settings-row-desc" id="tray-status">正在读取托盘状态…</div>
+                            <div class="settings-row-desc" id="tray-status" data-i18n="正在读取托盘状态…">正在读取托盘状态…</div>
                         </div>
 
                         <div class="settings-section" id="setting-background-running-row">
-                            <div class="settings-section-title">运行</div>
+                            <div class="settings-section-title" data-i18n="运行">运行</div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">后台运行</span>
-                                    <span class="settings-row-desc">关闭主窗口后是否让应用继续留在后台；关闭后关闭主窗口即退出应用（仅 macOS）</span>
+                                    <span class="settings-row-label" data-i18n="后台运行">后台运行</span>
+                                    <span class="settings-row-desc" data-i18n="关闭主窗口后是否让应用继续留在后台；关闭后关闭主窗口即退出应用（仅 macOS）">关闭主窗口后是否让应用继续留在后台；关闭后关闭主窗口即退出应用（仅 macOS）</span>
                                 </div>
                                 <label class="switch">
                                     <input type="checkbox" id="setting-background-running">
@@ -874,44 +889,44 @@
                         </div>
 
 <div class="settings-section" id="sticky-settings-section">
-                            <div class="settings-section-title">桌面便利贴</div>
+                            <div class="settings-section-title" data-i18n="桌面便利贴">桌面便利贴</div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">启用桌面便利贴</span>
-                                    <span class="settings-row-desc">在桌面上贴出便利贴：把待办或笔记贴到桌面，随时勾选与编辑，改动写回原来的条目。关闭后不再新建，已贴出的便利贴全部收起（记录保留，重新开启即贴回）</span>
+                                    <span class="settings-row-label" data-i18n="启用桌面便利贴">启用桌面便利贴</span>
+                                    <span class="settings-row-desc" data-i18n="在桌面上贴出便利贴：把待办或笔记贴到桌面，随时勾选与编辑，改动写回原来的条目。关闭后不再新建，已贴出的便利贴全部收起（记录保留，重新开启即贴回）">在桌面上贴出便利贴：把待办或笔记贴到桌面，随时勾选与编辑，改动写回原来的条目。关闭后不再新建，已贴出的便利贴全部收起（记录保留，重新开启即贴回）</span>
                                 </div>
                                 <label class="switch">
                                     <input type="checkbox" id="setting-sticky-enabled">
                                     <span class="slider"></span>
                                 </label>
                             </div>
-                            <div class="settings-row-desc" id="sticky-layer-desc">便利贴贴在桌面层：始终位于其他窗口之下（与桌面同级），不会遮挡任何应用窗口，点击它也不会浮到最前。想看桌面上的便利贴，把挡着的窗口最小化或按 Win + D 显示桌面即可。关闭某张便利贴：在它上面右键选「关闭并移除」。</div>
+                            <div class="settings-row-desc" id="sticky-layer-desc" data-i18n="便利贴贴在桌面层：始终位于其他窗口之下（与桌面同级），不会遮挡任何应用窗口，点击它也不会浮到最前。想看桌面上的便利贴，把挡着的窗口最小化或按 Win + D 显示桌面即可。关闭某张便利贴：在它上面右键选「关闭并移除」。">便利贴贴在桌面层：始终位于其他窗口之下（与桌面同级），不会遮挡任何应用窗口，点击它也不会浮到最前。想看桌面上的便利贴，把挡着的窗口最小化或按 Win + D 显示桌面即可。关闭某张便利贴：在它上面右键选「关闭并移除」。</div>
 
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">新建时默认颜色</span>
-                                    <span class="settings-row-desc">便利贴的纸张颜色；每张便利贴的标题栏左侧圆点里可单独更换</span>
+                                    <span class="settings-row-label" data-i18n="新建时默认颜色">新建时默认颜色</span>
+                                    <span class="settings-row-desc" data-i18n="便利贴的纸张颜色；每张便利贴的标题栏左侧圆点里可单独更换">便利贴的纸张颜色；每张便利贴的标题栏左侧圆点里可单独更换</span>
                                 </div>
                                 <select class="settings-select" id="setting-sticky-color">
-                                    <option value="yellow">黄色</option>
-                                    <option value="green">绿色</option>
-                                    <option value="blue">蓝色</option>
-                                    <option value="pink">粉色</option>
-                                    <option value="purple">紫色</option>
-                                    <option value="gray">灰色</option>
+                                    <option value="yellow" data-i18n="黄色">黄色</option>
+                                    <option value="green" data-i18n="绿色">绿色</option>
+                                    <option value="blue" data-i18n="蓝色">蓝色</option>
+                                    <option value="pink" data-i18n="粉色">粉色</option>
+                                    <option value="purple" data-i18n="紫色">紫色</option>
+                                    <option value="gray" data-i18n="灰色">灰色</option>
                                 </select>
                             </div>
 
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">已贴出的便利贴</span>
-                                    <span class="settings-row-desc" id="sticky-count">正在读取…</span>
+                                    <span class="settings-row-label" data-i18n="已贴出的便利贴">已贴出的便利贴</span>
+                                    <span class="settings-row-desc" id="sticky-count" data-i18n="正在读取…">正在读取…</span>
                                 </div>
                                 <div class="settings-actions">
-                                    <button class="settings-btn" id="btn-sticky-show-all" title="把收起的便利贴重新贴出来">全部显示</button>
-                                    <button class="settings-btn" id="btn-sticky-hide-all" title="把便利贴收进后台（记录保留）">全部收起</button>
-                                    <button class="settings-btn primary" id="btn-sticky-new" title="选择一篇笔记贴到桌面上">贴上便利贴</button>
-                                    <button class="settings-btn" id="btn-sticky-clear" title="移除全部便利贴与它们的记录">清除全部</button>
+                                    <button class="settings-btn" id="btn-sticky-show-all" title="把收起的便利贴重新贴出来" data-i18n-title="把收起的便利贴重新贴出来" data-i18n="全部显示">全部显示</button>
+                                    <button class="settings-btn" id="btn-sticky-hide-all" title="把便利贴收进后台（记录保留）" data-i18n-title="把便利贴收进后台（记录保留）" data-i18n="全部收起">全部收起</button>
+                                    <button class="settings-btn primary" id="btn-sticky-new" title="选择一篇笔记贴到桌面上" data-i18n-title="选择一篇笔记贴到桌面上" data-i18n="贴上便利贴">贴上便利贴</button>
+                                    <button class="settings-btn" id="btn-sticky-clear" title="移除全部便利贴与它们的记录" data-i18n-title="移除全部便利贴与它们的记录" data-i18n="清除全部">清除全部</button>
                                 </div>
                             </div>
                         </div>
@@ -930,11 +945,11 @@
                         </div>
 
                         <div class="settings-section settings-update-block">
-                            <div class="settings-section-title">软件更新</div>
+                            <div class="settings-section-title" data-i18n="软件更新">软件更新</div>
                             <div class="settings-row" id="setting-auto-update-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">自动检查并下载更新</span>
-                                    <span class="settings-row-desc">启动后自动检查新版本，发现新版本时在后台下载安装包；下载完成后弹窗询问是否立即重启安装（弹窗中的「永不提醒」可关闭本项），未经确认不会替换应用</span>
+                                    <span class="settings-row-label" data-i18n="自动检查并下载更新">自动检查并下载更新</span>
+                                    <span class="settings-row-desc" data-i18n="启动后自动检查新版本，发现新版本时在后台下载安装包；下载完成后弹窗询问是否立即重启安装（弹窗中的「永不提醒」可关闭本项），未经确认不会替换应用">启动后自动检查新版本，发现新版本时在后台下载安装包；下载完成后弹窗询问是否立即重启安装（弹窗中的「永不提醒」可关闭本项），未经确认不会替换应用</span>
                                 </div>
                                 <label class="switch">
                                     <input type="checkbox" id="setting-auto-update">
@@ -944,15 +959,15 @@
 
                             <div class="settings-row hidden" id="flatpak-update-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">Flatpak 版本更新</span>
-                                    <span class="settings-row-desc">Flatpak 版本由 Flathub 分发，应用内不提供下载与安装。更新请通过 Flathub（flatpak update）完成。</span>
+                                    <span class="settings-row-label" data-i18n="Flatpak 版本更新">Flatpak 版本更新</span>
+                                    <span class="settings-row-desc" data-i18n="Flatpak 版本由 Flathub 分发，应用内不提供下载与安装。更新请通过 Flathub（flatpak update）完成。">Flatpak 版本由 Flathub 分发，应用内不提供下载与安装。更新请通过 Flathub（flatpak update）完成。</span>
                                 </div>
                             </div>
 
-                            <div class="settings-row">
+                            <div class="settings-row" id="gh-proxy-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">使用 gh-proxy 加速</span>
-                                    <span class="settings-row-desc">检查更新与下载安装包时先经 gh-proxy 公共代理转发，可缓解直连 GitHub 缓慢或不通的问题；代理不可用或响应异常时自动回落直连</span>
+                                    <span class="settings-row-label" data-i18n="使用 gh-proxy 加速">使用 gh-proxy 加速</span>
+                                    <span class="settings-row-desc" data-i18n="检查更新与下载安装包时先经 gh-proxy 公共代理转发，可缓解直连 GitHub 缓慢或不通的问题；代理不可用或响应异常时自动回落直连">检查更新与下载安装包时先经 gh-proxy 公共代理转发，可缓解直连 GitHub 缓慢或不通的问题；代理不可用或响应异常时自动回落直连</span>
                                 </div>
                                 <label class="switch">
                                     <input type="checkbox" id="setting-gh-proxy">
@@ -960,18 +975,18 @@
                                 </label>
                             </div>
 
-                            <div class="settings-row">
+                            <div class="settings-row" id="update-check-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">检查更新</span>
-                                    <span class="settings-row-desc" id="update-status">正在读取更新状态…</span>
+                                    <span class="settings-row-label" data-i18n="检查更新">检查更新</span>
+                                    <span class="settings-row-desc" id="update-status" data-i18n="正在读取更新状态…">正在读取更新状态…</span>
                                 </div>
                                 <div class="settings-actions">
-                                    <button class="settings-btn" id="btn-update-page" title="在系统浏览器中打开更新发布页">打开发布页</button>
-                                    <button class="settings-btn" id="btn-update-check" title="立即向更新源检查新版本">检查更新</button>
-                                    <button class="settings-btn hidden" id="btn-update-cancel" title="停止下载并丢弃已下载的部分">取消下载</button>
-                                    <button class="settings-btn primary hidden" id="btn-update-download">下载更新</button>
-                                    <button class="settings-btn primary hidden" id="btn-update-install" title="退出应用并运行安装程序，升级完成后自动重新打开">重启并安装</button>
-                                    <button class="settings-btn hidden" id="btn-update-open-file" title="在当前运行方式下只能手动安装">打开安装包</button>
+                                    <button class="settings-btn" id="btn-update-page" title="在系统浏览器中打开更新发布页" data-i18n-title="在系统浏览器中打开更新发布页" data-i18n="打开发布页">打开发布页</button>
+                                    <button class="settings-btn" id="btn-update-check" title="立即向更新源检查新版本" data-i18n-title="立即向更新源检查新版本" data-i18n="检查更新">检查更新</button>
+                                    <button class="settings-btn hidden" id="btn-update-cancel" title="停止下载并丢弃已下载的部分" data-i18n-title="停止下载并丢弃已下载的部分" data-i18n="取消下载">取消下载</button>
+                                    <button class="settings-btn primary hidden" id="btn-update-download" data-i18n="下载更新">下载更新</button>
+                                    <button class="settings-btn primary hidden" id="btn-update-install" title="退出应用并运行安装程序，升级完成后自动重新打开" data-i18n-title="退出应用并运行安装程序，升级完成后自动重新打开" data-i18n="重启并安装">重启并安装</button>
+                                    <button class="settings-btn hidden" id="btn-update-open-file" title="在当前运行方式下只能手动安装" data-i18n-title="在当前运行方式下只能手动安装" data-i18n="打开安装包">打开安装包</button>
                                 </div>
                             </div>
 
@@ -980,14 +995,14 @@
                                     <div class="update-progress-bar" id="update-progress-bar"></div>
                                 </div>
                                 <div class="update-progress-text">
-                                    <span id="update-progress-text">准备下载…</span>
+                                    <span id="update-progress-text" data-i18n="准备下载…">准备下载…</span>
                                     <span id="update-progress-percent">0%</span>
                                 </div>
                             </div>
                         </div>
 
                         <div class="settings-section settings-update-block hidden" id="update-notes-section">
-                            <div class="settings-section-title">新版本说明</div>
+                            <div class="settings-section-title" data-i18n="新版本说明">新版本说明</div>
                             <div class="update-notes">
                                 <div class="update-notes-head">
                                     <span class="update-notes-version" id="update-notes-version"></span>
@@ -999,20 +1014,20 @@
                         </div>
 
                         <div class="settings-section settings-update-block">
-                            <div class="settings-section-title">项目</div>
+                            <div class="settings-section-title" data-i18n="项目">项目</div>
                             <div class="settings-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">项目主页</span>
-                                    <span class="settings-row-desc" id="update-repo-url">正在读取项目地址…</span>
+                                    <span class="settings-row-label" data-i18n="项目主页">项目主页</span>
+                                    <span class="settings-row-desc" id="update-repo-url" data-i18n="正在读取项目地址…">正在读取项目地址…</span>
                                 </div>
                                 <div class="settings-actions">
-                                    <button class="settings-btn" id="btn-update-repo" title="在系统浏览器中打开项目主页">打开项目主页</button>
+                                    <button class="settings-btn" id="btn-update-repo" title="在系统浏览器中打开项目主页" data-i18n-title="在系统浏览器中打开项目主页" data-i18n="打开项目主页">打开项目主页</button>
                                 </div>
                             </div>
                         </div>
 
                         <div class="settings-section settings-update-block">
-                            <div class="settings-section-title">当前版本说明</div>
+                            <div class="settings-section-title" data-i18n="当前版本说明">当前版本说明</div>
                             <div class="update-notes">
                                 <div class="update-notes-head">
                                     <span class="update-notes-version" id="update-current-notes-version"></span>
@@ -1025,21 +1040,21 @@
 
                     <div class="settings-panel hidden" data-settings-panel="developer">
                         <div class="settings-section">
-                            <div class="settings-section-title">窗口控件</div>
+                            <div class="settings-section-title" data-i18n="窗口控件">窗口控件</div>
                             <div class="settings-row" id="window-controls-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">窗口操作键样式</span>
-                                    <span class="settings-row-desc">macOS 上可选：使用系统原生红绿灯（窗口左上角，同时隐藏应用图标与名称），或沿用原有自绘的 Windows 样式按钮（右上角）。仅 macOS 可切换，且只在本次运行内生效，不写入配置。</span>
+                                    <span class="settings-row-label" data-i18n="窗口操作键样式">窗口操作键样式</span>
+                                    <span class="settings-row-desc" data-i18n="macOS 上可选：使用系统原生红绿灯（窗口左上角，同时隐藏应用图标与名称），或沿用原有自绘的 Windows 样式按钮（右上角）。仅 macOS 可切换，且只在本次运行内生效，不写入配置。">macOS 上可选：使用系统原生红绿灯（窗口左上角，同时隐藏应用图标与名称），或沿用原有自绘的 Windows 样式按钮（右上角）。仅 macOS 可切换，且只在本次运行内生效，不写入配置。</span>
                                 </div>
                                 <select class="settings-select" id="setting-window-controls">
-                                    <option value="windows">Windows 窗口控件</option>
-                                    <option value="mac">macOS 窗口控件</option>
+                                    <option value="windows" data-i18n="Windows 窗口控件">Windows 窗口控件</option>
+                                    <option value="mac" data-i18n="macOS 窗口控件">macOS 窗口控件</option>
                                 </select>
                             </div>
                             <div class="settings-row" id="window-controls-platform-row">
                                 <div class="settings-row-info">
-                                    <span class="settings-row-label">当前平台</span>
-                                    <span class="settings-row-desc" id="window-controls-platform-desc">正在读取平台信息…</span>
+                                    <span class="settings-row-label" data-i18n="当前平台">当前平台</span>
+                                    <span class="settings-row-desc" id="window-controls-platform-desc" data-i18n="正在读取平台信息…">正在读取平台信息…</span>
                                 </div>
                             </div>
                         </div>
@@ -1055,19 +1070,19 @@
                 <div class="ai-panel-drag-strip" aria-hidden="true"></div>
                 <div class="ai-panel-header">
                     <span class="icon sm" data-lucide="message-circle" aria-hidden="true"></span>
-                    <span class="ai-panel-title">AI 助手</span>
-                    <span class="ai-panel-model" id="ai-panel-model">未配置模型</span>
+                    <span class="ai-panel-title" data-i18n="AI 助手">AI 助手</span>
+                    <span class="ai-panel-model" id="ai-panel-model" data-i18n="未配置模型">未配置模型</span>
                     <div class="ai-panel-spacer"></div>
-                    <button class="btn-action-icon" id="btn-ai-new-chat" title="新建对话">
+                    <button class="btn-action-icon" id="btn-ai-new-chat" title="新建对话" data-i18n-title="新建对话">
                         <span class="icon sm" data-lucide="plus" aria-hidden="true"></span>
                     </button>
-                    <button class="btn-action-icon" id="btn-ai-history" title="对话记录">
+                    <button class="btn-action-icon" id="btn-ai-history" title="对话记录" data-i18n-title="对话记录">
                         <span class="icon sm" data-lucide="history" aria-hidden="true"></span>
                     </button>
-                    <button class="btn-action-icon" id="btn-ai-clear" title="清空当前对话">
+                    <button class="btn-action-icon" id="btn-ai-clear" title="清空当前对话" data-i18n-title="清空当前对话">
                         <span class="icon sm" data-lucide="trash-2" aria-hidden="true"></span>
                     </button>
-                    <button class="btn-action-icon" id="btn-ai-close" title="关闭">
+                    <button class="btn-action-icon" id="btn-ai-close" title="关闭" data-i18n-title="关闭">
                         <span class="icon sm" data-lucide="x" aria-hidden="true"></span>
                     </button>
                 </div>
@@ -1075,30 +1090,30 @@
 <div class="ai-drawer hidden" id="ai-drawer">
                     <div class="ai-drawer-header">
                         <span class="icon sm" data-lucide="history" aria-hidden="true"></span>
-                        <span class="ai-drawer-title">对话记录</span>
+                        <span class="ai-drawer-title" data-i18n="对话记录">对话记录</span>
                         <div class="ai-panel-spacer"></div>
                         <button class="ai-drawer-new" id="btn-ai-drawer-new">
                             <span class="icon xs" data-lucide="plus" aria-hidden="true"></span>
-                            <span>新建对话</span>
+                            <span data-i18n="新建对话">新建对话</span>
                         </button>
-                        <button class="btn-action-icon" id="btn-ai-drawer-close" title="收起列表">
+                        <button class="btn-action-icon" id="btn-ai-drawer-close" title="收起列表" data-i18n-title="收起列表">
                             <span class="icon sm" data-lucide="x" aria-hidden="true"></span>
                         </button>
                     </div>
                     <div class="ai-chat-list" id="ai-chat-list"></div>
-                    <div class="ai-drawer-footer">一份对话一个文件，保存在数据目录的 ai_chats 中</div>
+                    <div class="ai-drawer-footer" data-i18n="一份对话一个文件，保存在数据目录的 ai_chats 中">一份对话一个文件，保存在数据目录的 ai_chats 中</div>
                 </div>
 
 <div class="ai-messages" id="ai-messages">
                     <div class="ai-empty" id="ai-empty">
                         <span class="icon" data-lucide="messages-square" aria-hidden="true"></span>
-                        <p>问点什么吧，AI 会结合你的笔记回答</p>
+                        <p data-i18n="问点什么吧，AI 会结合你的笔记回答">问点什么吧，AI 会结合你的笔记回答</p>
                         <div class="ai-example">
-                            <button class="ai-example-chip" data-prompt="帮我总结一下当前笔记的要点">总结当前笔记</button>
-                            <button class="ai-example-chip" data-prompt="根据我的笔记，列出其中还没有完成的待办项">找出笔记中的待办</button>
-                            <button class="ai-example-chip" data-prompt="我的笔记里主要在关注哪些主题？请归类整理">笔记主题归类</button>
+                            <button class="ai-example-chip" data-prompt="帮我总结一下当前笔记的要点" data-i18n="总结当前笔记">总结当前笔记</button>
+                            <button class="ai-example-chip" data-prompt="根据我的笔记，列出其中还没有完成的待办项" data-i18n="找出笔记中的待办">找出笔记中的待办</button>
+                            <button class="ai-example-chip" data-prompt="我的笔记里主要在关注哪些主题？请归类整理" data-i18n="笔记主题归类">笔记主题归类</button>
                         </div>
-                        <p class="ai-empty-hint">回答可以复制、插入当前笔记，或直接存为新笔记；图片与文本文件可拖进来一起发。</p>
+                        <p class="ai-empty-hint" data-i18n="回答可以复制、插入当前笔记，或直接存为新笔记；图片与文本文件可拖进来一起发。">回答可以复制、插入当前笔记，或直接存为新笔记；图片与文本文件可拖进来一起发。</p>
                     </div>
                 </div>
 
@@ -1107,29 +1122,29 @@
                     <div class="ai-attach-strip hidden" id="ai-attachment-strip"></div>
 
                     <div class="ai-input-wrap">
-                        <textarea class="ai-input" id="ai-input" spellcheck="false" placeholder="问点关于笔记的问题…（可拖入或粘贴图片 / 文本文件）"></textarea>
+                        <textarea class="ai-input" id="ai-input" spellcheck="false" placeholder="问点关于笔记的问题…（可拖入或粘贴图片 / 文本文件）" data-i18n-placeholder="问点关于笔记的问题…（可拖入或粘贴图片 / 文本文件）"></textarea>
                         <div class="ai-composer-bar">
 
-                            <select class="ai-scope-select" id="ai-scope-select" title="本次提问附带的笔记范围">
-                                <option value="current">附带当前笔记</option>
-                                <option value="all">附带全部笔记</option>
-                                <option value="none">不附带笔记</option>
+                            <select class="ai-scope-select" id="ai-scope-select" title="本次提问附带的笔记范围" data-i18n-title="本次提问附带的笔记范围">
+                                <option value="current" data-i18n="附带当前笔记">附带当前笔记</option>
+                                <option value="all" data-i18n="附带全部笔记">附带全部笔记</option>
+                                <option value="none" data-i18n="不附带笔记">不附带笔记</option>
                             </select>
                             <div class="ai-composer-actions">
 
-                                <button class="btn-action-icon" id="ai-agent-toggle" title="Agent 模式：开启后 AI 可以新建与修改笔记（正文、标题、文件夹、标签、置顶与废纸篓），每一步都能撤销" aria-pressed="false">
+                                <button class="btn-action-icon" id="ai-agent-toggle" title="Agent 模式：开启后 AI 可以新建与修改笔记（正文、标题、文件夹、标签、置顶与废纸篓），每一步都能撤销" data-i18n-title="Agent 模式：开启后 AI 可以新建与修改笔记（正文、标题、文件夹、标签、置顶与废纸篓），每一步都能撤销" aria-pressed="false">
 
                                     <span class="icon sm" data-lucide="bot" aria-hidden="true"></span>
                                 </button>
 
-                                <button class="btn-action-icon" id="btn-ai-attach" title="添加图片或文本文件（也可直接拖入、粘贴）">
+                                <button class="btn-action-icon" id="btn-ai-attach" title="添加图片或文本文件（也可直接拖入、粘贴）" data-i18n-title="添加图片或文本文件（也可直接拖入、粘贴）">
                                     <span class="icon sm" data-lucide="paperclip" aria-hidden="true"></span>
                                 </button>
 
-                                <button class="ai-send-btn hidden" id="btn-ai-stop" title="停止生成" aria-label="停止生成">
+                                <button class="ai-send-btn hidden" id="btn-ai-stop" title="停止生成" data-i18n-title="停止生成" aria-label="停止生成" data-i18n-aria-label="停止生成">
                                     <span class="icon" data-lucide="circle-stop" aria-hidden="true"></span>
                                 </button>
-                                <button class="ai-send-btn" id="btn-ai-send" title="发送（Enter）" aria-label="发送">
+                                <button class="ai-send-btn" id="btn-ai-send" title="发送（Enter）" data-i18n-title="发送（Enter）" aria-label="发送" data-i18n-aria-label="发送">
                                     <span class="icon" data-lucide="send" aria-hidden="true"></span>
                                 </button>
                             </div>
@@ -1154,6 +1169,7 @@
 
     <script src="../../../node_modules/lucide/dist/umd/lucide.min.js"></script>
     <script src="./scripts/icons.js"></script>
+    <script src="./scripts/i18n.js"></script>
     <script src="./scripts/state.js"></script>
     <script src="./scripts/storage.js"></script>
     <script src="./scripts/markdown.js"></script>

@@ -33,10 +33,10 @@ function setAiStatus(text, tone) {
 
 function describeAiConfigState() {
     const ai = State.ai || {};
-    if (!ai.baseUrl && !ai.model) return '尚未配置：填写 API 站点与模型后即可在标题栏打开「AI 助手」提问。';
-    if (!ai.baseUrl) return '尚未配置 API 站点：请填写兼容 OpenAI 协议的接口地址。';
-    if (!ai.model) return '尚未配置模型：请填写模型名称。';
-    return `已配置：${ai.model}${State.aiHasApiKey ? '' : '（未保存 API Key，适用于本地服务）'}`;
+    if (!ai.baseUrl && !ai.model) return t('尚未配置：填写 API 站点与模型后即可在标题栏打开「AI 助手」提问。');
+    if (!ai.baseUrl) return t('尚未配置 API 站点：请填写兼容 OpenAI 协议的接口地址。');
+    if (!ai.model) return t('尚未配置模型：请填写模型名称。');
+    return t('已配置：{0}{1}', ai.model, State.aiHasApiKey ? '' : '（未保存 API Key，适用于本地服务）');
 }
 
 function aiKeyStorageKind(status) {
@@ -46,10 +46,10 @@ function aiKeyStorageKind(status) {
 }
 
 function describeAiKeyStorage() {
-    if (!State.aiHasApiKey) return '尚未保存 API Key：输入后回车即保存；密钥不写入配置或笔记文件。';
-    if (State.aiKeyStorage === 'keychain') return '已保存到系统密钥链（内存与磁盘上均为密文）。';
-    if (State.aiKeyStorage === 'encrypted') return '已保存：当前系统未提供密钥链，仅做基础加密。';
-    return '已保存：当前系统不支持加密存储，仅按本机可读的文件权限保存。';
+    if (!State.aiHasApiKey) return t('尚未保存 API Key：输入后回车即保存；密钥不写入配置或笔记文件。');
+    if (State.aiKeyStorage === 'keychain') return t('已保存到系统密钥链（内存与磁盘上均为密文）。');
+    if (State.aiKeyStorage === 'encrypted') return t('已保存：当前系统未提供密钥链，仅做基础加密。');
+    return t('已保存：当前系统不支持加密存储，仅按本机可读的文件权限保存。');
 }
 
 function applyAiKeyStatus(status) {
@@ -59,7 +59,7 @@ function applyAiKeyStatus(status) {
     const keyInput = document.getElementById('setting-ai-apikey');
     if (keyInput) {
 
-        keyInput.placeholder = State.aiHasApiKey ? '已保存；输入新的 API Key 即可替换' : 'sk-…';
+        keyInput.placeholder = State.aiHasApiKey ? t('已保存；输入新的 API Key 即可替换') : 'sk-…';
     }
     const clearBtn = document.getElementById('btn-ai-key-clear');
     if (clearBtn) clearBtn.classList.toggle('hidden', !State.aiHasApiKey);
@@ -85,26 +85,26 @@ async function commitAiKeyFromForm() {
     try {
         const result = await ipcRenderer.invoke('ai:set-key', { apiKey });
         if (!result || !result.ok) {
-            setAiStatus((result && result.error) || '保存 API Key 失败：与主进程通信异常，请重试', 'error');
+            setAiStatus((result && result.error) || t('保存 API Key 失败：与主进程通信异常，请重试'), 'error');
             return false;
         }
         input.value = '';
         applyAiKeyStatus(result);
         refreshAiConfigViews();
-        showToast('API Key 已保存');
+        showToast(t('API Key 已保存'));
         return true;
     } catch (err) {
         console.error('[Desktop:ERROR] 保存 API Key 失败:', err);
-        setAiStatus('保存 API Key 失败：与主进程通信异常，请重试', 'error');
+        setAiStatus(t('保存 API Key 失败：与主进程通信异常，请重试'), 'error');
         return false;
     }
 }
 
 async function clearAiApiKey() {
-    const confirmed = await showConfirm('清除已保存的 API Key？', {
-        title: '清除 API Key',
-        detail: '清除后需重新填写才能使用需要鉴权的 API 站点；本地服务（如 Ollama）不受影响。',
-        confirmLabel: '清除',
+    const confirmed = await showConfirm(t('清除已保存的 API Key？'), {
+        title: t('清除 API Key'),
+        detail: t('清除后需重新填写才能使用需要鉴权的 API 站点；本地服务（如 Ollama）不受影响。'),
+        confirmLabel: t('清除'),
         danger: true
     });
     if (!confirmed) return;
@@ -112,15 +112,15 @@ async function clearAiApiKey() {
     try {
         const result = await ipcRenderer.invoke('ai:set-key', { apiKey: '' });
         if (!result || !result.ok) {
-            setAiStatus((result && result.error) || '清除 API Key 失败：与主进程通信异常，请重试', 'error');
+            setAiStatus((result && result.error) || t('清除 API Key 失败：与主进程通信异常，请重试'), 'error');
             return;
         }
         applyAiKeyStatus(result);
         refreshAiConfigViews();
-        showToast('已清除 API Key');
+        showToast(t('已清除 API Key'));
     } catch (err) {
         console.error('[Desktop:ERROR] 清除 API Key 失败:', err);
-        setAiStatus('清除 API Key 失败：与主进程通信异常，请重试', 'error');
+        setAiStatus(t('清除 API Key 失败：与主进程通信异常，请重试'), 'error');
     }
 }
 
@@ -197,7 +197,7 @@ function toggleAiEnabled(enabled) {
     State.ai = normalizeAiConfig({ ...State.ai, enabled });
     flushAiConfigSave();
     applyAiEnabledState();
-    showToast(enabled ? '已启用 AI 助手' : '已关闭 AI 助手');
+    showToast(enabled ? t('已启用 AI 助手') : t('已关闭 AI 助手'));
 }
 
 function applyAiBaseUrlPreset(url) {
@@ -208,7 +208,7 @@ function applyAiBaseUrlPreset(url) {
     readAiConfigFromForm();
     flushAiConfigSave();
     refreshAiConfigViews();
-    showToast(`已填入 API 站点：${url}`);
+    showToast(t('已填入 API 站点：{0}', url));
 }
 
 function setAiButtonBusy(id, busy) {
@@ -221,7 +221,7 @@ function setAiButtonBusy(id, busy) {
 async function fetchAiModels() {
     readAiConfigFromForm();
     if (!State.ai.baseUrl) {
-        setAiStatus('请先填写 API 站点', 'error');
+        setAiStatus(t('请先填写 API 站点'), 'error');
         return;
     }
     flushAiConfigSave();
@@ -229,11 +229,11 @@ async function fetchAiModels() {
     await commitAiKeyFromForm();
 
     setAiButtonBusy('btn-ai-models', true);
-    setAiStatus('正在获取模型列表…');
+    setAiStatus(t('正在获取模型列表…'));
     try {
         const result = await ipcRenderer.invoke('ai:models');
         if (!result || !result.ok) {
-            setAiStatus((result && result.error) || '获取模型列表失败：请检查 API 站点与 API Key', 'error');
+            setAiStatus((result && result.error) || t('获取模型列表失败：请检查 API 站点与 API Key'), 'error');
             return;
         }
         const list = document.getElementById('ai-model-list');
@@ -242,11 +242,11 @@ async function fetchAiModels() {
                 .map(model => `<option value="${escapeHTML(model)}"></option>`)
                 .join('');
         }
-        setAiStatus(`已获取 ${result.models.length} 个模型：可在模型输入框中输入，或从候选列表中选择`, 'ok');
-        showToast(`已获取 ${result.models.length} 个模型`);
+        setAiStatus(t('已获取 {0} 个模型：可在模型输入框中输入，或从候选列表中选择', result.models.length), 'ok');
+        showToast(t('已获取 {0} 个模型', result.models.length));
     } catch (err) {
         console.error('[Desktop:ERROR] 获取模型列表失败:', err);
-        setAiStatus('获取模型列表失败：与主进程通信异常，请重试', 'error');
+        setAiStatus(t('获取模型列表失败：与主进程通信异常，请重试'), 'error');
     } finally {
         setAiButtonBusy('btn-ai-models', false);
     }
@@ -255,7 +255,7 @@ async function fetchAiModels() {
 async function testAiConnection() {
     readAiConfigFromForm();
     if (!State.ai.baseUrl || !State.ai.model) {
-        setAiStatus('请先填写 API 站点与模型', 'error');
+        setAiStatus(t('请先填写 API 站点与模型'), 'error');
         return;
     }
     flushAiConfigSave();
@@ -263,19 +263,19 @@ async function testAiConnection() {
     await commitAiKeyFromForm();
 
     setAiButtonBusy('btn-ai-test', true);
-    setAiStatus('正在测试连接…');
+    setAiStatus(t('正在测试连接…'));
     try {
         const result = await ipcRenderer.invoke('ai:test');
         if (!result || !result.ok) {
-            setAiStatus((result && result.error) || '连接测试失败：请检查 API 站点、API Key 与模型', 'error');
+            setAiStatus((result && result.error) || t('连接测试失败：请检查 API 站点、API Key 与模型'), 'error');
             return;
         }
         const reply = String(result.content || '').replace(/\s+/g, ' ').trim().slice(0, 40);
-        setAiStatus(`连接正常，模型回复：${reply}`, 'ok');
-        showToast('AI 连接测试通过');
+        setAiStatus(t('连接正常，模型回复：{0}', reply), 'ok');
+        showToast(t('AI 连接测试通过'));
     } catch (err) {
         console.error('[Desktop:ERROR] AI 连接测试失败:', err);
-        setAiStatus('连接测试失败：与主进程通信异常，请重试', 'error');
+        setAiStatus(t('连接测试失败：与主进程通信异常，请重试'), 'error');
     } finally {
         setAiButtonBusy('btn-ai-test', false);
     }

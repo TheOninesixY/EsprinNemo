@@ -8,6 +8,7 @@ const { ROOT, FLATPAK_DIR, BASE_APP_ID, log } = require('./common');
 const MANIFEST_PATH = path.join(FLATPAK_DIR, `${BASE_APP_ID}.yml`);
 const DESKTOP_PATH = path.join(FLATPAK_DIR, `${BASE_APP_ID}.desktop`);
 const METAINFO_PATH = path.join(FLATPAK_DIR, `${BASE_APP_ID}.metainfo.xml`);
+const ICON_PATH = path.join(FLATPAK_DIR, `${BASE_APP_ID}.svg`);
 const CACHE_DIR = path.join(ROOT, 'dist', 'cache', 'flatpak');
 const SOURCE_ARCHIVE = /^      - type: archive\n        url: https:\/\/github\.com\/TheOninesixY\/EsprinNemo\/archive\/refs\/tags\/[^\n]+\n        sha256: [0-9a-f]{64}\n        dest: app\n        strip-components: 1\n/m;
 const LOCAL_SOURCE = '      - type: dir\n        path: app\n        dest: app\n';
@@ -28,6 +29,7 @@ function stage_app(app_dir) {
 function make_desktop(app_id, hidden) {
     let text = fs.readFileSync(DESKTOP_PATH, 'utf8');
     text = text.replace(`Icon=${BASE_APP_ID}`, `Icon=${app_id}`);
+    text = text.replace(`StartupWMClass=${BASE_APP_ID}`, `StartupWMClass=${app_id}`);
     if (hidden) {
         text = text.replace('[Desktop Entry]\n', '[Desktop Entry]\nNoDisplay=true\n');
     } else {
@@ -56,6 +58,7 @@ function prepare(app_id, options = {}) {
     stage_app(path.join(dir, 'app'));
     fs.writeFileSync(path.join(dir, `${app_id}.desktop`), make_desktop(app_id, Boolean(options.hidden)));
     fs.writeFileSync(path.join(dir, `${app_id}.metainfo.xml`), make_metainfo(app_id));
+    fs.copyFileSync(ICON_PATH, path.join(dir, `${app_id}.svg`));
     const manifest_path = path.join(dir, 'manifest.yml');
     fs.writeFileSync(manifest_path, make_manifest(app_id));
     log('INFO', `已生成 ${path.relative(ROOT, manifest_path)}。`);

@@ -4,6 +4,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { getConfigDir, isDevRun } = require('./data_path.js');
 const { createSecretStore } = require('./secret_store.js');
+const { t } = require('./i18n.js');
 
 const STATE_FILE_NAME = 'sync_state.json';
 const DEV_STATE_FILE_NAME = 'sync_state.dev.json';
@@ -36,7 +37,7 @@ const store = createSecretStore({
   header: 'esprin-nemo-sync-token/1',
   fileName: 'sync_token.bin',
   devFileName: 'sync_token.dev.bin',
-  label: '同步令牌'
+  label: t('同步令牌')
 });
 
 let ipcRegistered = false;
@@ -98,9 +99,9 @@ function autoSyncIntervalMs(config) {
 }
 
 function validateConfig(config) {
-  if (!config.enabled) return { error: '自建同步尚未启用，请先在「设置 → 数据与存储」中打开' };
-  if (!config.url) return { error: '请先填写同步服务器地址（以 http:// 或 https:// 开头）' };
-  if (!store.status().hasKey) return { error: '请先填写访问令牌（在设置页用「账户登录」生成，或在服务端管理页创建：服务器地址 + /admin）' };
+  if (!config.enabled) return { error: t('自建同步尚未启用，请先在「设置 → 数据与存储」中打开') };
+  if (!config.url) return { error: t('请先填写同步服务器地址（以 http:// 或 https:// 开头）') };
+  if (!store.status().hasKey) return { error: t('请先填写访问令牌（在设置页用「账户登录」生成，或在服务端管理页创建：服务器地址 + /admin）') };
   return {};
 }
 
@@ -294,24 +295,24 @@ function decideApply(op, { localNewerPending = false, localExists = false, local
 }
 
 function describeHttpError(status) {
-  if (status === 401) return '同步令牌不正确（服务端要求 Bearer 令牌）';
-  if (status === 403) return '服务端拒绝访问';
-  if (status === 404) return '接口不存在，请确认地址指向 EsprinSync 且版本一致';
-  if (status >= 500) return '服务端返回错误';
-  return `请求失败（HTTP ${status}）`;
+  if (status === 401) return t('同步令牌不正确（服务端要求 Bearer 令牌）');
+  if (status === 403) return t('服务端拒绝访问');
+  if (status === 404) return t('接口不存在，请确认地址指向 EsprinSync 且版本一致');
+  if (status >= 500) return t('服务端返回错误');
+  return t('请求失败（HTTP {0}）', status);
 }
 
 function describeNetworkError(error) {
   const message = error && error.message ? String(error.message) : '';
-  if (/ENOTFOUND|EAI_AGAIN|getaddrinfo/i.test(message)) return '无法解析服务器域名，请检查地址与网络';
-  if (/ECONNREFUSED|ECONNRESET|ETIMEDOUT|socket hang up/i.test(message)) return '无法连接到服务器，请确认它已启动、地址与端口正确';
-  if (/certificate|SSL|TLS|self-signed/i.test(message)) return 'TLS 证书校验失败，请检查服务器地址与证书';
-  return message ? `请求失败：${message}` : '请求失败：无法连接到服务器';
+  if (/ENOTFOUND|EAI_AGAIN|getaddrinfo/i.test(message)) return t('无法解析服务器域名，请检查地址与网络');
+  if (/ECONNREFUSED|ECONNRESET|ETIMEDOUT|socket hang up/i.test(message)) return t('无法连接到服务器，请确认它已启动、地址与端口正确');
+  if (/certificate|SSL|TLS|self-signed/i.test(message)) return t('TLS 证书校验失败，请检查服务器地址与证书');
+  return message ? t('请求失败：{0}', message) : t('请求失败：无法连接到服务器');
 }
 
 async function apiRequest(method, pathname, { body, timeoutMs = REQUEST_TIMEOUT_MS } = {}) {
   const config = readSyncConfig();
-  if (!config.url) return { ok: false, error: '尚未填写同步服务器地址' };
+  if (!config.url) return { ok: false, error: t('尚未填写同步服务器地址') };
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -341,14 +342,14 @@ async function apiRequest(method, pathname, { body, timeoutMs = REQUEST_TIMEOUT_
       const detail = parsed && parsed.error ? parsed.error : describeHttpError(response.status);
       return { ok: false, status: response.status, error: detail };
     }
-    if (!parsed) return { ok: false, error: '服务器返回的不是 JSON，请确认地址指向 EsprinSync' };
+    if (!parsed) return { ok: false, error: t('服务器返回的不是 JSON，请确认地址指向 EsprinSync') };
     return { ok: true, status: response.status, data: parsed };
   } catch (error) {
     const aborted = error && error.name === 'AbortError';
     return {
       ok: false,
       status: 0,
-      error: aborted ? `请求超时（超过 ${Math.round(timeoutMs / 1000)} 秒）` : describeNetworkError(error)
+      error: aborted ? t('请求超时（超过 {0} 秒）', Math.round(timeoutMs / 1000)) : describeNetworkError(error)
     };
   } finally {
     clearTimeout(timer);
@@ -357,11 +358,11 @@ async function apiRequest(method, pathname, { body, timeoutMs = REQUEST_TIMEOUT_
 
 async function loginWithAccount({ account, password, tokenName } = {}) {
   const config = readSyncConfig();
-  if (!config.url) return { ok: false, error: '请先填写同步服务器地址（以 http:// 或 https:// 开头）' };
+  if (!config.url) return { ok: false, error: t('请先填写同步服务器地址（以 http:// 或 https:// 开头）') };
 
   const name = String(account == null ? '' : account).trim();
   const secret = String(password == null ? '' : password);
-  if (!secret) return { ok: false, error: '请填写账户密码' };
+  if (!secret) return { ok: false, error: t('请填写账户密码') };
 
   const result = await apiRequest('POST', `${ADMIN_API_PATH}/tokens/generate`, {
     body: {
@@ -375,7 +376,7 @@ async function loginWithAccount({ account, password, tokenName } = {}) {
   if (!result.ok) return { ok: false, status: result.status, error: result.error };
 
   const token = result.data && typeof result.data.token === 'string' ? result.data.token.trim() : '';
-  if (!token) return { ok: false, error: '服务器没有返回令牌，请确认地址指向 EsprinSync 且版本一致' };
+  if (!token) return { ok: false, error: t('服务器没有返回令牌，请确认地址指向 EsprinSync 且版本一致') };
 
   const saved = store.write(token);
   if (!saved.ok) return saved;
@@ -501,9 +502,9 @@ async function requestShare(payload = {}) {
   if (checked.error) return { ok: false, error: checked.error };
 
   const relative = normalizeRelative(payload.path);
-  if (!relative) return { ok: false, error: '这篇笔记还没有归属，无法共享' };
+  if (!relative) return { ok: false, error: t('这篇笔记还没有归属，无法共享') };
   const target = String(payload.target == null ? '' : payload.target).trim();
-  if (!target) return { ok: false, error: '请填写对方的用户 ID' };
+  if (!target) return { ok: false, error: t('请填写对方的用户 ID') };
 
   const result = await apiRequest('POST', `${SYNC_PATH}/shares/request`, {
     body: { path: relative, target }
@@ -517,7 +518,7 @@ async function shareAction(pathname, payload = {}) {
   if (checked.error) return { ok: false, error: checked.error };
 
   const id = String(payload.id == null ? '' : payload.id).trim();
-  if (!id) return { ok: false, error: '缺少共享记录标识' };
+  if (!id) return { ok: false, error: t('缺少共享记录标识') };
 
   const body = { id };
   if (pathname.endsWith('/respond')) body.accept = payload.accept !== false;
@@ -525,7 +526,7 @@ async function shareAction(pathname, payload = {}) {
   const result = await apiRequest('POST', `${SYNC_PATH}${pathname}`, { body });
   if (!result.ok) return { ok: false, status: result.status, error: result.error };
 
-  const synced = await syncNow({ reason: '团队笔记' });
+  const synced = await syncNow({ reason: t('团队笔记') });
   return {
     ok: true,
     status: result.data.status || '',
@@ -613,7 +614,7 @@ if (isSelfPushed(op.seq)) return;
     writeOutbox(readOutbox().filter((item) => item.path !== relative));
     applied.push({ path: relative, action: 'written' });
   } else {
-    applied.push({ path: relative, action: 'error', error: '写入失败' });
+    applied.push({ path: relative, action: 'error', error: t('写入失败') });
   }
 }
 
@@ -681,24 +682,24 @@ function journalFinalState(entries) {
 }
 
 function readJournalFile(filePath, { reload = false } = {}) {
-  if (!filePath || typeof filePath !== 'string') return { ok: false, error: '请先选择一份日志文件' };
+  if (!filePath || typeof filePath !== 'string') return { ok: false, error: t('请先选择一份日志文件') };
 
   let file = '';
   try {
     file = path.resolve(filePath);
   } catch (error) {
-    return { ok: false, error: '日志文件路径不合法' };
+    return { ok: false, error: t('日志文件路径不合法') };
   }
 
   let stat = null;
   try {
     stat = fs.statSync(file);
   } catch (error) {
-    return { ok: false, error: `读不到这个文件：${error.message}` };
+    return { ok: false, error: t('读不到这个文件：{0}', error.message) };
   }
-  if (!stat.isFile()) return { ok: false, error: '所选路径不是一个文件' };
+  if (!stat.isFile()) return { ok: false, error: t('所选路径不是一个文件') };
   if (stat.size > JOURNAL_MAX_BYTES) {
-    return { ok: false, error: `日志太大（${formatBytes(stat.size)}），超过 ${formatBytes(JOURNAL_MAX_BYTES)} 的读取上限` };
+    return { ok: false, error: t('日志太大（{0}），超过 {1} 的读取上限', formatBytes(stat.size), formatBytes(JOURNAL_MAX_BYTES)) };
   }
 
   if (!reload && parsedJournalCache
@@ -712,7 +713,7 @@ function readJournalFile(filePath, { reload = false } = {}) {
   try {
     text = fs.readFileSync(file, 'utf8');
   } catch (error) {
-    return { ok: false, error: `读取日志失败：${error.message}` };
+    return { ok: false, error: t('读取日志失败：{0}', error.message) };
   }
 
   const parsed = parseJournalText(text);
@@ -720,8 +721,8 @@ function readJournalFile(filePath, { reload = false } = {}) {
     return {
       ok: false,
       error: parsed.invalid
-        ? '这个文件里没有可用的操作：每行应当是一条 JSON 操作记录（是不是选错了文件？）'
-        : '这个文件是空的'
+        ? t('这个文件里没有可用的操作：每行应当是一条 JSON 操作记录（是不是选错了文件？）')
+        : t('这个文件是空的')
     };
   }
 
@@ -771,13 +772,13 @@ function applyJournalEntries(entries, rootDir) {
         fs.unlinkSync(target);
         applied.deleted += 1;
       } catch (error) {
-        applied.errors.push(`${entry.path}：${error.message}`);
+        applied.errors.push(t('{0}：{1}', entry.path, error.message));
       }
       continue;
     }
 
     if (writeFileAtomicBuffer(target, decodeOpPayload(entry))) applied.written += 1;
-    else applied.errors.push(`${entry.path}：写入失败`);
+    else applied.errors.push(t('{0}：写入失败', entry.path));
   }
 
   return applied;
@@ -788,15 +789,15 @@ function importJournalFile(payload = {}) {
   if (!parsed.ok) return parsed;
 
   const root = resolveDataDir();
-  if (!root) return { ok: false, error: '数据目录不可用，无法导入' };
+  if (!root) return { ok: false, error: t('数据目录不可用，无法导入') };
 
   const entries = orderJournalEntries(parsed.entries);
   const applied = applyJournalEntries(entries, root);
 
   parsedJournalCache = null;
   const failed = applied.errors.length;
-  const summary = `导入完成：写入 ${applied.written} 个文件，删除 ${applied.deleted} 个，跳过 ${applied.skipped} 个`
-    + (failed ? `，失败 ${failed} 个` : '');
+  const summary = t('导入完成：写入 {0} 个文件，删除 {1} 个，跳过 {2} 个', applied.written, applied.deleted, applied.skipped)
+    + (failed ? t('，失败 {0} 个', failed) : '');
 
   return {
     ok: true,
@@ -823,24 +824,24 @@ function exportJournalToFolder(payload = {}) {
   if (!parsed.ok) return parsed;
 
   const rawTarget = String(payload.targetDir || '');
-  if (!rawTarget) return { ok: false, error: '请先选择要导出到的文件夹' };
+  if (!rawTarget) return { ok: false, error: t('请先选择要导出到的文件夹') };
 
   let target = '';
   try {
     target = path.resolve(rawTarget);
   } catch (error) {
-    return { ok: false, error: '导出目录不合法' };
+    return { ok: false, error: t('导出目录不合法') };
   }
 
   const dataRoot = resolveDataDir();
   if (dataRoot && isSameOrInside(target, dataRoot)) {
-    return { ok: false, error: '导出目录不能位于数据目录内：导出的文件会被当成数据，混进同步里' };
+    return { ok: false, error: t('导出目录不能位于数据目录内：导出的文件会被当成数据，混进同步里') };
   }
 
   try {
     fs.mkdirSync(target, { recursive: true });
   } catch (error) {
-    return { ok: false, error: `无法创建导出目录：${error.message}` };
+    return { ok: false, error: t('无法创建导出目录：{0}', error.message) };
   }
 
   const final = journalFinalState(orderJournalEntries(parsed.entries));
@@ -856,7 +857,7 @@ function exportJournalToFolder(payload = {}) {
       files += 1;
       bytes += buffer.length;
     } else {
-      errors.push(`${relative}：写入失败`);
+      errors.push(t('{0}：写入失败', relative));
     }
   }
 
@@ -868,7 +869,7 @@ function exportJournalToFolder(payload = {}) {
     files,
     bytes,
     errors: errors.slice(0, 10),
-    summary: `已把《${path.basename(parsed.file)}》摊成 ${files} 个文件（${formatBytes(bytes)}）`
+    summary: t('已把《{0}》摊成 {1} 个文件（{2}）', path.basename(parsed.file), files, formatBytes(bytes))
   };
 }
 
@@ -927,16 +928,16 @@ function buildSummary({ applied, pushed, remaining }) {
   const deleted = applied.filter((item) => item.action === 'deleted').length;
   const keptLocal = applied.filter((item) => item.action === 'kept-local').length;
   const parts = [];
-  if (written) parts.push(`写入 ${written}`);
-  if (deleted) parts.push(`删除 ${deleted}`);
-  if (keptLocal) parts.push(`保留本地 ${keptLocal}`);
-  if (pushed) parts.push(`推送 ${pushed}`);
-  if (remaining) parts.push(`待推送 ${remaining}`);
-  return parts.length ? `同步完成：${parts.join('、')}` : '同步完成：两侧已一致';
+  if (written) parts.push(t('写入 {0}', written));
+  if (deleted) parts.push(t('删除 {0}', deleted));
+  if (keptLocal) parts.push(t('保留本地 {0}', keptLocal));
+  if (pushed) parts.push(t('推送 {0}', pushed));
+  if (remaining) parts.push(t('待推送 {0}', remaining));
+  return parts.length ? t('同步完成：{0}', parts.join('、')) : t('同步完成：两侧已一致');
 }
 
-async function syncNow({ full = false, reason = '手动' } = {}) {
-  if (running) return { ok: false, error: '上一次同步还没有结束' };
+async function syncNow({ full = false, reason = t('手动') } = {}) {
+  if (running) return { ok: false, error: t('上一次同步还没有结束') };
 
   const config = readSyncConfig();
   const checked = validateConfig(config);
@@ -1055,7 +1056,7 @@ const identity = await ensureJournalIdentity();
   const pushed = await pushOutbox();
   if (!pushed.ok) return { ok: false, error: pushed.error };
 
-  const summary = `首次接入：拉取 ${pulled.applied.length} 条，推送 ${pushed.pushed} 个本地文件`;
+  const summary = t('首次接入：拉取 {0} 条，推送 {1} 个本地文件', pulled.applied.length, pushed.pushed);
   saveState({ lastSyncAt: Date.now(), lastSyncSummary: summary });
   lastError = '';
 
@@ -1118,12 +1119,12 @@ function applyAutoSyncRuntime() {
 
   if (!startupSyncScheduled) {
     startupSyncScheduled = true;
-    autoFirstTimer = setTimeout(() => { autoSync('启动'); }, AUTO_FIRST_SYNC_DELAY_MS);
+    autoFirstTimer = setTimeout(() => { autoSync(t('启动')); }, AUTO_FIRST_SYNC_DELAY_MS);
   }
 
   const intervalMs = autoSyncIntervalMs(config);
   if (intervalMs > 0) {
-    autoTimer = setInterval(() => { autoSync('定时'); }, intervalMs);
+    autoTimer = setInterval(() => { autoSync(t('定时')); }, intervalMs);
   }
 }
 
@@ -1143,43 +1144,43 @@ async function diagnose() {
   const state = currentState({ reload: true });
   const lines = [];
 
-  lines.push('=== EsprinNemo 自建同步诊断 ===');
-  lines.push(`时间：${new Date().toLocaleString()}`);
-  lines.push(`服务器地址：${config.url || '（未填写）'}`);
-  lines.push(`启用：${config.enabled ? '是' : '否'}；自动同步：${config.autoSync}`
-    + `${config.autoSync === 'custom' ? `（${config.autoSyncSeconds} 秒）` : ''}`);
-  lines.push(`设备 ID：${state.deviceId}；设备名：${config.device || '（未填）'}`);
-  lines.push(`已应用到序号：${state.lastSeq}；最近同步：${state.lastSyncAt ? new Date(state.lastSyncAt).toLocaleString() : '（从未）'}`);
-  lines.push(`待推送操作：${readOutbox().length} 条`);
-  lines.push(`令牌：${store.status().hasKey ? '已保存' : '未保存'}`);
-  lines.push(`状态文件：${stateFilePath() || '（配置目录不可用）'}`);
-  lines.push(`待推送队列：${outboxFilePath() || '（配置目录不可用）'}`);
+  lines.push(t('=== EsprinNemo 自建同步诊断 ==='));
+  lines.push(t('时间：{0}', new Date().toLocaleString()));
+  lines.push(t('服务器地址：{0}', config.url || t('（未填写）')));
+  lines.push(t('启用：{0}；自动同步：{1}', config.enabled ? t('是') : t('否'), config.autoSync)
+    + (config.autoSync === 'custom' ? t('（{0} 秒）', config.autoSyncSeconds) : ''));
+  lines.push(t('设备 ID：{0}；设备名：{1}', state.deviceId, config.device || t('（未填）')));
+  lines.push(t('已应用到序号：{0}；最近同步：{1}', state.lastSeq, state.lastSyncAt ? new Date(state.lastSyncAt).toLocaleString() : t('（从未）')));
+  lines.push(t('待推送操作：{0} 条', readOutbox().length));
+  lines.push(t('令牌：{0}', store.status().hasKey ? t('已保存') : t('未保存')));
+  lines.push(t('状态文件：{0}', stateFilePath() || t('（配置目录不可用）')));
+  lines.push(t('待推送队列：{0}', outboxFilePath() || t('（配置目录不可用）')));
 
   const outbox = readOutbox();
   if (outbox.length) {
-    lines.push('', '--- 待推送操作（最多 30 条）---');
+    lines.push('', t('--- 待推送操作（最多 30 条）---'));
     outbox.slice(0, 30).forEach((op) => {
-      lines.push(`  ${op.op === 'del' ? '删除' : '写入'}  ${op.path}  time=${op.time}`);
+      lines.push(`  ${op.op === 'del' ? t('删除') : t('写入')}  ${op.path}  time=${op.time}`);
     });
   }
 
   const health = await apiRequest('GET', `${SYNC_PATH}/health`, { timeoutMs: 8000 });
-  lines.push('', `--- 服务端 ${SYNC_PATH}/health ---`);
-  lines.push(health.ok ? JSON.stringify(health.data) : `失败：${health.error}`);
+  lines.push('', t('--- 服务端 {0}/health ---', SYNC_PATH));
+  lines.push(health.ok ? JSON.stringify(health.data) : t('失败：{0}', health.error));
 
   if (health.ok) {
     const serverState = await apiRequest('GET', `${SYNC_PATH}/state`);
     if (serverState.ok) {
       const files = Object.keys(serverState.data.files || {});
       const deleted = Object.keys(serverState.data.deleted || {});
-      lines.push('', `--- 服务端状态：最新序号 ${serverState.data.latestSeq}，存活 ${files.length} 个文件，删除记录 ${deleted.length} 条 ---`);
-      lines.push(`  日志身份：${serverState.data.journalId || '（服务端未提供）'}`);
+      lines.push('', t('--- 服务端状态：最新序号 {0}，存活 {1} 个文件，删除记录 {2} 条 ---', serverState.data.latestSeq, files.length, deleted.length));
+      lines.push(t('  日志身份：{0}', serverState.data.journalId || t('（服务端未提供）')));
       files.slice(0, 40).forEach((file) => {
         const info = serverState.data.files[file];
-        lines.push(`  ${file}  seq=${info.seq}  device=${info.device || '（未知）'}`);
+        lines.push(`  ${file}  seq=${info.seq}  device=${info.device || t('（未知）')}`);
       });
       if (deleted.length) {
-        lines.push('  已删除：' + deleted.slice(0, 20).join('、'));
+        lines.push(t('  已删除：') + deleted.slice(0, 20).join(t('、')));
       }
 
 const localFiles = scanDataDir(resolveDataDir());
@@ -1191,32 +1192,32 @@ const localFiles = scanDataDir(resolveDataDir());
       const remoteLatest = Number(serverState.data.latestSeq) || 0;
       const idMismatch = !!serverState.data.journalId && serverState.data.journalId !== state.journalId;
 
-      lines.push('', '--- 与服务端的差异 ---');
-      lines.push(`  日志身份：服务端 ${serverState.data.journalId || '（未提供）'}；本机记录 ${state.journalId || '（无）'}`
-        + `${idMismatch ? '  → 不一致，下次同步会自动归零并全量重拉' : ''}`);
-      lines.push(`  序号：本机已应用到 ${state.lastSeq}，服务端最新 ${remoteLatest}`
-        + `${remoteLatest < state.lastSeq ? '  → 服务端日志比本机旧（换过目录 / 清空过），下次同步会自动归零重拉' : ''}`);
-      lines.push(`  本地 ${localFiles.size} 个文件；服务端从未见过的 ${neverSeen.length} 个；服务端有而本地没有的 ${localMissing.length} 个`);
+      lines.push('', t('--- 与服务端的差异 ---'));
+      lines.push(t('  日志身份：服务端 {0}；本机记录 {1}', serverState.data.journalId || t('（未提供）'), state.journalId || t('（无）'))
+        + (idMismatch ? t('  → 不一致，下次同步会自动归零并全量重拉') : ''));
+      lines.push(t('  序号：本机已应用到 {0}，服务端最新 {1}', state.lastSeq, remoteLatest)
+        + (remoteLatest < state.lastSeq ? t('  → 服务端日志比本机旧（换过目录 / 清空过），下次同步会自动归零重拉') : ''));
+      lines.push(t('  本地 {0} 个文件；服务端从未见过的 {1} 个；服务端有而本地没有的 {2} 个', localFiles.size, neverSeen.length, localMissing.length));
       if (neverSeen.length) {
-        lines.push(`  从未上传：${neverSeen.slice(0, 10).join('、')}${neverSeen.length > 10 ? ' 等' : ''}`);
-        lines.push('  → 刚配置好时点「首次接入」可以一次把它们推上去');
+        lines.push(t('  从未上传：{0}{1}', neverSeen.slice(0, 10).join(t('、')), neverSeen.length > 10 ? t(' 等') : ''));
+        lines.push(t('  → 刚配置好时点「首次接入」可以一次把它们推上去'));
       }
       if (localMissing.length) {
-        lines.push(`  本地缺失：${localMissing.slice(0, 10).join('、')}${localMissing.length > 10 ? ' 等' : ''}`);
+        lines.push(t('  本地缺失：{0}{1}', localMissing.slice(0, 10).join(t('、')), localMissing.length > 10 ? t(' 等') : ''));
       }
     } else {
-      lines.push(`--- 拉取服务端状态失败：${serverState.error} ---`);
+      lines.push(t('--- 拉取服务端状态失败：{0} ---', serverState.error));
     }
 
 const ops = await apiRequest('GET', `${SYNC_PATH}/ops?since=${state.lastSeq}&limit=${PAGE_LIMIT}`);
     if (ops.ok) {
       const list = Array.isArray(ops.data.ops) ? ops.data.ops : [];
-      lines.push('', `--- 计划：还有 ${list.length} 条操作待重放 ---`);
+      lines.push('', t('--- 计划：还有 {0} 条操作待重放 ---', list.length));
       list.slice(0, 30).forEach((op) => {
         const relative = normalizeRelative(op.path);
         const exists = relative ? fs.existsSync(dataPath(relative)) : false;
-        lines.push(`  ${op.op === 'del' ? '删除' : '写入'}  ${op.path}  seq=${op.seq}`
-          + `  device=${op.device || '（未知）'}  本地${exists ? '存在' : '不存在'}`);
+        lines.push(`  ${op.op === 'del' ? t('删除') : t('写入')}  ${op.path}  seq=${op.seq}`
+          + t('  device={0}  本地{1}', op.device || t('（未知）'), exists ? t('存在') : t('不存在')));
       });
     }
   }
@@ -1263,7 +1264,7 @@ ipcMain.handle('sync:login', (event, payload) => loginWithAccount(payload || {})
 
 ipcMain.handle('sync:test', async () => {
     const config = readSyncConfig();
-    if (!config.url) return { ok: false, error: '请先填写服务器地址（以 http:// 或 https:// 开头）' };
+    if (!config.url) return { ok: false, error: t('请先填写服务器地址（以 http:// 或 https:// 开头）') };
 
     const health = await apiRequest('GET', `${SYNC_PATH}/health`, { timeoutMs: 8000 });
     if (!health.ok) return { ok: false, error: health.error };
@@ -1273,7 +1274,7 @@ ipcMain.handle('sync:test', async () => {
       return {
         ok: false,
         error: stateResult.status === 401
-          ? '能连上服务器，但需要访问令牌：可在设置页用「账户登录」生成，或在下面填写令牌后重试'
+          ? t('能连上服务器，但需要访问令牌：可在设置页用「账户登录」生成，或在下面填写令牌后重试')
           : stateResult.error
       };
     }
@@ -1289,7 +1290,7 @@ ipcMain.handle('sync:test', async () => {
     };
   });
 
-  ipcMain.handle('sync:now', () => syncNow({ reason: '手动' }));
+  ipcMain.handle('sync:now', () => syncNow({ reason: t('手动') }));
 
 ipcMain.handle('sync:claim-ids', (event, payload) => claimRecycledIds(payload || {}));
 
@@ -1338,12 +1339,12 @@ async function showOpenDialogFor(event, options) {
 function registerJournalIpc() {
   ipcMain.handle('journal:pick-file', async (event) => {
     const result = await showOpenDialogFor(event, {
-      title: '选择服务端的日志文件（journal.log）',
-      buttonLabel: '选择日志',
+      title: t('选择服务端的日志文件（journal.log）'),
+      buttonLabel: t('选择日志'),
       properties: ['openFile'],
       filters: [
-        { name: '日志文件（journal.log）', extensions: ['log', 'jsonl', 'ndjson', 'txt'] },
-        { name: '所有文件', extensions: ['*'] }
+        { name: t('日志文件（journal.log）'), extensions: ['log', 'jsonl', 'ndjson', 'txt'] },
+        { name: t('所有文件'), extensions: ['*'] }
       ]
     });
     if (result.canceled || !result.filePaths.length) return { canceled: true, path: '' };
@@ -1352,8 +1353,8 @@ function registerJournalIpc() {
 
   ipcMain.handle('journal:pick-folder', async (event) => {
     const result = await showOpenDialogFor(event, {
-      title: '选择导出到的文件夹',
-      buttonLabel: '导出到这里',
+      title: t('选择导出到的文件夹'),
+      buttonLabel: t('导出到这里'),
       properties: ['openDirectory', 'createDirectory']
     });
     if (result.canceled || !result.filePaths.length) return { canceled: true, dir: '' };

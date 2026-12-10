@@ -78,13 +78,13 @@ function trimAiConversations() {
 function aiChatDisplayTitle(chat) {
     if (chat.title) return chat.title;
     const firstQuestion = chat.messages.find(msg => msg.role === 'user' && msg.content);
-    return firstQuestion ? deriveAiChatTitle(firstQuestion.content) : '新对话';
+    return firstQuestion ? deriveAiChatTitle(firstQuestion.content) : t('新对话');
 }
 
 function deriveAiChatTitle(text) {
     const line = String(text || '').split('\n').map(part => part.trim()).find(Boolean) || '';
     const cleaned = line.replace(/[#>*`_~]+/g, '').replace(/\s+/g, ' ').trim();
-    if (!cleaned) return '新对话';
+    if (!cleaned) return t('新对话');
     return cleaned.length > AI_CHAT_TITLE_MAX_LENGTH
         ? `${cleaned.slice(0, AI_CHAT_TITLE_MAX_LENGTH)}…`
         : cleaned;
@@ -150,12 +150,12 @@ async function deleteAiConversation(id) {
     if (!chat) return;
 
     const rounds = chat.messages.filter(msg => msg.role === 'user').length;
-    const confirmed = await showConfirm(`删除对话“${aiChatDisplayTitle(chat)}”？`, {
-        title: '删除对话',
-        detail: `${rounds ? `其中的 ${rounds} 轮问答将` : '该对话将'}连同 ai_chats 下的对话文件一并从本机永久移除，此操作无法撤销。`,
+    const confirmed = await showConfirm(t('删除对话“{0}”？', aiChatDisplayTitle(chat)), {
+        title: t('删除对话'),
+        detail: t('{0}连同 ai_chats 下的对话文件一并从本机永久移除，此操作无法撤销。', rounds ? t('其中的 {0} 轮问答将', rounds) : t('该对话将')),
         type: 'warning',
         icon: 'trash',
-        confirmLabel: '删除',
+        confirmLabel: t('删除'),
         danger: true
     });
     if (!confirmed) return;
@@ -174,18 +174,18 @@ async function deleteAiConversation(id) {
     renderAiChatList();
     updateAiScopeOptions();
     updateAiComposerState();
-    showToast('已删除对话');
+    showToast(t('已删除对话'));
 }
 
 async function renameAiConversation(id) {
     const chat = findAiConversation(id);
     if (!chat) return;
 
-    const value = await showPrompt('对话名称', {
-        title: '重命名对话',
+    const value = await showPrompt(t('对话名称'), {
+        title: t('重命名对话'),
         value: chat.title || '',
-        placeholder: '留空则按第一条提问自动命名',
-        confirmLabel: '保存'
+        placeholder: t('留空则按第一条提问自动命名'),
+        confirmLabel: t('保存')
     });
     if (value === null) return;
 
@@ -193,7 +193,7 @@ async function renameAiConversation(id) {
     touchAiConversation(chat);
     saveAiChat(chat);
     renderAiChatList();
-    showToast(value ? '已重命名对话' : '已恢复自动标题');
+    showToast(value ? t('已重命名对话') : t('已恢复自动标题'));
 }
 
 function openAiDrawer() {
@@ -238,7 +238,7 @@ function renderAiChatList() {
     if (!State.aiConversations.length) {
         const empty = document.createElement('div');
         empty.className = 'ai-chat-empty';
-        empty.textContent = '还没有对话记录';
+        empty.textContent = t('还没有对话记录');
         list.appendChild(empty);
         return;
     }
@@ -260,8 +260,8 @@ function renderAiChatList() {
         const meta = document.createElement('div');
         meta.className = `ai-chat-item-meta${streaming ? ' streaming' : ''}`;
         const parts = [];
-        if (streaming) parts.push('生成中');
-        parts.push(rounds ? `${rounds} 轮问答` : '还没有提问');
+        if (streaming) parts.push(t('生成中'));
+        parts.push(rounds ? t('{0} 轮问答', rounds) : t('还没有提问'));
         parts.push(formatDate(chat.updatedAt));
         meta.textContent = parts.join(' · ');
 
@@ -271,8 +271,8 @@ function renderAiChatList() {
 
         const actions = document.createElement('div');
         actions.className = 'ai-chat-item-actions';
-        actions.appendChild(createAiChatActionButton('pencil', '重命名', () => renameAiConversation(chat.id)));
-        actions.appendChild(createAiChatActionButton('trash-2', '删除', () => deleteAiConversation(chat.id)));
+        actions.appendChild(createAiChatActionButton('pencil', t('重命名'), () => renameAiConversation(chat.id)));
+        actions.appendChild(createAiChatActionButton('trash-2', t('删除'), () => deleteAiConversation(chat.id)));
         item.appendChild(actions);
 
         list.appendChild(item);

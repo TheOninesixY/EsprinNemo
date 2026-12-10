@@ -1,6 +1,8 @@
 const { BrowserWindow, ipcMain, nativeTheme } = require('electron');
 const path = require('path');
 const { buildWindowAppearance, safeResolve } = require('./window_appearance.js');
+const i18n = require('./i18n.js');
+const { t } = i18n;
 
 const DIALOG_HTML = path.join(__dirname, '..', 'renderer', 'dialog.html');
 
@@ -65,10 +67,10 @@ function configureDialogWindows({ getTheme, getAccent, getRadius, getFonts, icon
 
 function currentAppearance() {
   return buildWindowAppearance({
-    theme: safeResolve(resolveTheme, 'dark', '主题'),
-    accent: safeResolve(resolveAccent, '', '主题色'),
-    radius: safeResolve(resolveRadius, 'default', '圆角尺度'),
-    fonts: safeResolve(resolveFonts, {}, '字体')
+    theme: safeResolve(resolveTheme, 'dark', t('主题')),
+    accent: safeResolve(resolveAccent, '', t('主题色')),
+    radius: safeResolve(resolveRadius, 'default', t('圆角尺度')),
+    fonts: safeResolve(resolveFonts, {}, t('字体'))
   });
 }
 
@@ -124,12 +126,12 @@ function normalizeOptions(raw) {
 
   const rawButtons = Array.isArray(source.buttons) && source.buttons.length
     ? source.buttons
-    : [{ label: '确定' }];
+    : [{ label: t('确定') }];
   const buttons = rawButtons.map((item, index) => {
     const button = item && typeof item === 'object' ? item : { label: item };
     return {
       id: typeof button.id === 'string' && button.id ? button.id : `btn-${index}`,
-      label: button.label == null ? '确定' : String(button.label),
+      label: button.label == null ? t('确定') : String(button.label),
       variant: buttonVariant(button.variant),
       cancel: !!button.cancel,
       isDefault: !!button.default
@@ -294,7 +296,7 @@ function showDialogWindow(owner, rawOptions) {
       webPreferences: {
         nodeIntegration: true,
         contextIsolation: false,
-        additionalArguments: appearance.args
+        additionalArguments: [...appearance.args, i18n.languageArg()]
       }
     });
 

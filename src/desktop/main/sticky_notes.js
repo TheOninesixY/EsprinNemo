@@ -5,6 +5,8 @@ const { writeFileAtomic } = require('./data_path.js');
 const { keepDesktopLevel, raiseAboveDesktop, setDesktopLevel } = require('./desktop_layer.js');
 const { syncDesktopMenu } = require('./desktop_menu.js');
 const { buildWindowAppearance, safeResolve } = require('./window_appearance.js');
+const i18n = require('./i18n.js');
+const { t } = i18n;
 
 const STICKY_HTML = path.join(__dirname, '..', 'renderer', 'sticky.html');
 
@@ -70,15 +72,15 @@ function configureStickyNotes({ getTheme, getAccent, getRadius, getFonts, getDat
 
 function currentAppearance() {
   return buildWindowAppearance({
-    theme: safeResolve(resolveTheme, 'dark', '主题'),
-    accent: safeResolve(resolveAccent, '', '主题色'),
-    radius: safeResolve(resolveRadius, 'default', '圆角尺度'),
-    fonts: safeResolve(resolveFonts, {}, '字体')
+    theme: safeResolve(resolveTheme, 'dark', t('主题')),
+    accent: safeResolve(resolveAccent, '', t('主题色')),
+    radius: safeResolve(resolveRadius, 'default', t('圆角尺度')),
+    fonts: safeResolve(resolveFonts, {}, t('字体'))
   });
 }
 
 function readStickyConfig() {
-  const config = safeResolve(resolveConfig, {}, '便利贴设置');
+  const config = safeResolve(resolveConfig, {}, t('便利贴设置'));
   const source = config && typeof config === 'object' && config.stickyNotes && typeof config.stickyNotes === 'object'
     ? config.stickyNotes
     : {};
@@ -384,7 +386,7 @@ function createWindowForItem(item) {
     fullscreenable: false,
     skipTaskbar: true,
     autoHideMenuBar: true,
-    title: '桌面便利贴',
+    title: t('桌面便利贴'),
 
     alwaysOnTop: false,
     backgroundColor: appearance.backgroundColor,
@@ -392,7 +394,7 @@ function createWindowForItem(item) {
     webPreferences: {
       nodeIntegration: true,
       contextIsolation: false,
-      additionalArguments: [...appearance.args, `${ITEM_ID_ARG}${item.id}`, `${DATA_DIR_ARG}${resolveDataDir()}`]
+      additionalArguments: [...appearance.args, `${ITEM_ID_ARG}${item.id}`, `${DATA_DIR_ARG}${resolveDataDir()}`, i18n.languageArg()]
     }
   });
 

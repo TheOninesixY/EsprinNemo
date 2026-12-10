@@ -40,12 +40,12 @@ function applySidebarCollapsed() {
 }
 
 function panelCategoryTitle(filter) {
-    if (filter === 'all') return '全部笔记';
-    if (filter === 'todos') return '全部待办';
-    if (filter === 'trash') return '废纸篓';
+    if (filter === 'all') return t('全部笔记');
+    if (filter === 'todos') return t('全部待办');
+    if (filter === 'trash') return t('废纸篓');
     if (filter.startsWith('folder:')) return filter.replace('folder:', '');
     if (filter.startsWith('tag:')) return '#' + filter.replace('tag:', '');
-    return '全部笔记';
+    return t('全部笔记');
 }
 
 function renderCounts() {
@@ -74,7 +74,7 @@ let activeNoteCount = 0;
     document.getElementById('count-all').textContent = activeNoteCount;
     document.getElementById('count-todos').textContent = activeTodoCount;
     document.getElementById('count-trash').textContent = trashedCount;
-    document.getElementById('sidebar-stat').textContent = `${activeNoteCount} 篇笔记 · ${activeTodoCount} 项待办`;
+    document.getElementById('sidebar-stat').textContent = t('{0} 篇笔记 · {1} 项待办', activeNoteCount, activeTodoCount);
 
     const inSettings = State.activeNoteId === 'settings';
     sidebarNavItems.forEach(el => {
@@ -227,8 +227,8 @@ if (!knownTabIds.has(id)) {
         if (id === 'settings') {
             tab.innerHTML = `
                 <span class="icon xs" style="opacity: 0.7;" data-lucide="settings" aria-hidden="true"></span>
-                <span class="tab-title">设置</span>
-                <button class="tab-close-btn" title="关闭设置">
+                <span class="tab-title">${t('设置')}</span>
+                <button class="tab-close-btn" title="${t('关闭设置')}">
                     <span class="icon xs" data-lucide="x" aria-hidden="true"></span>
                 </button>
             `;
@@ -244,7 +244,7 @@ if (!knownTabIds.has(id)) {
                 <span class="icon xs" style="opacity: 0.7;" data-lucide="${icon}" aria-hidden="true"></span>
                 ${secretIcon}
                 <span class="tab-title">${escapeHTML(itemDisplayTitle(item))}</span>
-                <button class="tab-close-btn" title="关闭标签">
+                <button class="tab-close-btn" title="${t('关闭标签')}">
                     <span class="icon xs" data-lucide="x" aria-hidden="true"></span>
                 </button>
             `;
@@ -587,7 +587,7 @@ function buildNotePreviewText(raw) {
 
 let start = 0;
     while (start < length && isPreviewWhitespace(raw.charCodeAt(start))) start++;
-    if (start >= length) return '暂无内容';
+    if (start >= length) return t('暂无内容');
 
 const lineBreak = raw.indexOf('\n', start);
     let end = lineBreak === -1 ? length : lineBreak;
@@ -601,7 +601,7 @@ const PREVIEW_TEXT_CACHE = new WeakMap();
 
 function notePreviewText(item) {
 
-    if (isSecretLocked(item)) return '已加密的正文';
+    if (isSecretLocked(item)) return t('已加密的正文');
 
     const raw = typeof item.content === 'string' ? item.content : '';
     const cached = PREVIEW_TEXT_CACHE.get(item);
@@ -613,9 +613,9 @@ function notePreviewText(item) {
 }
 
 function searchPlaceholderText(filter) {
-    if (filter === 'all') return '搜索笔记... (Ctrl+K)';
-    if (filter === 'todos') return '搜索待办... (Ctrl+K)';
-    return '搜索笔记与待办... (Ctrl+K)';
+    if (filter === 'all') return t('搜索笔记... (Ctrl+K)');
+    if (filter === 'todos') return t('搜索待办... (Ctrl+K)');
+    return t('搜索笔记与待办... (Ctrl+K)');
 }
 
 function renderListPanel() {
@@ -646,8 +646,8 @@ const token = ++listRenderToken;
 
         const keyword = State.searchQuery.trim();
         const hint = keyword
-            ? `当前视图内没有包含「${escapeHTML(keyword)}」的笔记或待办`
-            : '无匹配内容';
+            ? t('当前视图内没有包含「{0}」的笔记或待办', escapeHTML(keyword))
+            : t('无匹配内容');
         container.innerHTML = `
             <div style="text-align: center; padding: 32px 10px; color: var(--text-muted); font-size: 12px;">
                 ${hint}
@@ -706,7 +706,7 @@ function createCardTagChip(tag, { removable = false, itemId = '' } = {}) {
         const removeBtn = document.createElement('button');
         removeBtn.type = 'button';
         removeBtn.className = 'note-card-tag-remove';
-        removeBtn.title = '移除标签';
+        removeBtn.title = t('移除标签');
         removeBtn.innerHTML = '<span class="icon xs" data-lucide="x" aria-hidden="true"></span>';
         removeBtn.addEventListener('click', (event) => {
             event.stopPropagation();
@@ -721,11 +721,11 @@ function createCardTagChip(tag, { removable = false, itemId = '' } = {}) {
 function createCardFolderSelect(item) {
     const select = document.createElement('select');
     select.className = 'select-folder note-card-folder-select';
-    select.title = '选择文件夹';
+    select.title = t('选择文件夹');
 
     const folders = Array.isArray(State.folders) ? State.folders : [];
     const names = folders.includes(item.folder) ? folders : [item.folder, ...folders];
-    names.forEach(name => select.appendChild(createCardSelectOption(name, name)));
+    names.forEach(name => select.appendChild(createCardSelectOption(name, folderDisplayName(name))));
 
     select.value = item.folder;
     select.addEventListener('change', (event) => changeItemFolder(item.id, event.target.value));
@@ -736,8 +736,8 @@ function createCardTagAddButton(item) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'note-card-tag-add';
-    btn.title = '添加标签';
-    btn.setAttribute('aria-label', '添加标签');
+    btn.title = t('添加标签');
+    btn.setAttribute('aria-label', t('添加标签'));
     btn.innerHTML = '<span class="icon xs" data-lucide="plus" aria-hidden="true"></span>';
 
     btn.addEventListener('click', async (event) => {
@@ -752,7 +752,7 @@ function renderCardFolder(container, item, { editable = false } = {}) {
     if (!editable) {
         const folder = document.createElement('span');
         folder.className = 'note-card-folder';
-        folder.textContent = item.folder || '默认';
+        folder.textContent = folderDisplayName(item.folder);
         container.appendChild(folder);
         return;
     }
@@ -809,9 +809,9 @@ function createNoteCard(note) {
     card.className = `note-card ${note.id === State.activeNoteId ? 'active' : ''}`;
     card.innerHTML = `
         <div class="note-card-title">
-            <span class="note-card-title-text">${escapeHTML(note.title || '未命名笔记')}</span>
+            <span class="note-card-title-text">${escapeHTML(note.title || t('未命名笔记'))}</span>
             <div class="note-card-title-meta">
-                ${isSharedItem(note) ? `<span class="icon xs" title="来自账户 ${escapeHTML(note.shared.owner)} 的共享笔记" data-lucide="users" aria-hidden="true"></span>` : ''}
+                ${isSharedItem(note) ? `<span class="icon xs" title="${t('来自账户 {0} 的共享笔记', escapeHTML(note.shared.owner))}" data-lucide="users" aria-hidden="true"></span>` : ''}
                 ${note.locked === true ? `<span class="icon xs" style="color: var(--accent);" data-lucide="${note.unlocked === true ? 'lock-open' : 'lock'}" aria-hidden="true"></span>` : ''}
                 ${note.isPinned ? '<span class="icon xs" style="color: var(--text-secondary);" data-lucide="pin" aria-hidden="true"></span>' : ''}
                 <div class="note-card-folder-slot"></div>
@@ -933,7 +933,7 @@ if (typeof refreshTeamNotesSoon === 'function') refreshTeamNotesSoon();
     const titleInput = document.getElementById('input-note-title');
     const contentAreaInput = document.getElementById('textarea-note-content');
 
-    titleInput.placeholder = todoItem ? '无标题待办...' : '无标题笔记...';
+    titleInput.placeholder = todoItem ? t('无标题待办...') : t('无标题笔记...');
     if (document.activeElement !== titleInput) {
         titleInput.value = item.title || '';
     }
@@ -950,7 +950,7 @@ if (typeof refreshTeamNotesSoon === 'function') refreshTeamNotesSoon();
         State.folders.forEach(f => {
             const opt = document.createElement('option');
             opt.value = f;
-            opt.textContent = f;
+            opt.textContent = folderDisplayName(f);
             folderSelect.appendChild(opt);
         });
 
@@ -973,7 +973,7 @@ if (typeof refreshTeamNotesSoon === 'function') refreshTeamNotesSoon();
 
             if (!readOnly) {
                 const removeBtn = document.createElement('button');
-                removeBtn.title = '移除标签';
+                removeBtn.title = t('移除标签');
                 removeBtn.innerHTML = '<span class="icon xs" data-lucide="x" aria-hidden="true"></span>';
 
                 removeBtn.onclick = () => {
@@ -998,7 +998,7 @@ const doneBtn = document.getElementById('btn-todo-done');
     if (todoItem) {
         setLucideIcon(doneBtn.querySelector('.icon'), item.isDone ? 'circle-check' : 'circle');
         doneBtn.style.color = item.isDone ? 'var(--accent)' : 'var(--text-secondary)';
-        doneBtn.title = item.isDone ? '标记为未完成' : '标记为已完成';
+        doneBtn.title = item.isDone ? t('标记为未完成') : t('标记为已完成');
         doneBtn.disabled = readOnly;
     }
 

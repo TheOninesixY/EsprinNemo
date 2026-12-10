@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { app, safeStorage } = require('electron');
 const { getConfigDir, isDevRun } = require('./data_path.js');
+const { t } = require('./i18n.js');
 
 const MODE_ENCRYPTED = 'encrypted';
 const MODE_PLAIN = 'plain';
@@ -53,7 +54,7 @@ function writeFileAtomic(file, text, mode) {
   }
 }
 
-function createSecretStore({ header, fileName, devFileName = '', label = '密钥' }) {
+function createSecretStore({ header, fileName, devFileName = '', label = t('密钥') }) {
 
 function filePath(appLike = null) {
     const target = appLike || app;
@@ -112,7 +113,7 @@ function clear() {
       if (file && fs.existsSync(file)) fs.unlinkSync(file);
     } catch (error) {
       console.error('[Desktop:ERROR] 删除密钥文件失败:', error);
-      return { ok: false, error: `清除 ${label} 失败：${error.message}` };
+      return { ok: false, error: t('清除 {0} 失败：{1}', label, error.message) };
     }
     return { ok: true, ...status() };
   }
@@ -122,7 +123,7 @@ function write(value) {
     if (!text) return clear();
 
     const file = filePath();
-    if (!file) return { ok: false, error: `无法定位密钥存储位置，${label} 未保存` };
+    if (!file) return { ok: false, error: t('无法定位密钥存储位置，{0} 未保存', label) };
 
     try {
       fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -140,7 +141,7 @@ function write(value) {
       return { ok: true, ...status() };
     } catch (error) {
       console.error('[Desktop:ERROR] 保存密钥失败:', error);
-      return { ok: false, error: `保存 ${label} 失败：${error.message}` };
+      return { ok: false, error: t('保存 {0} 失败：{1}', label, error.message) };
     }
   }
 

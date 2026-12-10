@@ -118,7 +118,7 @@ const editorPane = document.getElementById('editor-pane');
 
             if (saved.length) {
                 insertAssetReferences(saved);
-                showToast(`已插入 ${saved.length} 个文件`);
+                showToast(t('已插入 {0} 个文件', saved.length));
             }
         });
     }
@@ -165,11 +165,11 @@ const settingTrashRetention = document.getElementById('setting-trash-retention')
             renderApp();
             if (removed > 0) ipcRenderer.send('settings:data-changed');
             if (!State.trashRetentionDays) {
-                showToast('已关闭废纸篓自动清理');
+                showToast(t('已关闭废纸篓自动清理'));
             } else if (removed > 0) {
-                showToast(`已自动清理 ${removed} 条超过 ${State.trashRetentionDays} 天的废纸篓内容`);
+                showToast(t('已自动清理 {0} 条超过 {1} 天的废纸篓内容', removed, State.trashRetentionDays));
             } else {
-                showToast(`废纸篓中超过 ${State.trashRetentionDays} 天的笔记与待办将被自动删除`);
+                showToast(t('废纸篓中超过 {0} 天的笔记与待办将被自动删除', State.trashRetentionDays));
             }
         };
     }
@@ -228,7 +228,7 @@ const btnAiAssistant = document.getElementById('btn-ai-assistant');
             a.download = `esprin_backup_${Date.now()}.json`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast('已导出完整备份');
+            showToast(t('已导出完整备份'));
         };
     }
 
@@ -267,16 +267,16 @@ const importIds = new Set();
 
                         saveConfig();
                         renderApp();
-                        showToast('备份导入成功');
+                        showToast(t('备份导入成功'));
                     } else {
-                        showToast('导入失败，文件格式错误');
+                        showToast(t('导入失败，文件格式错误'));
                     }
                 } catch (err) {
                     console.error('[Desktop:ERROR] 导入备份失败:', err);
-                    showToast('导入失败，文件格式错误');
+                    showToast(t('导入失败，文件格式错误'));
                 }
             };
-            reader.onerror = () => showToast('读取备份文件失败');
+            reader.onerror = () => showToast(t('读取备份文件失败'));
             reader.readAsText(file);
             e.target.value = '';
         };
@@ -361,20 +361,20 @@ const importIds = new Set();
             if (!item) return;
             const result = await ipcRenderer.invoke('fm:open-folder', { itemId: item.id });
             if (result && !result.ok && result.error) {
-                showToast('无法打开文件夹: ' + result.error);
+                showToast(t('无法打开文件夹: ') + result.error);
             }
         };
     }
 
 document.getElementById('btn-add-folder').onclick = async () => {
-        const name = await showPrompt('请输入新文件夹的名称', {
-            title: '新建文件夹',
-            placeholder: '文件夹名称...',
-            confirmLabel: '创建'
+        const name = await showPrompt(t('请输入新文件夹的名称'), {
+            title: t('新建文件夹'),
+            placeholder: t('文件夹名称...'),
+            confirmLabel: t('创建')
         });
         if (!name) return;
         if (State.folders.includes(name)) {
-            showToast('已存在同名文件夹');
+            showToast(t('已存在同名文件夹'));
             return;
         }
         State.folders.push(name);
@@ -424,18 +424,18 @@ if (key === 'tab') {
             const item = getActiveItem();
 
             if (!item) {
-                showToast('当前没有打开的内容');
+                showToast(t('当前没有打开的内容'));
                 return;
             }
 
             if (isReadOnlyItem(item)) {
-                showToast('废纸篓中的内容为只读');
+                showToast(t('废纸篓中的内容为只读'));
                 return;
             }
 
             autoSaveActiveItem();
             flushPendingSave();
-            showToast('已保存');
+            showToast(t('已保存'));
         }
     };
 }

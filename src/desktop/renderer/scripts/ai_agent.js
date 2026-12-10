@@ -10,14 +10,14 @@ const AI_AGENT_TOOLS = [
         type: 'function',
         function: {
             name: 'list_notes',
-            description: '列出笔记（可按文件夹、标签或关键词过滤），返回每篇笔记的 id、标题、文件夹、标签与修改时间。修改笔记前先用它找到目标笔记。',
+            description: t('列出笔记（可按文件夹、标签或关键词过滤），返回每篇笔记的 id、标题、文件夹、标签与修改时间。修改笔记前先用它找到目标笔记。'),
             parameters: {
                 type: 'object',
                 properties: {
-                    folder: { type: 'string', description: '只看该文件夹下的笔记，留空表示不限' },
-                    tag: { type: 'string', description: '只看带该标签的笔记，不要带 # 前缀' },
-                    keyword: { type: 'string', description: '标题或正文中包含该关键词' },
-                    limit: { type: 'integer', description: '最多返回多少篇，默认 20，最大 100' }
+                    folder: { type: 'string', description: t('只看该文件夹下的笔记，留空表示不限') },
+                    tag: { type: 'string', description: t('只看带该标签的笔记，不要带 # 前缀') },
+                    keyword: { type: 'string', description: t('标题或正文中包含该关键词') },
+                    limit: { type: 'integer', description: t('最多返回多少篇，默认 20，最大 100') }
                 }
             }
         }
@@ -26,11 +26,11 @@ const AI_AGENT_TOOLS = [
         type: 'function',
         function: {
             name: 'read_note',
-            description: '读取指定笔记的完整正文（正文过长时会被截断）。',
+            description: t('读取指定笔记的完整正文（正文过长时会被截断）。'),
             parameters: {
                 type: 'object',
                 properties: {
-                    id: { type: 'string', description: '笔记 id，也可用笔记标题代替' }
+                    id: { type: 'string', description: t('笔记 id，也可用笔记标题代替') }
                 },
                 required: ['id']
             }
@@ -40,15 +40,15 @@ const AI_AGENT_TOOLS = [
         type: 'function',
         function: {
             name: 'create_note',
-            description: '新建一篇笔记，返回新笔记的 id。',
+            description: t('新建一篇笔记，返回新笔记的 id。'),
             parameters: {
                 type: 'object',
                 properties: {
-                    title: { type: 'string', description: '笔记标题' },
-                    content: { type: 'string', description: '笔记正文（Markdown）' },
-                    folder: { type: 'string', description: '所属文件夹，必须是已存在的文件夹，默认“默认”' },
-                    tags: { type: 'array', items: { type: 'string' }, description: '标签列表，不要带 # 前缀' },
-                    pinned: { type: 'boolean', description: '是否置顶' }
+                    title: { type: 'string', description: t('笔记标题') },
+                    content: { type: 'string', description: t('笔记正文（Markdown）') },
+                    folder: { type: 'string', description: t('所属文件夹，必须是已存在的文件夹，默认“默认”') },
+                    tags: { type: 'array', items: { type: 'string' }, description: t('标签列表，不要带 # 前缀') },
+                    pinned: { type: 'boolean', description: t('是否置顶') }
                 },
                 required: ['content']
             }
@@ -58,13 +58,13 @@ const AI_AGENT_TOOLS = [
         type: 'function',
         function: {
             name: 'update_note_content',
-            description: '修改笔记正文：mode 为 replace 时整体替换，为 append 时追加到正文末尾。',
+            description: t('修改笔记正文：mode 为 replace 时整体替换，为 append 时追加到正文末尾。'),
             parameters: {
                 type: 'object',
                 properties: {
-                    id: { type: 'string', description: '笔记 id，也可用笔记标题代替' },
-                    content: { type: 'string', description: '新的正文内容（Markdown）' },
-                    mode: { type: 'string', enum: ['replace', 'append'], description: '默认为 replace' }
+                    id: { type: 'string', description: t('笔记 id，也可用笔记标题代替') },
+                    content: { type: 'string', description: t('新的正文内容（Markdown）') },
+                    mode: { type: 'string', enum: ['replace', 'append'], description: t('默认为 replace') }
                 },
                 required: ['id', 'content']
             }
@@ -74,17 +74,17 @@ const AI_AGENT_TOOLS = [
         type: 'function',
         function: {
             name: 'update_note_meta',
-            description: '修改笔记的标题、文件夹、标签或置顶状态，只传需要改动的字段。标签可用 tags 整体替换，或用 add_tags / remove_tags 增删。',
+            description: t('修改笔记的标题、文件夹、标签或置顶状态，只传需要改动的字段。标签可用 tags 整体替换，或用 add_tags / remove_tags 增删。'),
             parameters: {
                 type: 'object',
                 properties: {
-                    id: { type: 'string', description: '笔记 id，也可用笔记标题代替' },
-                    title: { type: 'string', description: '新的标题' },
-                    folder: { type: 'string', description: '新的文件夹，必须是已存在的文件夹' },
-                    tags: { type: 'array', items: { type: 'string' }, description: '整体替换标签列表，不要带 # 前缀' },
-                    add_tags: { type: 'array', items: { type: 'string' }, description: '要添加的标签' },
-                    remove_tags: { type: 'array', items: { type: 'string' }, description: '要移除的标签' },
-                    pinned: { type: 'boolean', description: '是否置顶' }
+                    id: { type: 'string', description: t('笔记 id，也可用笔记标题代替') },
+                    title: { type: 'string', description: t('新的标题') },
+                    folder: { type: 'string', description: t('新的文件夹，必须是已存在的文件夹') },
+                    tags: { type: 'array', items: { type: 'string' }, description: t('整体替换标签列表，不要带 # 前缀') },
+                    add_tags: { type: 'array', items: { type: 'string' }, description: t('要添加的标签') },
+                    remove_tags: { type: 'array', items: { type: 'string' }, description: t('要移除的标签') },
+                    pinned: { type: 'boolean', description: t('是否置顶') }
                 },
                 required: ['id']
             }
@@ -94,11 +94,11 @@ const AI_AGENT_TOOLS = [
         type: 'function',
         function: {
             name: 'create_folder',
-            description: '新建一个文件夹，已存在同名文件夹时不会重复创建。',
+            description: t('新建一个文件夹，已存在同名文件夹时不会重复创建。'),
             parameters: {
                 type: 'object',
                 properties: {
-                    name: { type: 'string', description: '文件夹名称' }
+                    name: { type: 'string', description: t('文件夹名称') }
                 },
                 required: ['name']
             }
@@ -108,11 +108,11 @@ const AI_AGENT_TOOLS = [
         type: 'function',
         function: {
             name: 'trash_note',
-            description: '把笔记移入废纸篓（用户可在废纸篓中恢复）。仅在用户明确要求删除笔记时使用，执行前会向用户确认。',
+            description: t('把笔记移入废纸篓（用户可在废纸篓中恢复）。仅在用户明确要求删除笔记时使用，执行前会向用户确认。'),
             parameters: {
                 type: 'object',
                 properties: {
-                    id: { type: 'string', description: '笔记 id，也可用笔记标题代替' }
+                    id: { type: 'string', description: t('笔记 id，也可用笔记标题代替') }
                 },
                 required: ['id']
             }
@@ -141,7 +141,7 @@ function toggleAiAgentMode(enabled) {
     State.ai = normalizeAiConfig({ ...State.ai, agentMode: !!enabled });
     flushAiConfigSave();
     syncAiAgentToggle();
-    showToast(enabled ? 'Agent 模式已开启：AI 可以修改笔记' : 'Agent 模式已关闭');
+    showToast(enabled ? t('Agent 模式已开启：AI 可以修改笔记') : t('Agent 模式已关闭'));
 }
 
 function registerAiAgentUndo(stepId, entry) {
@@ -156,16 +156,16 @@ function canUndoAiAgentStep(stepId) {
 function undoAiAgentStep(stepId) {
     const entry = aiAgentUndoEntries.get(stepId);
     if (!entry) {
-        showToast('这一步已无法撤销（可能已重启应用）');
+        showToast(t('这一步已无法撤销（可能已重启应用）'));
         return;
     }
     try {
         entry.apply();
         aiAgentUndoEntries.delete(stepId);
-        showToast(`已撤销：${entry.label}`);
+        showToast(t('已撤销：{0}', entry.label));
     } catch (err) {
         console.error('[Desktop:ERROR] 撤销 Agent 操作失败:', err);
-        showToast('撤销失败');
+        showToast(t('撤销失败'));
     }
 }
 
@@ -251,12 +251,12 @@ let notes = State.notes.filter(note => !note.isTrashed && !isSecretHidden(note) 
         .slice(0, limit);
 
     const detail = [
-        folder ? `文件夹：${folder}` : '',
-        tag ? `标签：#${tag}` : '',
-        keyword ? `关键词：${args.keyword}` : ''
+        folder ? t('文件夹：{0}', folder) : '',
+        tag ? t('标签：#{0}', tag) : '',
+        keyword ? t('关键词：{0}', args.keyword) : ''
     ].filter(Boolean).join(' · ');
 
-    return toolOk(`查看笔记列表（命中 ${total} 篇${total > picked.length ? `，返回前 ${picked.length} 篇` : ''}）`, detail, {
+    return toolOk(t('查看笔记列表（命中 {0} 篇{1}）', total, total > picked.length ? t('，返回前 {0} 篇', picked.length) : ''), detail, {
         total,
         folders: State.folders,
         notes: picked.map(noteSummary)
@@ -265,15 +265,15 @@ let notes = State.notes.filter(note => !note.isTrashed && !isSecretHidden(note) 
 
 function runReadNote(args) {
     const note = resolveAiAgentNote(args.id);
-    if (!note) return toolFail(`没有找到笔记：${String(args.id || '').trim() || '（未提供 id）'}`);
+    if (!note) return toolFail(t('没有找到笔记：{0}', String(args.id || '').trim() || t('（未提供 id）')));
 
-    if (isSecretLocked(note)) return toolFail(`《${note.title || '未命名笔记'}》正文已加密，需要先在应用里解锁`);
+    if (isSecretLocked(note)) return toolFail(t('《{0}》正文已加密，需要先在应用里解锁', note.title || '未命名笔记'));
 
     const content = String(note.content || '');
     const truncated = content.length > AI_AGENT_READ_CHAR_LIMIT;
-    return toolOk(`阅读《${note.title || '未命名笔记'}》`, truncated ? '正文过长，已截断' : `共 ${content.length} 字`, {
+    return toolOk(t('阅读《{0}》', note.title || '未命名笔记'), truncated ? t('正文过长，已截断') : t('共 {0} 字', content.length), {
         note: noteSummary(note),
-        content: truncated ? `${content.slice(0, AI_AGENT_READ_CHAR_LIMIT)}\n…（已截断）` : content
+        content: truncated ? t('{0}\n…（已截断）', content.slice(0, AI_AGENT_READ_CHAR_LIMIT)) : content
     });
 }
 
@@ -281,11 +281,11 @@ function runCreateNote(args) {
     prepareNoteWrite();
 
     const content = typeof args.content === 'string' ? args.content : '';
-    if (!content.trim()) return toolFail('新建笔记需要提供正文内容');
+    if (!content.trim()) return toolFail(t('新建笔记需要提供正文内容'));
 
     const folder = typeof args.folder === 'string' && args.folder.trim() ? args.folder.trim() : '默认';
     if (!folderExists(folder)) {
-        return toolFail(`文件夹「${folder}」不存在，可用文件夹：${State.folders.join('、')}（可先用 create_folder 创建）`);
+        return toolFail(t('文件夹「{0}」不存在，可用文件夹：{1}（可先用 create_folder 创建）', folder, State.folders.map(folderDisplayName).join(t('、'))));
     }
 
     const now = Date.now();
@@ -309,14 +309,14 @@ function runCreateNote(args) {
     commitNoteWrite(note);
 
     return {
-        ...toolOk(`新建笔记《${note.title || '未命名笔记'}》`, `文件夹：${folder}${note.tags.length ? ` · 标签：${note.tags.map(t => `#${t}`).join(' ')}` : ''}`, {
+        ...toolOk(t('新建笔记《{0}》', note.title || t('未命名笔记')), t('文件夹：{0}{1}', folder, note.tags.length ? t(' · 标签：{0}', note.tags.map(tag => `#${tag}`).join(' ')) : ''), {
             ok: true,
             id: note.id,
             title: note.title,
             folder
         }),
         undo: {
-            label: `新建笔记《${note.title || '未命名笔记'}》`,
+            label: t('新建笔记《{0}》', note.title || t('未命名笔记')),
             apply() {
                 deleteNoteFile(note.id);
                 State.notes = State.notes.filter(item => item.id !== note.id);
@@ -331,9 +331,9 @@ function runUpdateNoteContent(args) {
     prepareNoteWrite();
 
     const note = resolveAiAgentNote(args.id);
-    if (!note) return toolFail(`没有找到笔记：${String(args.id || '').trim() || '（未提供 id）'}`);
-    if (note.isTrashed) return toolFail(`《${note.title || '未命名笔记'}》在废纸篓中，请先恢复后再修改`);
-    if (isSecretLocked(note)) return toolFail(`《${note.title || '未命名笔记'}》正文已加密，需要先在应用里解锁`);
+    if (!note) return toolFail(t('没有找到笔记：{0}', String(args.id || '').trim() || t('（未提供 id）')));
+    if (note.isTrashed) return toolFail(t('《{0}》在废纸篓中，请先恢复后再修改', note.title || '未命名笔记'));
+    if (isSecretLocked(note)) return toolFail(t('《{0}》正文已加密，需要先在应用里解锁', note.title || '未命名笔记'));
 
     const nextContent = typeof args.content === 'string' ? args.content : '';
     const mode = args.mode === 'append' ? 'append' : 'replace';
@@ -345,18 +345,18 @@ function runUpdateNoteContent(args) {
     commitNoteWrite(note);
 
     const detail = mode === 'append'
-        ? `追加 ${nextContent.length} 字（共 ${note.content.length} 字）`
-        : `整体替换（${previousContent.length} → ${note.content.length} 字）`;
+        ? t('追加 {0} 字（共 {1} 字）', nextContent.length, note.content.length)
+        : t('整体替换（{0} → {1} 字）', previousContent.length, note.content.length);
 
     return {
-        ...toolOk(`${mode === 'append' ? '追加' : '重写'}《${note.title || '未命名笔记'}》正文`, detail, {
+        ...toolOk(t('{0}《{1}》正文', mode === 'append' ? '追加' : '重写', note.title || '未命名笔记'), detail, {
             ok: true,
             id: note.id,
             mode,
             length: note.content.length
         }),
         undo: {
-            label: `修改《${note.title || '未命名笔记'}》正文`,
+            label: t('修改《{0}》正文', note.title || '未命名笔记'),
             apply() {
                 const target = findNoteById(note.id);
                 if (!target) return;
@@ -372,9 +372,9 @@ function runUpdateNoteMeta(args) {
     prepareNoteWrite();
 
     const note = resolveAiAgentNote(args.id);
-    if (!note) return toolFail(`没有找到笔记：${String(args.id || '').trim() || '（未提供 id）'}`);
-    if (note.isTrashed) return toolFail(`《${note.title || '未命名笔记'}》在废纸篓中，请先恢复后再修改`);
-    if (isSecretLocked(note)) return toolFail(`《${note.title || '未命名笔记'}》正文已加密，需要先在应用里解锁`);
+    if (!note) return toolFail(t('没有找到笔记：{0}', String(args.id || '').trim() || t('（未提供 id）')));
+    if (note.isTrashed) return toolFail(t('《{0}》在废纸篓中，请先恢复后再修改', note.title || '未命名笔记'));
+    if (isSecretLocked(note)) return toolFail(t('《{0}》正文已加密，需要先在应用里解锁', note.title || '未命名笔记'));
 
     const before = {
         title: note.title || '',
@@ -387,16 +387,16 @@ function runUpdateNoteMeta(args) {
 
     if (typeof args.title === 'string') {
         note.title = args.title.trim();
-        changes.push(`标题改为「${note.title || '未命名笔记'}」`);
+        changes.push(t('标题改为「{0}」', note.title || '未命名笔记'));
     }
 
     if (typeof args.folder === 'string' && args.folder.trim()) {
         const folder = args.folder.trim();
         if (!folderExists(folder)) {
-            return toolFail(`文件夹「${folder}」不存在，可用文件夹：${State.folders.join('、')}（可先用 create_folder 创建）`);
+            return toolFail(t('文件夹「{0}」不存在，可用文件夹：{1}（可先用 create_folder 创建）', folder, State.folders.map(folderDisplayName).join(t('、'))));
         }
         note.folder = folder;
-        changes.push(`文件夹改为「${folder}」`);
+        changes.push(t('文件夹改为「{0}」', folder));
     }
 
     const hasTagChange = Array.isArray(args.tags) || Array.isArray(args.add_tags) || Array.isArray(args.remove_tags);
@@ -412,26 +412,26 @@ function runUpdateNoteMeta(args) {
             tags = tags.filter(tag => !removals.includes(tag));
         }
         note.tags = tags;
-        changes.push(tags.length ? `标签改为 ${tags.map(t => `#${t}`).join(' ')}` : '已清空标签');
+        changes.push(tags.length ? t('标签改为 {0}', tags.map(tag => `#${tag}`).join(' ')) : t('已清空标签'));
     }
 
     if (typeof args.pinned === 'boolean') {
         note.isPinned = args.pinned;
-        changes.push(args.pinned ? '已置顶' : '已取消置顶');
+        changes.push(args.pinned ? t('已置顶') : t('已取消置顶'));
     }
 
-    if (!changes.length) return toolFail('没有指定要修改的字段');
+    if (!changes.length) return toolFail(t('没有指定要修改的字段'));
 
     note.updatedAt = Date.now();
     commitNoteWrite(note);
 
     return {
-        ...toolOk(`更新《${before.title || '未命名笔记'}》`, changes.join(' · '), {
+        ...toolOk(t('更新《{0}》', before.title || '未命名笔记'), changes.join(' · '), {
             ok: true,
             note: noteSummary(note)
         }),
         undo: {
-            label: `更新《${before.title || '未命名笔记'}》`,
+            label: t('更新《{0}》', before.title || '未命名笔记'),
             apply() {
                 const target = findNoteById(note.id);
                 if (!target) return;
@@ -448,9 +448,9 @@ function runUpdateNoteMeta(args) {
 
 function runCreateFolder(args) {
     const name = typeof args.name === 'string' ? args.name.trim() : '';
-    if (!name) return toolFail('文件夹名称不能为空');
+    if (!name) return toolFail(t('文件夹名称不能为空'));
     if (name === '默认' || folderExists(name)) {
-        return toolOk(`文件夹「${name}」已存在`, '', { ok: true, name, existed: true });
+        return toolOk(t('文件夹「{0}」已存在', name), '', { ok: true, name, existed: true });
     }
 
     State.folders.push(name);
@@ -459,9 +459,9 @@ function runCreateFolder(args) {
     renderApp();
 
     return {
-        ...toolOk(`新建文件夹「${name}」`, `共 ${State.folders.length} 个文件夹`, { ok: true, name, existed: false }),
+        ...toolOk(t('新建文件夹「{0}」', name), t('共 {0} 个文件夹', State.folders.length), { ok: true, name, existed: false }),
         undo: {
-            label: `新建文件夹「${name}」`,
+            label: t('新建文件夹「{0}」', name),
             apply() {
                 State.folders = State.folders.filter(folder => folder !== name);
                 saveConfig();
@@ -475,26 +475,26 @@ async function runTrashNote(args) {
     prepareNoteWrite();
 
     const note = resolveAiAgentNote(args.id);
-    if (!note) return toolFail(`没有找到笔记：${String(args.id || '').trim() || '（未提供 id）'}`);
-    if (note.isTrashed) return toolOk(`《${note.title || '未命名笔记'}》已在废纸篓中`, '', { ok: true, id: note.id, trashed: true });
+    if (!note) return toolFail(t('没有找到笔记：{0}', String(args.id || '').trim() || t('（未提供 id）')));
+    if (note.isTrashed) return toolOk(t('《{0}》已在废纸篓中', note.title || '未命名笔记'), '', { ok: true, id: note.id, trashed: true });
 
-const confirmed = await showConfirm(`将《${note.title || '未命名笔记'}》移入废纸篓？`, {
-        title: 'AI 请求移入废纸篓',
-        detail: '这是 AI 发起的操作。移入废纸篓后仍可在废纸篓中恢复。',
+const confirmed = await showConfirm(t('将《{0}》移入废纸篓？', note.title || '未命名笔记'), {
+        title: t('AI 请求移入废纸篓'),
+        detail: t('这是 AI 发起的操作。移入废纸篓后仍可在废纸篓中恢复。'),
         type: 'question',
         icon: 'trash-2',
-        confirmLabel: '移入废纸篓'
+        confirmLabel: t('移入废纸篓')
     });
-    if (!confirmed) return toolFail('用户取消了移入废纸篓的操作');
+    if (!confirmed) return toolFail(t('用户取消了移入废纸篓的操作'));
 
     const noteId = note.id;
-    const title = note.title || '未命名笔记';
+    const title = note.title || t('未命名笔记');
     moveToTrash(noteId);
 
     return {
-        ...toolOk(`将《${title}》移入废纸篓`, '可在废纸篓中恢复', { ok: true, id: noteId, trashed: true }),
+        ...toolOk(t('将《{0}》移入废纸篓', title), t('可在废纸篓中恢复'), { ok: true, id: noteId, trashed: true }),
         undo: {
-            label: `将《${title}》移入废纸篓`,
+            label: t('将《{0}》移入废纸篓', title),
             apply() {
                 restoreFromTrash(noteId);
             }
@@ -508,11 +508,11 @@ async function executeAiAgentTool(name, rawArguments) {
         try {
             args = JSON.parse(rawArguments);
         } catch (err) {
-            return toolFail('工具参数不是合法的 JSON，请重新调用并给出合法参数');
+            return toolFail(t('工具参数不是合法的 JSON，请重新调用并给出合法参数'));
         }
     }
     if (!args || typeof args !== 'object' || Array.isArray(args)) {
-        return toolFail('工具参数必须是 JSON 对象');
+        return toolFail(t('工具参数必须是 JSON 对象'));
     }
 
     try {
@@ -524,11 +524,11 @@ async function executeAiAgentTool(name, rawArguments) {
             case 'update_note_meta': return runUpdateNoteMeta(args);
             case 'create_folder': return runCreateFolder(args);
             case 'trash_note': return await runTrashNote(args);
-            default: return toolFail(`不支持的工具：${name}`);
+            default: return toolFail(t('不支持的工具：{0}', name));
         }
     } catch (err) {
         console.error(`[Desktop:ERROR] 执行工具 ${name} 失败:`, err);
-        return toolFail(`执行失败：${err && err.message ? err.message : '未知错误'}`);
+        return toolFail(t('执行失败：{0}', err && err.message ? err.message : '未知错误'));
     }
 }
 

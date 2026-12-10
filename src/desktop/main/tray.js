@@ -1,5 +1,7 @@
 const { app, Tray, Menu, nativeImage, ipcMain } = require('electron');
 
+const { t } = require('./i18n.js');
+
 const ICON_SIZE = 16;
 const TOOLTIP = 'EsprinNemo';
 
@@ -74,28 +76,28 @@ function trayIcon() {
 
 function buildTrayMenu() {
   const template = [
-    { label: '打开 EsprinNemo', click: () => { onShowMainWindow(); } },
+    { label: t('打开 EsprinNemo'), click: () => { onShowMainWindow(); } },
     { type: 'separator' },
-    { label: '小本本', click: () => { onOpenScratchpad(); } }
+    { label: t('小本本'), click: () => { onOpenScratchpad(); } }
   ];
 
   if (process.platform === 'win32') {
     template.push({
-      label: '桌面便利贴',
+      label: t('桌面便利贴'),
       submenu: [
-        { label: '贴上便利贴', click: () => { sendAction('pick-sticky-note'); } },
-        { label: '显示全部便利贴', click: () => { onShowStickyNotes(); } },
-        { label: '收起全部便利贴', click: () => { onHideStickyNotes(); } }
+        { label: t('贴上便利贴'), click: () => { sendAction('pick-sticky-note'); } },
+        { label: t('显示全部便利贴'), click: () => { onShowStickyNotes(); } },
+        { label: t('收起全部便利贴'), click: () => { onHideStickyNotes(); } }
       ]
     });
   }
 
   template.push(
-    { label: '新建笔记', click: () => { sendAction(ACTION_NEW_NOTE); } },
-    { label: '新建待办', click: () => { sendAction(ACTION_NEW_TODO); } },
-    { label: '设置', click: () => { onOpenSettings(); } },
+    { label: t('新建笔记'), click: () => { sendAction(ACTION_NEW_NOTE); } },
+    { label: t('新建待办'), click: () => { sendAction(ACTION_NEW_TODO); } },
+    { label: t('设置'), click: () => { onOpenSettings(); } },
     { type: 'separator' },
-    { label: '退出', click: () => { onQuit(); } }
+    { label: t('退出'), click: () => { onQuit(); } }
   );
 
   return Menu.buildFromTemplate(template);
@@ -181,13 +183,23 @@ ipcMain.handle('tray:set-enabled', (event, payload) => {
     onEnabledChanged(trayEnabled);
     return {
       enabled: trayEnabled,
-      error: enabled && !trayEnabled ? '系统不允许显示托盘图标' : ''
+      error: enabled && !trayEnabled ? t('系统不允许显示托盘图标') : ''
     };
   });
+}
+
+function refreshTrayMenu() {
+  if (!tray) return;
+  try {
+    tray.setContextMenu(buildTrayMenu());
+  } catch (error) {
+    console.error('[Desktop:ERROR] 刷新托盘菜单失败:', error);
+  }
 }
 
 module.exports = {
   configureTray,
   registerTrayIpc,
-  isTrayEnabled
+  isTrayEnabled,
+  refreshTrayMenu
 };

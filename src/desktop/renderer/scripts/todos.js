@@ -21,7 +21,7 @@ function toggleTodoDone(todoId) {
 
     saveItem(todo);
     renderApp();
-    showToast(todo.isDone ? '已完成' : '已标记为未完成');
+    showToast(todo.isDone ? t('已完成') : t('已标记为未完成'));
 }
 
 function createTodoCard(todo, { isTrashView = false } = {}) {
@@ -32,7 +32,7 @@ function createTodoCard(todo, { isTrashView = false } = {}) {
 const checkIcon = todo.isDone ? 'square-check' : 'square';
     card.innerHTML = `
         ${isTrashView ? '' : `
-            <button class="todo-check" title="${todo.isDone ? '标记为未完成' : '标记为已完成'}">
+            <button class="todo-check" title="${todo.isDone ? t('标记为未完成') : t('标记为已完成')}">
                 <span class="icon sm" data-lucide="${checkIcon}" aria-hidden="true"></span>
             </button>
         `}

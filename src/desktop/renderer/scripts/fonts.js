@@ -115,15 +115,15 @@ function populateFontSelects(families) {
         select.innerHTML = '';
         const defaultOption = document.createElement('option');
         defaultOption.value = '';
-        defaultOption.textContent = '系统默认';
+        defaultOption.textContent = t('系统默认');
         select.appendChild(defaultOption);
 
-        appendFontGroup(select, '常用字体', common);
-        appendFontGroup(select, '中日韩字体', cjk);
-        appendFontGroup(select, '其他字体', others);
+        appendFontGroup(select, t('常用字体'), common);
+        appendFontGroup(select, t('中日韩字体'), cjk);
+        appendFontGroup(select, t('其他字体'), others);
         const selected = fonts[config.key];
         if (selected && !known.has(lower(selected))) {
-            appendFontGroup(select, '当前设置', [selected]);
+            appendFontGroup(select, t('当前设置'), [selected]);
         }
 
         select.value = selected || '';
@@ -141,6 +141,29 @@ function syncFontSelects() {
         if (select) select.value = fonts[config.key] || '';
     });
 }
+
+let loadedFontFamilies = null;
+
+let loadedFontSource = '';
+
+function renderFontListStatus() {
+    const status = document.getElementById('font-list-status');
+    if (!status || !loadedFontFamilies) return;
+    if (loadedFontSource === 'fallback') {
+        status.textContent = t('未能读取本机字体列表：已回退到内置常用字体');
+    } else if (loadedFontSource === 'error') {
+        status.textContent = t('读取本机字体列表失败：已回退到内置常用字体');
+    } else {
+        status.textContent = t('已读取本机字体 {0} 个（西文与 CJK 共用同一列表）', loadedFontFamilies.length);
+    }
+}
+
+function refreshFontListLabels() {
+    if (!loadedFontFamilies) return;
+    populateFontSelects(loadedFontFamilies);
+    syncFontSelects();
+    renderFontListStatus();
+}
 async function loadFontList() {
     try {
         let families = await queryFontsViaApi();
@@ -157,17 +180,15 @@ async function loadFontList() {
         families = normalizeFamilyList(families);
         populateFontSelects(families);
 
-        const status = document.getElementById('font-list-status');
-        if (status) {
-            status.textContent = source === 'fallback'
-                ? '未能读取本机字体列表：已回退到内置常用字体'
-                : `已读取本机字体 ${families.length} 个（西文与 CJK 共用同一列表）`;
-        }
+        loadedFontFamilies = families;
+        loadedFontSource = source;
+        renderFontListStatus();
     } catch (err) {
         console.error('[Desktop:ERROR] 读取本机字体列表失败:', err);
-        const status = document.getElementById('font-list-status');
-        if (status) status.textContent = '读取本机字体列表失败：已回退到内置常用字体';
-        populateFontSelects(normalizeFamilyList(COMMON_FONT_FAMILIES));
+        loadedFontFamilies = normalizeFamilyList(COMMON_FONT_FAMILIES);
+        loadedFontSource = 'error';
+        populateFontSelects(loadedFontFamilies);
+        renderFontListStatus();
     }
 }
 

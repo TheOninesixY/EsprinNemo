@@ -48,6 +48,71 @@ function initThemeMode() {
     syncThemeModeSelect();
 }
 
+const LANGUAGE_VALUES = ['system', 'zh', 'en'];
+
+function normalizeLanguageSetting(value) {
+    return LANGUAGE_VALUES.includes(value) ? value : 'system';
+}
+
+function syncLanguageSelect() {
+    const select = document.getElementById('setting-language');
+    if (select) select.value = normalizeLanguageSetting(State.language);
+}
+
+const LANGUAGE_REFRESH_HOOKS = [
+    'renderSettingsNavItems',
+    'applyTheme',
+    'renderApp',
+    'updateStats',
+    'renderUpdateUI',
+    'refreshFontListLabels',
+    'syncAutoLaunchSetting',
+    'syncTraySetting',
+    'syncStickyNotesAppearance',
+    'syncSecretSettingsUI',
+    'syncAiSettingsUI',
+    'syncSyncServerSettingsUI',
+    'syncTeamNotesSettingsUI',
+    'updateDataDirUI'
+];
+
+function refreshLanguageSurfaces() {
+    LANGUAGE_REFRESH_HOOKS.forEach((name) => {
+        const hook = window[name];
+        if (typeof hook !== 'function') return;
+        try {
+            hook();
+        } catch (err) {
+            console.error('[Desktop:ERROR] 切换语言后刷新界面失败:', name, err);
+        }
+    });
+}
+
+function applyLanguageSetting() {
+    State.language = normalizeLanguageSetting(State.language);
+    setUiLanguage(State.language);
+    applyI18n(document);
+    refreshLanguageSurfaces();
+    syncLanguageSelect();
+}
+
+window.addEventListener('ui-language-changed', () => {
+    refreshLanguageSurfaces();
+    syncLanguageSelect();
+});
+
+function initLanguage() {
+    const select = document.getElementById('setting-language');
+    if (select) {
+        select.onchange = (event) => {
+            State.language = normalizeLanguageSetting(event.target.value);
+            applyLanguageSetting();
+            saveConfig();
+        };
+    }
+    syncLanguageSelect();
+}
+
 function applyTheme() {
 
     if (themeAppliedOnce) beginAppearanceFade();
@@ -66,13 +131,13 @@ applyAccentColor();
     const themeBtn = document.getElementById('btn-theme-toggle');
     if (State.theme === 'system') {
         if (themeIcon) setLucideIcon(themeIcon, 'monitor');
-        if (themeBtn) themeBtn.title = '主题：跟随系统（点击切换到浅色）';
+        if (themeBtn) themeBtn.title = t('主题：跟随系统（点击切换到浅色）');
     } else if (State.theme === 'light') {
         if (themeIcon) setLucideIcon(themeIcon, 'sun');
-        if (themeBtn) themeBtn.title = '主题：浅色模式（点击切换到深色）';
+        if (themeBtn) themeBtn.title = t('主题：浅色模式（点击切换到深色）');
     } else {
         if (themeIcon) setLucideIcon(themeIcon, 'moon');
-        if (themeBtn) themeBtn.title = '主题：深色模式（点击切换到跟随系统）';
+        if (themeBtn) themeBtn.title = t('主题：深色模式（点击切换到跟随系统）');
     }
 
 syncThemeModeSelect();
@@ -330,7 +395,7 @@ async function commitCustomUiScale() {
     const text = el.value.trim();
     const raw = Number(text);
     if (!text || !Number.isFinite(raw)) {
-        showToast(`请输入 ${UI_SCALE_CUSTOM_LABEL} 之间的数字`);
+        showToast(t('请输入 {0} 之间的数字', UI_SCALE_CUSTOM_LABEL));
         syncUiScaleCustomInput(normalizeUiScale(State.uiScale));
         return;
     }
@@ -346,13 +411,13 @@ if (percent === Math.round(normalizeUiScale(State.uiScale) * 100)) {
     previewUiScale(percent / 100);
 
     const seconds = Math.round(UI_SCALE_CUSTOM_CONFIRM_MS / 1000);
-    const keep = await showConfirm(`保留界面尺寸 ${percent}%？`, {
-        title: '保持更改',
-        detail: `界面已按 ${percent}% 缩放，确认后写入设置：\n`
-            + `· 点「保持」：沿用 ${percent}%；\n`
-            + `· 点「回到默认」，或 ${seconds} 秒内未确认：恢复为默认的 100%。`,
-        confirmLabel: '保持',
-        cancelLabel: '回到默认',
+    const keep = await showConfirm(t('保留界面尺寸 {0}%？', percent), {
+        title: t('保持更改'),
+        detail: t('界面已按 {0}% 缩放，确认后写入设置：\n', percent)
+            + t('· 点「保持」：沿用 {0}%；\n', percent)
+            + t('· 点「回到默认」，或 {0} 秒内未确认：恢复为默认的 100%。', seconds),
+        confirmLabel: t('保持'),
+        cancelLabel: t('回到默认'),
 
         timeoutMs: UI_SCALE_CUSTOM_CONFIRM_MS
     });
@@ -361,12 +426,12 @@ if (percent === Math.round(normalizeUiScale(State.uiScale) * 100)) {
         setUiScale(percent / 100);
 
         el.value = isUiScaleStop(percent / 100) ? '' : String(percent);
-        showToast(`缩放比例已设为 ${percent}%`);
+        showToast(t('缩放比例已设为 {0}%', percent));
         return;
     }
     setUiScale(UI_SCALE_DEFAULT);
     el.value = '';
-    showToast('缩放比例已恢复为默认 100%');
+    showToast(t('缩放比例已恢复为默认 100%'));
 }
 
 function setUiScaleCustomOpen(open) {

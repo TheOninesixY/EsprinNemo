@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { isFlatpakRun } = require('./flatpak.js');
+const { t } = require('./i18n.js');
 
 const DATA_DIR_ARG = '--esprin-nemo-data-dir=';
 
@@ -302,7 +303,7 @@ function getStartupBlocker(baseDir = __dirname, appLike = null) {
 if (!portableDirWritable) {
     return {
       kind: 'portable-dir',
-      reason: '便携版所在目录无法写入',
+      reason: t('便携版所在目录无法写入'),
       dir: portable,
 
       dataDir: readStoredDataDir(appLike) || path.join(portable, 'data'),
@@ -314,7 +315,7 @@ const stored = readStoredDataDir(appLike);
   if (stored && !ensureDirUsable(stored)) {
     return {
       kind: 'recorded-dir',
-      reason: '记录的数据位置无法写入',
+      reason: t('记录的数据位置无法写入'),
       dir: portable,
       dataDir: stored,
       recordFile
@@ -325,7 +326,7 @@ const dir = getDataDir(baseDir, appLike);
   if (!ensureDirUsable(dir)) {
     return {
       kind: 'data-dir',
-      reason: '数据目录无法创建或写入',
+      reason: t('数据目录无法创建或写入'),
       dir: portable,
       dataDir: dir,
       recordFile

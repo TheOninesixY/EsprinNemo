@@ -45,7 +45,7 @@ if (!isPreviewVisible()) return;
         container.innerHTML = '';
         return;
     }
-    container.innerHTML = marked.parse(content || '*空内容*');
+    container.innerHTML = marked.parse(content || t('*空内容*'));
 
 container.querySelectorAll('a').forEach((link) => {
         const rawHref = link.getAttribute('data-raw-href') || link.getAttribute('href') || '';
@@ -59,15 +59,15 @@ container.querySelectorAll('a').forEach((link) => {
             if (!curItem) return;
             const fullPath = resolveItemAssetPath(curItem.id, rawHref);
             if (!fs.existsSync(fullPath)) {
-                showToast('文件不存在: ' + rawHref);
+                showToast(t('文件不存在: ') + rawHref);
                 return;
             }
             ipcRenderer.invoke('assets:open-file', { path: rawHref, itemId: curItem.id }).then((res) => {
                 if (res && !res.ok && res.error) {
-                    showToast('打开附件失败: ' + res.error);
+                    showToast(t('打开附件失败: ') + res.error);
                 }
             }).catch(() => {
-                showToast('打开附件失败');
+                showToast(t('打开附件失败'));
             });
         };
     });
@@ -142,13 +142,18 @@ function updateStats() {
     lastStatsContent = content;
     lastStatsUpdatedAt = item.updatedAt;
 
-    document.getElementById('stat-char-count').textContent = locked ? '字符: —' : `字符: ${content.length}`;
-    document.getElementById('stat-word-count').textContent = locked ? '字数: —' : `字数: ${countWords(content)}`;
-    document.getElementById('stat-last-edit').textContent = `修改于 ${formatDate(item.updatedAt)}`;
+    document.getElementById('stat-char-count').textContent = locked ? t('字符: —') : t('字符: {0}', content.length);
+    document.getElementById('stat-word-count').textContent = locked ? t('字数: —') : t('字数: {0}', countWords(content));
+    document.getElementById('stat-last-edit').textContent = t('修改于 {0}', formatDate(item.updatedAt));
 }
 
-const READONLY_STATUS_TEXT = '只读 · 位于废纸篓';
-const LOCKED_STATUS_TEXT = '只读 · 正文已加密';
+function readonlyStatusText() {
+    return t('只读 · 位于废纸篓');
+}
+
+function lockedStatusText() {
+    return t('只读 · 正文已加密');
+}
 
 function applyEditorReadOnly(item) {
     const readOnly = isReadOnlyItem(item);
@@ -170,9 +175,9 @@ applyEditorToolbarState();
 
     const saveStatus = document.getElementById('save-status');
     if (readOnly) {
-        saveStatus.textContent = locked ? LOCKED_STATUS_TEXT : READONLY_STATUS_TEXT;
-    } else if (saveStatus.textContent === READONLY_STATUS_TEXT || saveStatus.textContent === LOCKED_STATUS_TEXT) {
-        saveStatus.textContent = '就绪';
+        saveStatus.textContent = locked ? lockedStatusText() : readonlyStatusText();
+    } else if (saveStatus.textContent === readonlyStatusText() || saveStatus.textContent === lockedStatusText()) {
+        saveStatus.textContent = t('就绪');
     }
 }
 
@@ -185,7 +190,7 @@ function applySecretLockUI(item) {
     if (!locked) return;
 
     const title = document.getElementById('secret-lock-title');
-    if (title) title.textContent = `《${itemDisplayTitle(item)}》的正文已加密`;
+    if (title) title.textContent = t('《{0}》的正文已加密', itemDisplayTitle(item));
 
     const unlockBtn = document.getElementById('btn-secret-unlock');
     if (unlockBtn) unlockBtn.onclick = () => unlockItem(item.id);
@@ -276,7 +281,7 @@ function formatMarkdown(type) {
     };
 
     const insertLink = () => {
-        const label = hadSelection ? selected : '链接文本';
+        const label = hadSelection ? selected : t('链接文本');
         const url = 'https://';
         const inserted = `[${label}](${url})`;
         const next = value.substring(0, start) + inserted + value.substring(end);
@@ -299,7 +304,7 @@ function formatMarkdown(type) {
     };
 
     const insertTable = () => {
-        const table = '| 列 1 | 列 2 | 列 3 |\n| --- | --- | --- |\n|  |  |  |';
+        const table = t('| 列 1 | 列 2 | 列 3 |\n| --- | --- | --- |\n|  |  |  |');
         const before = start > 0 && value[start - 1] !== '\n' ? '\n' : '';
         const after = end < value.length && value[end] !== '\n' ? '\n' : '';
         const next = value.substring(0, start) + before + table + after + value.substring(end);
@@ -319,10 +324,10 @@ function formatMarkdown(type) {
     };
 
     switch (type) {
-        case 'bold': wrapInline('**', '**', '加粗文本'); break;
-        case 'italic': wrapInline('*', '*', '斜体文本'); break;
-        case 'strike': wrapInline('~~', '~~', '删除文本'); break;
-        case 'inline-code': wrapInline('`', '`', '行内代码'); break;
+        case 'bold': wrapInline('**', '**', t('加粗文本')); break;
+        case 'italic': wrapInline('*', '*', t('斜体文本')); break;
+        case 'strike': wrapInline('~~', '~~', t('删除文本')); break;
+        case 'inline-code': wrapInline('`', '`', t('行内代码')); break;
         case 'link': insertLink(); break;
         case 'h1': applyLineFormat(() => '# '); break;
         case 'h2': applyLineFormat(() => '## '); break;
@@ -414,7 +419,7 @@ function insertAssetReferences(assetList) {
 
     let insertText = '';
     assetList.forEach((asset) => {
-        const title = asset.name || '附件';
+        const title = asset.name || t('附件');
         if (asset.isImage) {
             insertText += `![${title}](${asset.relative})\n`;
         } else {
@@ -433,11 +438,11 @@ function insertAssetReferences(assetList) {
 async function pickAndInsertAssets() {
     const active = getActiveItem();
     if (!active) {
-        showToast('请先打开或新建一篇笔记');
+        showToast(t('请先打开或新建一篇笔记'));
         return;
     }
     if (isReadOnlyItem(active)) {
-        showToast('废纸篓中的内容为只读');
+        showToast(t('废纸篓中的内容为只读'));
         return;
     }
 
@@ -446,7 +451,7 @@ async function pickAndInsertAssets() {
         picked = await ipcRenderer.invoke('assets:pick-files');
     } catch (err) {
         console.error('[Desktop:ERROR] 打开文件选择对话框失败:', err);
-        showToast('打开文件选择对话框失败');
+        showToast(t('打开文件选择对话框失败'));
         return;
     }
     if (!picked || picked.canceled || !Array.isArray(picked.paths) || !picked.paths.length) return;
@@ -463,9 +468,9 @@ async function pickAndInsertAssets() {
 
     if (saved.length) {
         insertAssetReferences(saved);
-        showToast(`已插入 ${saved.length} 个文件`);
+        showToast(t('已插入 {0} 个文件', saved.length));
     } else {
-        showToast('插入文件失败');
+        showToast(t('插入文件失败'));
     }
 }
 
@@ -525,7 +530,7 @@ function applyFileManagerVisibility() {
 
 function toggleFileManager() {
     if (!State.activeNoteId || State.activeNoteId === 'settings') {
-        showToast('请先打开一篇笔记或待办');
+        showToast(t('请先打开一篇笔记或待办'));
         return;
     }
 
@@ -558,7 +563,7 @@ function renderFileManager() {
     list.innerHTML = '';
     if (empty) empty.classList.toggle('hidden', files.length > 0);
 
-    if (count) count.textContent = `${files.length} 个文件`;
+    if (count) count.textContent = t('{0} 个文件', files.length);
 
     const relativePrefix = `items/${item.id}/`;
 
@@ -600,19 +605,19 @@ function renderFileManager() {
 
         const renameBtn = document.createElement('button');
         renameBtn.className = 'btn-action-icon fm-file-action';
-        renameBtn.title = '重命名';
+        renameBtn.title = t('重命名');
         renameBtn.innerHTML = '<span class="icon xs" data-lucide="pencil" aria-hidden="true"></span>';
         renameBtn.onclick = () => promptRenameItemFile(item, file.name);
 
         const downloadBtn = document.createElement('button');
         downloadBtn.className = 'btn-action-icon fm-file-action';
-        downloadBtn.title = '下载/另存为';
+        downloadBtn.title = t('下载/另存为');
         downloadBtn.innerHTML = '<span class="icon xs" data-lucide="download" aria-hidden="true"></span>';
         downloadBtn.onclick = () => downloadItemFile(item.id, file.name);
 
         const deleteBtn = document.createElement('button');
         deleteBtn.className = 'btn-action-icon fm-file-action fm-file-action-danger';
-        deleteBtn.title = '删除';
+        deleteBtn.title = t('删除');
         deleteBtn.innerHTML = '<span class="icon xs" data-lucide="trash-2" aria-hidden="true"></span>';
         deleteBtn.onclick = () => confirmDeleteItemFile(item, file.name);
 
@@ -639,17 +644,17 @@ async function downloadItemFile(itemId, filename) {
         const safeId = String(itemId || '').replace(/[\\/:*?"<>|]/g, '_');
         const result = await ipcRenderer.invoke('fm:save-file', { itemId: safeId, filename });
         if (result && !result.ok && result.error) {
-            showToast(`下载失败: ${result.error}`);
+            showToast(t('下载失败: {0}', result.error));
         }
     } catch (err) {
         console.error('[Desktop:ERROR] 下载文件失败:', err);
-        showToast('下载文件失败');
+        showToast(t('下载文件失败'));
     }
 }
 
 function confirmDeleteItemFile(item, filename) {
     if (!item || isReadOnlyItem(item)) return;
-    const confirmed = confirm(`确定要删除文件「${filename}」吗？此操作不可撤销。`);
+    const confirmed = confirm(t('确定要删除文件「{0}」吗？此操作不可撤销。', filename));
     if (!confirmed) return;
     deleteItemFile(item, filename);
 }
@@ -663,24 +668,24 @@ function deleteItemFile(item, filename) {
             notifyRemoteDelete(filePath);
         }
         renderFileManager();
-        showToast(`已删除「${filename}」`);
+        showToast(t('已删除「{0}」', filename));
     } catch (err) {
         console.error('[Desktop:ERROR] 删除文件失败:', err);
-        showToast('删除文件失败');
+        showToast(t('删除文件失败'));
     }
 }
 
 async function promptRenameItemFile(item, oldName) {
     if (!item || isReadOnlyItem(item)) return;
-    const newName = await showPrompt('请输入新文件名：', {
-        title: '重命名文件',
+    const newName = await showPrompt(t('请输入新文件名：'), {
+        title: t('重命名文件'),
         placeholder: oldName,
-        confirmLabel: '重命名',
+        confirmLabel: t('重命名'),
         value: oldName
     });
     if (!newName || newName === oldName) return;
     if (!/^[^\\/:*?"<>|]{1,200}$/.test(newName)) {
-        showToast('文件名包含非法字符或过长');
+        showToast(t('文件名包含非法字符或过长'));
         return;
     }
     renameItemFile(item, oldName, newName);
@@ -693,11 +698,11 @@ function renameItemFile(item, oldName, newName) {
     const newPath = path.join(dir, newName);
     try {
         if (!fs.existsSync(oldPath)) {
-            showToast('文件不存在');
+            showToast(t('文件不存在'));
             return;
         }
         if (fs.existsSync(newPath)) {
-            showToast('已存在同名文件');
+            showToast(t('已存在同名文件'));
             return;
         }
         fs.renameSync(oldPath, newPath);
@@ -709,10 +714,10 @@ function renameItemFile(item, oldName, newName) {
         updateItemFileReferences(item, oldRelative, newRelative);
 
         renderFileManager();
-        showToast(`已重命名为「${newName}」`);
+        showToast(t('已重命名为「{0}」', newName));
     } catch (err) {
         console.error('[Desktop:ERROR] 重命名文件失败:', err);
-        showToast('重命名文件失败');
+        showToast(t('重命名文件失败'));
     }
 }
 

@@ -4,6 +4,8 @@ const path = require('path');
 const { writeFileAtomic } = require('./data_path.js');
 const { buildWindowAppearance, safeResolve } = require('./window_appearance.js');
 const { trafficLightPosition } = require('./window_controls.js');
+const i18n = require('./i18n.js');
+const { t } = i18n;
 
 const NOTE_HTML = path.join(__dirname, '..', 'renderer', 'scratchpad.html');
 
@@ -54,16 +56,16 @@ function configureScratchpadWindow({ getTheme, getAccent, getRadius, getFonts, g
 }
 
 function titlebarLead() {
-  const position = trafficLightPosition(safeResolve(resolveUiScale, 1, '界面缩放'));
+  const position = trafficLightPosition(safeResolve(resolveUiScale, 1, t('界面缩放')));
   return Math.round(position.x + TRAFFIC_LIGHT_GAP);
 }
 
 function currentAppearance() {
   return buildWindowAppearance({
-    theme: safeResolve(resolveTheme, 'dark', '主题'),
-    accent: safeResolve(resolveAccent, '', '主题色'),
-    radius: safeResolve(resolveRadius, 'default', '圆角尺度'),
-    fonts: safeResolve(resolveFonts, {}, '字体')
+    theme: safeResolve(resolveTheme, 'dark', t('主题')),
+    accent: safeResolve(resolveAccent, '', t('主题色')),
+    radius: safeResolve(resolveRadius, 'default', t('圆角尺度')),
+    fonts: safeResolve(resolveFonts, {}, t('字体'))
   });
 }
 
@@ -172,6 +174,7 @@ const appearance = currentAppearance();
 
   const additionalArgs = [...appearance.args];
   if (IS_MAC) additionalArgs.push(`${TITLEBAR_LEAD_ARG}${titlebarLead()}`);
+  additionalArgs.push(i18n.languageArg());
 
   const windowOptions = {
     ...dockBounds(),
@@ -183,7 +186,7 @@ const appearance = currentAppearance();
     maximizable: false,
     fullscreenable: false,
     autoHideMenuBar: true,
-    title: '小本本',
+    title: t('小本本'),
 
     alwaysOnTop: true,
     backgroundColor: appearance.backgroundColor,
