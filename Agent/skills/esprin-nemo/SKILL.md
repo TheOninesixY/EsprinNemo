@@ -27,7 +27,7 @@ description: "EsprinNemo 中，Agent 的记忆文件：这是一个供 Agent 修
 - macOS 主窗口用 `vibrancy: 'under-window'` + 透明 `backgroundColor`，ChromeBar 再用 `--chrome-vibrancy-tint` 叠一层主题色（`src/desktop/renderer/styles/mode.css`、`tokens.css`）。
 - 磨砂材质只跟随原生外观，不跟随 CSS 主题。主进程必须调用 `applyNativeThemeSource()`（`src/desktop/main/main.js`），在 `createWindow()` 之前设一次、并在 `settings:config-changed` 时同步 `nativeTheme.themeSource`；否则系统浅色 + 应用深色会混出灰色外框。
 - 「降低透明度」的纯色回落已由 `@media (prefers-reduced-transparency: reduce)` 处理，不需要额外 JS。
-- `MEMORY.md` 虽然软链接到 `.opencode/skills/esprin-nemo/SKILL.md`，但它属于记忆文件，不受「不得修改 `.opencode/` 文件」这条限制。
+- `MEMORY.md` 虽然软链接到 `Agent/skills/esprin-nemo/SKILL.md`，但它属于记忆文件，不受「第三方技能只读」这条限制。
 
 ## 编辑器工具栏与 Markdown 渲染
 
@@ -46,6 +46,7 @@ description: "EsprinNemo 中，Agent 的记忆文件：这是一个供 Agent 修
 - Flathub 优先：Flatpak 只通过 Flathub 分发，GitHub Releases 不再附带 `.flatpak`，也没有自建打包脚本。`build/flatpak/` 根目录直接放 Flathub 清单、`.desktop` 与 `.metainfo.xml`，提交时把这三份文件同步到 Flathub 应用仓库，不要恢复嵌套的 `flathub/` 子目录。
 - App ID 是 `io.github.theoninesixy.EsprinNemo`，`package.json` 的 `build.appId` 也用它。Flathub 会用 app ID 反推 `github.com/<owner>/<repo>`，最后一段必须与 GitHub 仓库名一致；旧的 `esprin_nemo` 反推地址是 404，会被 `appid-url-not-reachable` 拒绝。
 - 清单：`org.freedesktop.Platform` / `org.freedesktop.Sdk` / `org.electronjs.Electron2.BaseApp` 26.08；Electron 官方 zip、lucide npm 包与源码 tag tarball 都带固定 sha256。启动走 `type: script` 生成的 `electron-wrapper`（`zypak-wrapper /app/main/esprinnemo`），应用文件放在 `/app/main/resources/app`。
+- 本地开发命令：`bun run flatpak:install` 用工作区源码把清单改成 `type: dir` 并安装 `.dev` 常驻版（应用菜单可见）；`bun run flatpak:start` 以 `.src` 为 ID 生成带 `NoDisplay=true` 的桌面入口，安装后启动，应用退出即卸载；两者的生成物放在 `dist/cache/flatpak/<dev|src>/`。`bun run flatpak:update` 按 `package.json` 与 `node_modules` 中 electron / lucide 的版本更新清单 URL，只对地址变化的条目重新下载计算 sha256，不碰其他内容。
 - 桌面 socket 用 `--socket=wayland` + `--socket=fallback-x11` + `--share=ipc`，不要用裸 `--socket=x11`。
 - 沙箱权限：只直接开放 `xdg-documents`；其他目录靠 Electron 在沙箱内自动使用 XDG 文件选择器门户，门户路径重启后可能需要重新选择。不要给 `xdg-config/autostart` 权限。
 - 自启：Flatpak 下 `auto_launch.js` 的 `supportInfo()` 返回 `supported: false`，渲染层禁用开关并提示到系统设置里配置；其他平台不受影响。
@@ -53,4 +54,5 @@ description: "EsprinNemo 中，Agent 的记忆文件：这是一个供 Agent 修
 - 字体：Flatpak 沙箱里的宿主字体在 `/run/host/fonts` 与 `/run/host/user-fonts`，已加入 `font_list.js`。
 - 发版：清单的源码包必须指向包含当次改动的 tag，并同步 `sha256` 与 metainfo 的 `<releases>`；否则 Flathub 构建出来的版本会缺少运行适配。
 - 旧 ID 升级兼容：app ID 从 `io.github.theoninesixy.esprin_nemo` 改为 `io.github.theoninesixy.EsprinNemo` 后，`package.json` 的 `build.nsis.guid` 固定为旧 ID 算出的 `217344c0-9180-5833-ac0e-9deb340ac19e`。NSIS 的 `APP_GUID` 默认是 `UUID.v5(appId, 50e065bc-3134-11e6-9bab-38c9862bdaf3)`，不固定就会让新安装包读不到旧 `Software\<GUID>` 注册表键，`$hasPerMachineInstallation` 判成 0，把原本的「所有用户」安装强制改成「仅当前用户」并装出第二份。固定 GUID 后安装目录、卸载项、升级判定跨 appId 连续；新版安装器会先调旧卸载器清掉旧文件与旧 AUMID 键再覆盖。改动 `guid` 等于放弃对更早版本的升级兼容，不要动它。
-- 数据目录不受 app ID 影响：`data_path.js` 用硬编码的 `esprin_nemo`（Windows / macOS）与 `EsprinNemo`（Linux），`userData` 取 `productName`（未变），密钥也走同一配置目录；改 app ID 不需要迁移数据。
+- 数据目录不受 app ID 影响：`data_path.js` 用硬编码的 `esprin_nemo`（Windows / macOS）与非 Flatpak 的 Linux `EsprinNemo`，`userData` 取 `productName`（未变），密钥也走同一配置目录；改 app ID 不需要迁移数据。
+- Flatpak 数据目录：沙箱里 `$XDG_DATA_HOME` 就是 `~/.var/app/io.github.theoninesixy.EsprinNemo/data`，`getAppDataConfigDir()` 与 `getDefaultDataDir()` 在 `isFlatpakRun()` 为真时直接返回它，不再拼 `EsprinNemo` 与 `data` 两层，配置（`data_path.json`、`sync_state.json`、密钥）与笔记同层。不要给这两个函数加回非 Flatpak 的目录名拼接。

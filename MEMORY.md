@@ -1,1 +1,1 @@
-.opencode/skills/esprin-nemo/SKILL.md
+Agent/skills/esprin-nemo/SKILL.md

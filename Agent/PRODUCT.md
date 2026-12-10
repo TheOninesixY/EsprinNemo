@@ -49,12 +49,12 @@ web
 - `notes/<id>.md`、`todos/<id>.md` 为纯 Markdown + 文件头 `<!--EsprinData ... -->` 元数据；不存在索引文件。
 - `ai_chats/<id>.json` 一份对话一个文件；`config.json`、`scratchpad.json`、`stickies.json` 同在数据目录。
 - 安装版数据默认在 `%APPDATA%\esprin_nemo`（Linux 为 `$XDG_DATA_HOME/EsprinNemo`）；开发运行固定使用项目内 `data/`。
-- Flatpak 版本默认把数据放在沙箱内（宿主机为 `~/.var/app/io.github.theoninesixy.EsprinNemo/data/EsprinNemo/data`），可迁移到「文档」目录；其他位置经 XDG 桌面门户授权。
+- Flatpak 版本默认把数据放在沙箱内（宿主机为 `~/.var/app/io.github.theoninesixy.EsprinNemo/data`，配置与数据同层），可迁移到「文档」目录；其他位置经 XDG 桌面门户授权。
 
 隐私与网络：
 
 - 无账号体系、无遥测。除用户主动配置的自建同步、AI 助手，以及更新检查（Flatpak 版本不在应用内自动检查）外，不发起网络请求。
-- API Key 与同步令牌存入系统密钥链，不写入数据目录，不经渲染进程回传。
+- API Key 与同步令牌由系统密钥链加密后保存在配置目录（Flatpak 下与数据目录同层），不经渲染进程回传。
 
 界面：
 

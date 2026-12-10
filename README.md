@@ -90,7 +90,7 @@ Flathub 使用的清单、桌面入口与 AppStream 元数据位于 `build/flatp
 - 兼容 OpenAI 协议的接口：填写 Base URL、API Key 与模型名即可使用。
 - 支持普通对话与 Agent 模式。Agent 模式可以调用工具查找笔记、读取正文、新建、修改标题 / 文件夹 / 标签 / 正文、新建文件夹与移入废纸篓（删除前会二次确认）。
 - 一条消息最多 6 个附件，可拖入图片或文本文件；单文件读取上限 10 MB。
-- API Key 存放在系统密钥链 / 凭据管理器，不写入数据目录，也不回传给渲染进程。
+- API Key 经系统密钥链 / 凭据管理器加密后保存在配置目录（Flatpak 下与数据目录同层），不写入笔记文件，也不回传给渲染进程。
 
 ### 自建同步（可选）
 
@@ -134,9 +134,16 @@ bun run build:mac      # macOS Universal dmg
 bun run build:all      # build + 同步端
 bun run build:sync     # 同步端 exe / Linux 可执行文件
 bun run build:mobile   # 单文件移动端页面
+bun run flatpak:install  # 用工作区源码构建并安装 .dev 开发版
+bun run flatpak:start    # 构建 .src 临时版，应用退出后自动卸载
+bun run flatpak:update   # 更新清单下载地址与 sha256
 ```
 
-Flatpak 只通过 Flathub 分发，不在 GitHub Releases 中提供 `.flatpak`。清单、桌面入口与 AppStream 元数据位于 `build/flatpak/`；提交或更新 Flathub 时，把该目录的内容同步到 Flathub 应用仓库，并按清单里的源码 tag 与校验值发布新版本。本地验证清单：
+Flatpak 只通过 Flathub 分发，不在 GitHub Releases 中提供 `.flatpak`。清单、桌面入口与 AppStream 元数据位于 `build/flatpak/`；提交或更新 Flathub 时，把该目录的内容同步到 Flathub 应用仓库，并按清单里的源码 tag 与校验值发布新版本。
+
+`flatpak:install` 与 `flatpak:start` 需要 `flatpak` 与 `flatpak-builder`，缺少 Flathub 用户级远程仓库时会自动添加。两者都把当前工作区源码打包进构建：`flatpak:install` 安装 app ID 为 `io.github.theoninesixy.EsprinNemo.dev` 的用户级常驻开发版，会出现在应用菜单；`flatpak:start` 安装 app ID 为 `io.github.theoninesixy.EsprinNemo.src` 的临时版本，桌面入口带 `NoDisplay=true`、不进入应用菜单，应用退出后自动卸载。`flatpak:update` 按 `package.json` 的项目版本与 `node_modules` 中 Electron、lucide 的已安装版本更新清单里的下载地址，并重新下载计算 sha256，其他内容保持不变。
+
+本地验证清单：
 
 ```sh
 flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
@@ -161,9 +168,9 @@ bun run start:mobile
 | Windows | `%APPDATA%\esprin_nemo\data` |
 | macOS | `~/Library/Application Support/esprin_nemo/data` |
 | Linux | `~/.local/share/EsprinNemo/data`（跟随 `XDG_DATA_HOME`） |
-| Linux（Flatpak） | `~/.var/app/io.github.theoninesixy.EsprinNemo/data/EsprinNemo/data` |
+| Linux（Flatpak） | `~/.var/app/io.github.theoninesixy.EsprinNemo/data` |
 
-数据位置记录 `data_path.json` 与同步设备 ID `sync_state.json` 位于配置目录，可在「设置 → 数据与同步」迁移数据目录。便携版把数据、配置与运行时数据都放在程序目录。
+数据位置记录 `data_path.json` 与同步设备 ID `sync_state.json` 位于配置目录，可在「设置 → 数据与同步」迁移数据目录。便携版把数据、配置与运行时数据都放在程序目录。Flatpak 版本的配置目录与数据目录是同一层，`data_path.json`、`sync_state.json` 与密钥文件和笔记放在一起。
 
 Flatpak 版本默认把数据放在沙箱内；可以在设置中迁移到「文档」目录，宿主机上可直接看到。选择其他位置时，文件选择器通过 XDG 桌面门户授权，应用实际使用的是门户提供的路径，系统重启后可能需要重新选择。
 
@@ -257,7 +264,7 @@ macOS 上把 `Ctrl` 换成 `⌘`。
 
 ```text
 ├── build/                     # 平台构建资源与脚本
-│   ├── flatpak/               # Flathub 清单、桌面入口与 AppStream 元数据
+│   ├── flatpak/               # Flathub 清单、桌面入口、AppStream 元数据与本地开发脚本
 │   ├── macos/                 # ad-hoc 签名、DMG 底图与 dmgbuild 兼容补丁
 │   ├── mobile/                # 移动端构建与本地预览
 │   ├── sync/                  # 同步端构建
@@ -289,7 +296,7 @@ macOS 上把 `Ctrl` 换成 `⌘`。
 
 - 无账号体系、无遥测、无广告。
 - 除用户主动配置的自建同步、AI 助手，以及更新检查（Flatpak 版本不在应用内自动检查）外，不发起网络请求。
-- API Key 与同步令牌存放在系统密钥链 / 凭据管理器，不写入数据目录。
+- API Key 与同步令牌由系统密钥链 / 凭据管理器加密后保存在配置目录（Flatpak 下与数据目录同层），不写入笔记文件。
 
 ## 已知限制
 

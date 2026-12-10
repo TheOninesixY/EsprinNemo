@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { isFlatpakRun } = require('./flatpak.js');
 
 const DATA_DIR_ARG = '--esprin-nemo-data-dir=';
 
@@ -96,6 +97,7 @@ function getSystemDataHome(appLike = null) {
 function getAppDataConfigDir(appLike = null) {
   const base = getSystemDataHome(appLike);
   if (!base) return null;
+  if (isFlatpakRun()) return base;
   return path.join(base, isLinuxPlatform() ? LINUX_APP_DIR_NAME : DEFAULT_APP_DIR_NAME);
 }
 
@@ -242,7 +244,7 @@ if (isPortableRun()) return path.join(resolvePortableDir(), 'data');
   const app = getApp(appLike);
   if (app && app.isPackaged) {
     const configDir = getAppDataConfigDir(appLike);
-    if (configDir) return path.join(configDir, 'data');
+    if (configDir) return isFlatpakRun() ? configDir : path.join(configDir, 'data');
   }
   return path.join(baseDir || __dirname, 'data');
 }

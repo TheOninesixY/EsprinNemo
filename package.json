@@ -17,6 +17,9 @@
     "start:mobile": "bun build/mobile/serve.js",
     "build:sync": "bun build/sync/build.js",
     "build:mobile": "bun build/mobile/build.js",
+    "flatpak:start": "bun build/flatpak/start.js",
+    "flatpak:install": "bun build/flatpak/install.js",
+    "flatpak:update": "bun build/flatpak/update_manifest.js",
     "prepare": "husky"
   },
   "private": true,

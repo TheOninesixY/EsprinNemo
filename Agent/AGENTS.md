@@ -11,10 +11,10 @@
 ## 二、文件与目录
 
 6. 仅供临时测试、用完即删的文件，一律放在 `Agent/tmp/` 下，任务结束时清理。
-7. 严禁修改 `AGENTS.md` 与 `.opencode/` 目录下的任何文件。
+7. Agent 配置的真实文件全部放在 `Agent/`。`AGENTS.md`、`CLAUDE.md`、`MEMORY.md`、`opencode.jsonc`、`.mcp.json`、`.opencode/`、`.claude/`、`.github/skills`、`.github/copilot-instructions.md`、`.github/hooks/impeccable.json`、`.vscode/mcp.json` 等工具入口均为软链接，不得绕过软链接直接修改入口文件。`Agent/AGENTS.md` 与 `Agent/skills/` 下的第三方技能只读，未经用户明确要求不得改动。
 8. 文件名、文件夹名一律用下划线 `_` 分词，不使用空格、连字符或驼峰。
 9. 内容有变更时同步更新 `README.md`、`DESIGN.md`、`PRODUCT.md`；改动前先说明要改哪几处。
-10. 认为对以后有用的结论写入 `MEMORY.md`，只记跨会话有效的内容。需要注意的是，它虽然链接至 `.opencode/skills/esprin-nemo/SKILL.md` 但并不受规则 7 的限制。
+10. 认为对以后有用的结论写入 `MEMORY.md`，只记跨会话有效的内容。`MEMORY.md` 软链接至 `Agent/skills/esprin-nemo/SKILL.md`，属于记忆文件，不受规则 7 限制。
 
 ## 三、技术栈与依赖
 
@@ -40,6 +40,15 @@
 ## 六、语言
 
 20. 必须全程使用中文：与用户对话、界面文案、项目文档均使用中文。
+
+## 七、Agent 配置结构
+
+- 真实文件只在 `Agent/`：规则与记忆、`DESIGN.md`、`PRODUCT.md`、`skills/`、`commands/`、`hooks/`、`mcp.json`、`mcp_vscode.json`、`opencode.jsonc`。
+- 指令入口：`AGENTS.md`（OpenCode / Copilot / 通用）、`CLAUDE.md`（Claude Code）、`.github/copilot-instructions.md`（Copilot），都指向 `Agent/AGENTS.md`。
+- 技能入口：`.opencode/skills`、`.claude/skills`、`.github/skills` 都指向 `Agent/skills/`。
+- 命令入口：`.opencode/commands` 指向 `Agent/commands/`；Claude 与 VS Code 通过技能触发 `/impeccable`，不再单独维护命令文件。
+- MCP：`.mcp.json`（Claude Code / Copilot CLI）与 `.vscode/mcp.json`（VS Code）分别指向 `Agent/mcp.json` 与 `Agent/mcp_vscode.json`。
+- 新增工具或入口时，先改 `Agent/` 里的真实文件，再在工具约定位置建软链接；不得复制内容。
 
 <!-- CODEGRAPH_START -->
 ## CodeGraph
