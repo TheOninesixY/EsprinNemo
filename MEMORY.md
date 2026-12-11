@@ -1,1 +1,0 @@
-Agent/skills/esprin-nemo/SKILL.md

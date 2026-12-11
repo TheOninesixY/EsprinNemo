@@ -44,8 +44,7 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 data/
 
 # Agent缓存
-
-Agent/tmp/
+.claude/tmp/
 
 # impeccable
 
